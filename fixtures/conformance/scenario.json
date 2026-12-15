@@ -164,6 +164,90 @@
       }
     },
     {
+      "id": "expect-note",
+      "about": "A missing note matches null and differs from an empty string.",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-12-01T08:00:00Z",
+            "customers": [
+              {
+                "id": "gid://shopify/Customer/1",
+                "email": "a@b.c"
+              }
+            ]
+          },
+          "workflows": [],
+          "timeline": [
+            {
+              "at": "2026-12-01T08:01:00Z",
+              "expect": {
+                "gid://shopify/Customer/1": {
+                  "note": null
+                }
+              }
+            },
+            {
+              "at": "2026-12-01T08:02:00Z",
+              "expect": [
+                {
+                  "id": "gid://shopify/Customer/1",
+                  "note": ""
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "failures/#",
+            "value": 1
+          },
+          {
+            "at": "failures/0/field",
+            "value": "note"
+          },
+          {
+            "at": "failures/0/expected",
+            "value": ""
+          },
+          {
+            "at": "failures/0/got",
+            "value": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "expect-outbox-contains-refused",
+      "about": "Substring filters require strings.",
+      "request": {
+        "scenario": {
+          "workflows": [],
+          "timeline": [
+            {
+              "at": "2026-12-01T08:00:00Z",
+              "expect": {
+                "outbox": {
+                  "contains": {
+                    "body": 3
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "error": {
+          "kind": "error",
+          "includes": "contains must be an object of strings"
+        }
+      }
+    },
+    {
       "id": "order-create-entry-loads-what-the-workflow-reads",
       "tags": [
         "lsf-only"

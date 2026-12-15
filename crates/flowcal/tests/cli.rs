@@ -220,6 +220,30 @@ impl Drop for Temp {
 }
 
 #[test]
+fn scenario_checks_notes_and_outbox() {
+    let scenario = |note: &str, count: u64| serde_json::json!({
+        "workflows": [],
+        "store": {"now": "2026-12-01T08:00:00Z", "customers": [{"id": "gid://shopify/Customer/1", "note": "hello"}]},
+        "timeline": [{"at": "2026-12-01T09:00:00Z", "expect": [
+            {"id": "gid://shopify/Customer/1", "note": note}, {"outbox": {"count": count}}
+        ]}]
+    }).to_string();
+    let pass = Temp::new("notes-pass.json", &scenario("hello", 0));
+    let fail = Temp::new("notes-fail.json", &scenario("bye", 1));
+    for cmd in ["check", "scenario"] {
+        for file in [&pass.path(), "../low-stock/scenario.json"] {
+            let o = flowcal(&[cmd, file]);
+            assert_eq!(code(&o), 0, "{} {}", stdout(&o), stderr(&o));
+        }
+        let o = flowcal(&[cmd, &fail.path()]);
+        assert_eq!(code(&o), 1, "{}", stderr(&o));
+        let out = stdout(&o);
+        assert!(out.contains(r#"FAIL 2026-12-01T09:00:00Z gid://shopify/Customer/1 note: expected "bye", got "hello""#), "{out}");
+        assert!(out.contains(r#"FAIL 2026-12-01T09:00:00Z outbox outbox: expected {"count":1}, got {"count":0,"total":0}"#), "{out}");
+    }
+}
+
+#[test]
 fn a_malformed_scenario_is_refused_before_it_plays() {
     let wf = example().join("tagger.json").to_string_lossy().into_owned();
     let cases = [
@@ -229,6 +253,8 @@ fn a_malformed_scenario_is_refused_before_it_plays() {
         (r#"{"workflows": ["W"], "timline": []}"#, r#"no "timeline" (rename "timline""#),
         (r#"{"workflows": [], "timeline": [{"at": "2026-12-01T09:00:00Z", "expect": {"order": {"tags": "vip"}}}]}"#, "tags must be an array of strings"),
         (r#"{"workflows": [], "timeline": [{"at": "2026-12-01T09:00:00Z", "expect": [{"id": "order", "metafield": []}]}]}"#, "metafield must be an object"),
+        (r#"{"workflows": [], "timeline": [{"at": "2026-12-01T09:00:00Z", "expect": {"outbox": {"count": -1}}}]}"#, "count must be a non-negative integer"),
+        (r#"{"workflows": [], "timeline": [{"at": "2026-12-01T09:00:00Z", "expect": {"order": {"note": 1}}}]}"#, "note must be a string or null"),
         (r#"{"workflows": [3], "timeline": []}"#, r#"workflows[0] is a path beside the scenario, got 3"#),
     ];
     for (i, (text, says)) in cases.iter().enumerate() {
@@ -354,6 +380,29 @@ fn options_that_contradict_are_refused() {
     assert!(!help.contains("cannot read or parse"), "conform answers a bad request in JSON: {help}");
     let o = flowcal(&["-v"]);
     assert!(stderr(&o).contains("did you mean --version"));
+}
+
+#[test]
+fn check_names_failed_steps() {
+    let wf = Temp::new("uncovered.json", r#"{"__metadata":{"version":0.1},"root":{
+        "steps":[
+            {"step_id":"1","task_id":"shopify::flow::scheduled_time","task_type":"TRIGGER","config_field_values":[]},
+            {"step_id":"2","task_id":"shopify::admin::unknown_action","task_type":"ACTION","config_field_values":[]}
+        ],
+        "links":[{"from_step_id":"1","from_port_id":"output","to_step_id":"2","to_port_id":"input"}]
+    }}"#);
+    let sc = Temp::new("failed-step.json", &serde_json::json!({"workflows": [wf.path()], "timeline": [
+        {"at": "2026-12-01T09:00:00Z", "schedule": true}
+    ]}).to_string());
+    let text = flowcal(&["check", &sc.path()]);
+    let json = flowcal(&["check", &sc.path(), "--format", "json"]);
+    assert_eq!(code(&text), 1, "{}", stderr(&text));
+    assert_eq!(code(&json), 1, "{}", stderr(&json));
+    let v: serde_json::Value = serde_json::from_slice(&json.stdout).expect("JSON");
+    assert_eq!(v["notCompleted"][0]["failedSteps"], serde_json::json!([{
+        "stepId": "2", "task": "shopify::admin::unknown_action", "message": "task shopify::admin::unknown_action", "notCovered": true
+    }]));
+    assert!(stdout(&text).contains(": FAILED\n  step 2 (shopify::admin::unknown_action): task shopify::admin::unknown_action [not covered]\n"), "{}", stdout(&text));
 }
 
 #[test]

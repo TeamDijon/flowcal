@@ -16,6 +16,8 @@
   "timeline": [
     { "at": "2026-12-01T08:00:30Z", "tick": true },
     { "at": "2026-12-02T08:00:30Z", "tick": true },
-    { "at": "2026-12-03T08:00:30Z", "tick": true }
+    { "at": "2026-12-03T08:00:30Z", "tick": true, "expect": {
+      "outbox": { "count": 3, "match": { "kind": "email", "to": ["ops@example.com"] }, "contains": { "body": "SHIRT-M" } }
+    } }
   ]
 }

@@ -84,7 +84,9 @@ $ flowcal run tagger.json --records store.json --event order.json --format json 
   "timeline": [
     { "at": "2026-12-01T08:00:30Z", "tick": true },
     { "at": "2026-12-02T08:00:30Z", "tick": true },
-    { "at": "2026-12-03T08:00:30Z", "tick": true }
+    { "at": "2026-12-03T08:00:30Z", "tick": true, "expect": {
+      "outbox": { "count": 3, "match": { "kind": "email", "to": ["ops@example.com"] }, "contains": { "body": "SHIRT-M" } }
+    } }
   ]
 }
 ```
@@ -97,10 +99,16 @@ fires every trigger it causes, `{ at, trigger, id }` fires one. Both `scenario` 
 { "at": "2026-12-01T09:05:00Z", "expect": { "gid://shopify/Order/1001": { "tags": ["bulk-order"], "metafield": { "custom.tier": "gold" } } } }
 ```
 
-In 0.1.0, `expect` checks a record's `tags` and `metafield` only. The email is recorded in the run's outbox, not sent,
-and is not checked by `expect`: the low-stock scenario above passes whatever the email says. Neither is a customer's
-or order's note. To test them, read `flowcal scenario <file> --format json` (`.runs[].outbox`, `.writes`) in
-your own test. A search term Flowcal's fixture store does not know is a warning on the run, not a silent result.
+Use `"note": "text"` alongside `tags` for an exact match or `"note": null` for no note.
+The low-stock example checks for three recorded emails to ops@example.com mentioning SHIRT-M.
+Flowcal records these emails without sending them. Each outbox assertion covers all runs through that entry.
+Use `match` for exact field values and `contains` for substrings. Both accept dotted paths such as
+`response.status`. Omit `count` to require at least one match. Supply at least one of the three keys.
+The object form reserves `outbox`. For a record named `outbox`, use the list form
+`"expect": [{"id": "outbox", "note": null}, {"outbox": {"count": 0}}]`.
+
+Inspect writes with `flowcal scenario <file> --format json` under `.writes` and recorded messages under
+`.runs[].outbox`. A search term Flowcal's fixture store does not know is a warning on the run, not a silent result.
 
 ### Two stores, one table
 
@@ -181,7 +189,7 @@ in [`notes/fidelity/`](notes/fidelity/).
 | `run <workflow>` | Runs one workflow on one event. `--mode test` stubs the writes. |
 | `validate <workflow>` | Flow's save-time checks. Exit 1 on any error. |
 | `scenario <file>` | Plays a timeline of mutations, triggers and clock moves. |
-| `check <file>` | Summarizes runs, validation, failed expectations, loops, warnings and rejected app triggers. Exit 1 for an invalid workflow, failed expectation, incomplete run or stopped cascade loop. |
+| `check <file>` | Summarizes runs, validation, failed expectations, loops, warnings and rejected app triggers. For each incomplete run, lists each failed step’s ID, task and error message. Exit 1 for an invalid workflow, failed expectation, incomplete run or stopped cascade loop. |
 | `compare <file> --store a --store b` | Two stores, one table, each difference attributed. Add `--call-apps-twice` to allow live app calls on both stores. |
 | `diff <run.json> <step-runs.json>` | A run's trace beside Flow's own step runs. |
 | `export <workflow> [--flow]` | Prints the Admin API body that creates the workflow (`automationWorkflowCreate`); with `--flow`, a `.flow` only for an export it writes back byte for byte (its own checksum kept, never made). |

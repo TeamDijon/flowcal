@@ -113,7 +113,7 @@ struct Cmd {
 }
 
 /// The scenario file, as `scenario --help` prints it and `check_scenario` enforces it (README.md, Scenarios).
-const SCENARIO_FORMAT: &str = "A scenario is a JSON file: {\"workflows\": [paths beside it], \"store\": {a fixture store, \"now\" its clock}, \"timeline\": [entries]}; \"mode\" (production|test), \"semantics\" (store|lsf-rc9, as --store fixture:<s>) , \"http\": [{match, status, body}] (the answers to Send HTTP request), \"app\" (an app folder beside it, as --app) and \"callApps\": {handle: url} (as --call-apps) are optional.\nEach entry has an \"at\" (ISO 8601, e.g. 2026-12-01T09:00:00Z) and one of:\n  \"trigger\": <task id>, \"id\": <gid>   fires that trigger's workflows on the resource (other keys: the trigger's own fields)\n  \"mutation\": <name>, \"variables\": {..}   runs the Admin mutation, then fires every trigger it causes\n  \"orderCreate\": {id, name, tags}   creates the order, fires the order-created workflows\n  \"customerUpdate\": {id, email}   changes the customer, fires nothing\n  \"metafieldsSet\": [{ownerId, namespace, key, type, value}]   sets metafields, fires nothing\n  \"schedule\": true   fires every Scheduled time workflow at \"at\"\n  \"flowTriggerReceive\": {\"handle\", \"payload\"}   an app's trigger (a flow_trigger of --app), as the app's flowTriggerReceive delivers it\n  \"tick\": true   advances the clock through each Scheduled time workflow's recurrence, firing each occurrence since the last tick\n  \"expect\": {<gid>: {\"tags\": [..], \"metafield\": {\"ns.key\": value or null}}}   a mismatch is a failed expectation\n  nothing else   only advances the clock\nBefore each entry, the Waits due by its \"at\" resume. A malformed file (an unknown key, an \"at\" that is not ISO 8601) is refused, exit 2. `check` adds the save checks and loops.";
+const SCENARIO_FORMAT: &str = "A scenario is a JSON file: {\"workflows\": [paths beside it], \"store\": {a fixture store, \"now\" its clock}, \"timeline\": [entries]}; \"mode\" (production|test), \"semantics\" (store|lsf-rc9, as --store fixture:<s>) , \"http\": [{match, status, body}] (the answers to Send HTTP request), \"app\" (an app folder beside it, as --app) and \"callApps\": {handle: url} (as --call-apps) are optional.\nEach entry has an \"at\" (ISO 8601, e.g. 2026-12-01T09:00:00Z) and one of:\n  \"trigger\": <task id>, \"id\": <gid>   fires that trigger's workflows on the resource (other keys: the trigger's own fields)\n  \"mutation\": <name>, \"variables\": {..}   runs the Admin mutation, then fires every trigger it causes\n  \"orderCreate\": {id, name, tags}   creates the order, fires the order-created workflows\n  \"customerUpdate\": {id, email}   changes the customer, fires nothing\n  \"metafieldsSet\": [{ownerId, namespace, key, type, value}]   sets metafields, fires nothing\n  \"schedule\": true   fires every Scheduled time workflow at \"at\"\n  \"flowTriggerReceive\": {\"handle\", \"payload\"}   an app's trigger (a flow_trigger of --app), as the app's flowTriggerReceive delivers it\n  \"tick\": true   advances the clock through each Scheduled time workflow's recurrence, firing each occurrence since the last tick\n  \"expect\": {<gid>: {\"tags\": [..], \"metafield\": {\"ns.key\": v}, \"note\": n}}   a mismatch is a failed expectation\n  \"expect\": {\"outbox\": {count?, match?, contains?}}   the outbox entries so far: count those matching, or at least one\n  nothing else   only advances the clock\nBefore each entry, the Waits due by its \"at\" resume. A malformed file (an unknown key, an \"at\" that is not ISO 8601) is refused, exit 2. `check` adds the save checks and loops.";
 
 const GROUPS: &[&str] = &["Check a workflow", "Run a workflow", "Tools"];
 
@@ -1164,7 +1164,18 @@ fn main() {
             warn_scenario_store(c, &a.pos[1]);
             let mut out = play(&a);
             label_runs(&mut out, unnamed_label(c, &a.pos[1]).as_deref());
-            let not_completed: Vec<Value> = out["runs"].as_array().into_iter().flatten().filter(|r| r["status"] != "COMPLETED").map(|r| json!({ "at": r["at"], "workflow": r["workflow"], "status": r["status"] })).collect();
+            let not_completed: Vec<Value> = out["runs"].as_array().into_iter().flatten().filter(|r| r["status"] != "COMPLETED").map(|r| {
+                let failed_steps: Vec<Value> = r["trace"].as_array().into_iter().flatten().filter(|e| e["status"] == "FAILED").map(|e| {
+                    let error = &e["error"];
+                    let message = error.as_str().or_else(|| error["message"].as_str()).or_else(|| error["summary"].as_str()).unwrap_or("");
+                    let mut step = json!({ "stepId": e["stepId"], "task": e["taskId"], "message": message });
+                    if e["notCovered"] == true {
+                        step["notCovered"] = json!(true);
+                    }
+                    step
+                }).collect();
+                json!({ "at": r["at"], "workflow": r["workflow"], "status": r["status"], "failedSteps": failed_steps })
+            }).collect();
             let failures = out["failures"].as_array().cloned().unwrap_or_default();
             // The cascade guard stopped an endless loop of runs: a failed check, naming the loop.
             let loops: Vec<Value> = out["warnings"].as_array().into_iter().flatten().filter(|w| w.as_str().is_some_and(|s| s.starts_with("cascade stopped"))).cloned().collect();
@@ -1201,6 +1212,10 @@ fn main() {
                 print!("{}", failures_text(&out));
                 for r in &not_completed {
                     println!("NOT COMPLETED {} {}: {}", r["at"].as_str().unwrap_or(""), r["workflow"].as_str().unwrap_or(""), r["status"].as_str().unwrap_or(""));
+                    for step in r["failedSteps"].as_array().into_iter().flatten() {
+                        let suffix = if step["notCovered"] == true { " [not covered]" } else { "" };
+                        println!("  step {} ({}): {}{suffix}", step["stepId"].as_str().unwrap_or(""), step["task"].as_str().unwrap_or("condition"), step["message"].as_str().unwrap_or(""));
+                    }
                 }
                 let loops_text = if loops.is_empty() { String::new() } else { format!(", {} endless loop stopped by the cascade guard", loops.len()) };
                 println!("check: {} runs, {} failed expectations, {} runs not completed{loops_text} ({})", out["runs"].as_array().map_or(0, Vec::len), failures.len(), not_completed.len(), if ok { "ok" } else { "FAILED" });

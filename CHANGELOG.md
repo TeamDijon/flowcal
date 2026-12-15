@@ -4,8 +4,11 @@ Flowcal follows semantic versioning. Release candidates (`-rc.N`) come before a 
 
 ## Unreleased
 
+- `check` reports failed step IDs, tasks and error messages in text and JSON for incomplete runs.
 - `compare` records configured app actions in the outbox by default. Use `--call-apps-twice` to allow live delivery on both stores in production mode.
+- Snapshots of unseeded lsf stores now include customers and orders beyond the first 250 of each.
 - Flowcal refuses cyclic workflow links at parse time and lists the step IDs in cycle order.
+- Scenario `expect` can check record notes and count outbox entries by exact field values and substrings.
 
 ## 0.1.0
 

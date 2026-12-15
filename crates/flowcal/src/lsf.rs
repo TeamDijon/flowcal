@@ -19,7 +19,7 @@ use crate::store::Store;
 use crate::{error, time, FlowError, Result};
 use serde_json::{json, Map, Value};
 use std::cell::RefCell;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 /// The desk's lsf pin on the tower (box-infra's scripts/desk/lsf.mjs, 2026-11-22).
 pub const DESK_PIN: &str = "lsf-0.3.0";
@@ -136,6 +136,37 @@ fn type_ref(t: &Value) -> (String, String, String) {
 
 fn gid_kind(id: &str) -> Option<&str> {
     id.strip_prefix("gid://shopify/").and_then(|r| r.split('/').next())
+}
+
+fn snapshot_ids(mut gql: impl FnMut(&str, Value) -> Result<Value>) -> Result<Vec<String>> {
+    let mut ids = Vec::new();
+    for kind in ["customers", "orders"] {
+        let q = format!("query($after: String) {{ {kind}(first: 250, after: $after) {{ nodes {{ id }} pageInfo {{ hasNextPage endCursor }} }} }}");
+        let mut after = None;
+        let mut seen = HashSet::new();
+        loop {
+            let data = gql(&q, json!({ "after": after }))?;
+            let page = &data[kind];
+            let Some(nodes) = page["nodes"].as_array() else {
+                return error(format!("lsf: missing {kind} nodes"));
+            };
+            ids.extend(nodes.iter().filter_map(|n| n["id"].as_str().map(str::to_string)));
+            let info = &page["pageInfo"];
+            match info["hasNextPage"].as_bool() {
+                Some(false) => break,
+                Some(true) => {}
+                None => return error(format!("lsf: missing {kind} pageInfo.hasNextPage")),
+            }
+            let Some(cursor) = info["endCursor"].as_str().filter(|s| !s.is_empty()) else {
+                return error(format!("lsf: missing {kind} endCursor"));
+            };
+            if !seen.insert(cursor.to_string()) {
+                return error(format!("lsf: repeated {kind} endCursor"));
+            }
+            after = Some(cursor.to_string());
+        }
+    }
+    Ok(ids)
 }
 
 impl LsfStore {
@@ -695,9 +726,7 @@ impl Store for LsfStore {
         let ids: Vec<String> = if self.seeded {
             self.known.clone()
         } else {
-            let q = "{ customers(first: 250) { nodes { id } } orders(first: 250) { nodes { id } } }";
-            let d = self.gql(q, json!({}))?;
-            ["customers", "orders"].iter().flat_map(|k| d[k]["nodes"].as_array().cloned().unwrap_or_default()).filter_map(|n| n["id"].as_str().map(str::to_string)).collect()
+            snapshot_ids(|q, vars| self.gql(q, vars))?
         };
         let (mut customers, mut orders, mut others) = (vec![], vec![], vec![]);
         for id in ids {
@@ -753,5 +782,43 @@ impl Store for LsfStore {
         let nodes = d.pointer("/list/nodes").and_then(Value::as_array).cloned().unwrap_or_default();
         let known: Vec<&String> = self.known.iter().collect();
         Ok(nodes.iter().filter(|n| !self.seeded || n["id"].as_str().is_some_and(|i| known.iter().any(|k| *k == i))).map(|n| self.resource(n)).collect())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn snapshot_pages_each_connection_in_order() {
+        let mut calls = 0;
+        let ids = snapshot_ids(|q, vars| {
+            let kind = ["customers", "orders"][calls / 3];
+            let page = calls % 3;
+            calls += 1;
+            assert!(q.contains(&format!("{kind}(first: 250, after: $after)")));
+            assert_eq!(vars["after"], [Value::Null, json!("a"), json!("b")][page]);
+            Ok(json!({ (kind): {
+                "nodes": [{ "id": format!("{kind}{page}") }],
+                "pageInfo": { "hasNextPage": page < 2, "endCursor": (["a", "b", "c"][page]) }
+            }}))
+        }).unwrap();
+        assert_eq!(ids, ["customers0", "customers1", "customers2", "orders0", "orders1", "orders2"]);
+    }
+
+    #[test]
+    fn snapshot_rejects_missing_or_cyclic_cursors() {
+        for cursors in [vec![None], vec![Some("")], vec![Some("a"), Some("b"), Some("a")]] {
+            let mut cursors = cursors.into_iter();
+            let result = snapshot_ids(|_, _| {
+                let cursor = cursors.next().expect("paging should have stopped");
+                Ok(json!({ "customers": {
+                    "nodes": [],
+                    "pageInfo": { "hasNextPage": true, "endCursor": cursor }
+                }}))
+            });
+            assert!(result.is_err());
+            assert!(cursors.next().is_none());
+        }
     }
 }

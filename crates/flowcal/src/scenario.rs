@@ -7,7 +7,7 @@
 //!                                                            fires the workflows of every trigger it causes
 //!                                                            (a trigger's `caused_by`) on the resource it answers
 //!   { "at": iso, "trigger": task_id, "id": gid }             fires that trigger's workflows on the resource
-//!   { "at": iso, "expect": { "<id>": { "tags"?: [...], "metafield"?: { "ns.key": value|null } } } }  (or a list of { id, tags?, metafield? }; another key is an error)
+//!   { "at": iso, "expect": { "<id>": { tags?, metafield?, note? }, "outbox": { count?, match?, contains? } } }
 //!   { "at": iso }                                            the clock only: resumes the Waits due by then
 //!   { "at": iso, "tick": true }                              advances the clock to `at` through every scheduled
 //!                                                            workflow's `recurrence` (recurrence.rs): each
@@ -154,7 +154,25 @@ pub fn play_on(sc: &Value, workflows: &[Workflow], store: &mut dyn Store) -> Res
         }
         seen_writes = cascade(&mut runs, &mut owners, workflows, seen_writes, store, mode, &mut warnings)?;
         if let Some(e) = ev.get("expect") {
-            for (id, w) in &expectations(e)? {
+            for expectation in expectations(e)? {
+                let (id, w) = match expectation {
+                    Expectation::Record(id, w) => (id, w),
+                    Expectation::Outbox(assertion) => {
+                        let entries = runs.iter().flat_map(|run| run["outbox"].as_array().into_iter().flatten());
+                        let mut total = 0usize;
+                        let mut count = 0;
+                        for entry in entries {
+                            total += 1;
+                            if outbox_matches(entry, assertion) {
+                                count += 1;
+                            }
+                        }
+                        if assertion["count"].as_u64().map_or(count == 0, |n| count != n) {
+                            failures.push(json!({ "at": at, "id": "outbox", "field": "outbox", "expected": assertion, "got": { "count": count, "total": total } }));
+                        }
+                        continue;
+                    }
+                };
                 let r = store.find(id)?;
                 if let Some(Value::Array(tags)) = w.get("tags") {
                     let sorted = |l: &[Value]| {
@@ -166,6 +184,12 @@ pub fn play_on(sc: &Value, workflows: &[Workflow], store: &mut dyn Store) -> Res
                     let exp = sorted(tags);
                     if got != exp {
                         failures.push(json!({ "at": at, "id": id, "field": "tags", "expected": exp, "got": got }));
+                    }
+                }
+                if let Some(note) = w.get("note") {
+                    let got = &r["note"];
+                    if got != note {
+                        failures.push(json!({ "at": at, "id": id, "field": "note", "expected": note, "got": got }));
                     }
                 }
                 for (k, v) in w.get("metafield").and_then(Value::as_object).into_iter().flatten() {
@@ -192,31 +216,81 @@ pub fn play_on(sc: &Value, workflows: &[Workflow], store: &mut dyn Store) -> Res
     Ok(out)
 }
 
-/// A timeline entry's `expect`, as (id, { tags?, metafield? }) pairs: an object keyed by id, or a list of
-/// `{ id, tags?, metafield? }`. Anything else, or a key it does not know, is an input error, never a silent pass
-/// (a list was ignored before: "0 failed expectations", happy-moth-tw9m 2026-11-23).
-pub fn expectations(e: &Value) -> Result<Vec<(String, Value)>> {
-    let pairs: Vec<(String, Value)> = match e {
-        Value::Object(m) => m.iter().map(|(k, v)| (k.clone(), v.clone())).collect(),
-        Value::Array(l) => l
-            .iter()
-            .map(|x| match x.get("id").and_then(Value::as_str) {
-                Some(id) => {
-                    let mut w = x.clone();
-                    w.as_object_mut().map(|o| o.remove("id"));
-                    Ok((id.to_string(), w))
-                }
-                None => crate::error(format!("scenario expect: a list item needs an \"id\": {x}")),
-            })
-            .collect::<Result<_>>()?,
-        x => return crate::error(format!("scenario expect: an object keyed by id or a list of {{ id, tags, metafield }}, not {x}")),
+pub enum Expectation<'a> {
+    Record(&'a str, &'a Value),
+    Outbox(&'a Value),
+}
+
+fn outbox_matches(entry: &Value, assertion: &Value) -> bool {
+    let field = |path: &str| path.split('.').try_fold(entry, |v, key| v.get(key));
+    assertion["match"].as_object().into_iter().flatten().all(|(k, v)| field(k) == Some(v))
+        && assertion["contains"].as_object().into_iter().flatten().all(|(k, v)| {
+            field(k).and_then(Value::as_str).is_some_and(|s| s.contains(v.as_str().expect("validated substring")))
+        })
+}
+
+fn validate_outbox(w: &Value) -> Result<()> {
+    let Some(o) = w.as_object().filter(|o| !o.is_empty()) else {
+        return crate::error("scenario expect outbox: expected an object with count, match or contains");
     };
-    for (id, w) in &pairs {
-        let Some(o) = w.as_object() else {
-            return crate::error(format!("scenario expect {id}: {{ tags?, metafield? }}, not {w}"));
+    for (k, v) in o {
+        match k.as_str() {
+            "count" if !v.is_u64() => return crate::error("scenario expect outbox: count must be a non-negative integer"),
+            "match" if !v.is_object() => return crate::error("scenario expect outbox: match must be an object"),
+            "contains" if !v.as_object().is_some_and(|m| m.values().all(Value::is_string)) => {
+                return crate::error("scenario expect outbox: contains must be an object of strings");
+            }
+            "count" | "match" | "contains" => {}
+            _ => return crate::error(format!("scenario expect outbox: unknown key {k:?} (count, match, contains)")),
+        }
+    }
+    Ok(())
+}
+
+pub fn expectations(e: &Value) -> Result<Vec<Expectation<'_>>> {
+    let mut items = vec![];
+    match e {
+        Value::Object(m) => {
+            for (id, w) in m {
+                items.push(if id == "outbox" { Expectation::Outbox(w) } else { Expectation::Record(id, w) });
+            }
+        }
+        Value::Array(l) => {
+            for x in l {
+                if let Some(w) = x.get("outbox") {
+                    if !x.as_object().is_some_and(|o| o.len() == 1) {
+                        return crate::error("scenario expect: outbox must be the only key in its list item");
+                    }
+                    items.push(Expectation::Outbox(w));
+                } else if let Some(id) = x.get("id").and_then(Value::as_str) {
+                    items.push(Expectation::Record(id, x));
+                } else {
+                    return crate::error(format!("scenario expect: a list item needs an \"id\" or \"outbox\": {x}"));
+                }
+            }
+        }
+        x => return crate::error(format!("scenario expect: an object keyed by id or a list of {{ id, tags, metafield, note }} or {{ outbox }}, not {x}")),
+    }
+    for item in &items {
+        let (id, w) = match item {
+            Expectation::Record(id, w) => (id, w),
+            Expectation::Outbox(w) => {
+                validate_outbox(w)?;
+                continue;
+            }
         };
-        if let Some(k) = o.keys().find(|k| !matches!(k.as_str(), "tags" | "metafield")) {
-            return crate::error(format!("scenario expect {id}: unknown key \"{k}\" (tags, metafield)"));
+        let Some(o) = w.as_object() else {
+            return crate::error(format!("scenario expect {id}: {{ tags?, metafield?, note? }}, not {w}"));
+        };
+        for k in o.keys() {
+            match k.as_str() {
+                "id" if e.is_array() => {}
+                "tags" | "metafield" | "note" => {}
+                _ => return crate::error(format!("scenario expect {id}: unknown key {k:?} (tags, metafield, note)")),
+            }
+        }
+        if o.get("note").is_some_and(|v| !v.is_string() && !v.is_null()) {
+            return crate::error(format!("scenario expect {id}: note must be a string or null"));
         }
         if let Some(tags) = o.get("tags") {
             if !tags.as_array().is_some_and(|a| a.iter().all(Value::is_string)) {
@@ -234,11 +308,28 @@ pub fn expectations(e: &Value) -> Result<Vec<(String, Value)>> {
             }
         }
     }
-    Ok(pairs)
+    Ok(items)
+}
+
+#[test]
+fn outbox_fields() {
+    let entry = json!({"response": {"status": 200}, "body": "all good"});
+    assert!(outbox_matches(&entry, &json!({"match": {"response.status": 200}, "contains": {"body": "good"}})));
+    assert!(!outbox_matches(&entry, &json!({"match": {"response.status": "200"}})));
+    assert!(!outbox_matches(&entry, &json!({"match": {"missing": null}})));
+    assert!(!outbox_matches(&entry, &json!({"contains": {"response.status": "200"}})));
 }
 
 #[test]
 fn expectation_shapes() {
+    assert!(expectations(&json!({"order": {"note": null}, "outbox": {"count": 0}})).is_ok());
+    assert!(expectations(&json!([{"id": "outbox", "note": "ok"}, {"outbox": {"match": {"response.status": 200}, "contains": {"body": "ok"}}}])).is_ok());
+    for bad in [json!({"order": {"note": false}}), json!({"order": {"id": "x"}}), json!([{"id": "order", "outbox": {"count": 1}}]), json!([{"outbox": {"count": 1}, "tags": []}])] {
+        assert!(expectations(&bad).is_err());
+    }
+    for w in [json!(null), json!({}), json!({"count": 1, "other": 2}), json!({"count": -1}), json!({"count": 0.5}), json!({"count": "1"}), json!({"match": []}), json!({"contains": null}), json!({"contains": {"body": 1}})] {
+        assert!(expectations(&json!({"outbox": w})).is_err());
+    }
     for tags in [json!("bulk-order"), json!(["vip", 3]), Value::Null] {
         assert!(expectations(&json!({"order": {"tags": tags}})).is_err());
     }
