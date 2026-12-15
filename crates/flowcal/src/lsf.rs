@@ -458,12 +458,20 @@ impl LsfStore {
     /// one per company), the shop (`shop` { id }); their metafields set through metafieldsSet.
     fn seed_defaults(&mut self, data: &Value) -> Result<()> {
         let mut found = vec![];
-        for (key, parent, q) in [
-            ("productVariants", "productId", "query($id: ID!) { n: product(id: $id) { c: variants(first: 1) { nodes { id } } } }"),
-            ("companyLocations", "companyId", "query($id: ID!) { n: company(id: $id) { c: locations(first: 1) { nodes { id } } } }"),
+        for (key, parent, nested, q) in [
+            ("productVariants", "productId", "/product/id", "query($id: ID!) { n: product(id: $id) { c: variants(first: 1) { nodes { id } } } }"),
+            ("companyLocations", "companyId", "/company/id", "query($id: ID!) { n: company(id: $id) { c: locations(first: 1) { nodes { id } } } }"),
         ] {
+            let mut seen = std::collections::HashSet::new();
             for r in data.get(key).and_then(Value::as_array).cloned().unwrap_or_default() {
-                let pid = self.lsf_id(r.get(parent).and_then(Value::as_str).unwrap_or(""));
+                let rid = r.get("id").and_then(Value::as_str).unwrap_or("(no id)");
+                let Some(fpid) = r.get(parent).or_else(|| r.pointer(nested)).and_then(Value::as_str).filter(|s| !s.is_empty()) else {
+                    return error(format!("lsf seed {key}: {rid} names no parent (\"{parent}\" or \"{}\": {{ \"id\" }})", &nested[1..nested.len() - 3]));
+                };
+                if !seen.insert(fpid.to_string()) {
+                    return error(format!("lsf seed {key}: {rid} is a second record under {fpid}; lsf is seeded with one per parent (the one lsf makes by itself), so this store plays on the fixture store only"));
+                }
+                let pid = self.lsf_id(fpid);
                 let d = self.gql(q, json!({ "id": pid }))?;
                 let Some(lid) = d.pointer("/n/c/nodes/0/id").and_then(Value::as_str).map(str::to_string) else {
                     return error(format!("lsf seed {key}: no default record under {pid}"));

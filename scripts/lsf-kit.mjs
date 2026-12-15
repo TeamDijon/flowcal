@@ -21,7 +21,7 @@ function lsfPath() {
   try {
     return execFileSync(process.execPath, [script, 'path'], { encoding: 'utf8' }).trim();
   } catch (e) {
-    console.error(`lsf-kit: no verified lsf pin on this machine (${script} path): ${e.stderr || e.message}`);
+    console.error(`lsf-kit: set LSF to your lsf binary (install it from https://github.com/0xtlt/local-storefront); no maintainers' pin on this machine (${script} path): ${e.stderr || e.message}`);
     process.exit(2);
   }
 }

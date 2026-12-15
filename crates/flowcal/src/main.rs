@@ -502,6 +502,10 @@ fn bad_value(c: &Cmd, o: &Opt, value: &str) -> Option<String> {
 
 /// lsf could not be reached or answered with an error: the message and how to get a running lsf (exit 2).
 fn lsf_error(e: &flowcal::FlowError) -> ! {
+    let m = e.message();
+    if m.starts_with("lsf Admin API:") || m.starts_with("lsf seed") {
+        die(&format!("{m}\nlsf is running and answered: what failed is the store Flowcal seeded on it from the scenario\n(README.md, section Running on lsf)."))
+    }
     die(&format!("{}\nIs lsf running at that URL? Start it (lsf serve ... --port 9292), or run the\ncommand under 'node scripts/with-lsf.mjs', which starts one and replaces {{lsf}}\nwith its URL (README.md, section Running on lsf).", e.message()))
 }
 

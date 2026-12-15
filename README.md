@@ -24,7 +24,8 @@ fails `not covered: <what>`. It never guesses a pass.
 ## Quick start
 
 ```bash
-cargo install --git https://github.com/TeamDijon/flowcal flowcal --locked
+cargo install --git https://github.com/TeamDijon/flowcal flowcal --locked   # puts flowcal in ~/.cargo/bin
+git clone https://github.com/TeamDijon/flowcal && cd flowcal                 # for the examples
 ```
 
 A workflow that tags an order of 4 items or more and logs a line (`examples/order-tagger/`):
@@ -64,7 +65,10 @@ $ flowcal run tagger.json --records store.json --event order.json --format json 
 1. **The workflow.** Flow's `.flow` export (its checksum is read and left alone) or the API's JSON. `flowcal validate`
    checks it as Flow's save would.
 2. **The store.** A fixture file (`--records store.json`: customers, orders, products, variants, draft orders,
-   collections, companies, segments, the shop), or lsf: `--store lsf:http://127.0.0.1:9292`.
+   collections, companies, segments, the shop), or lsf: `--store lsf:http://127.0.0.1:9292`. Records use the Admin
+   API's field names (`examples/*/store.json` show the shape). The fixture store does not derive fields: a customer's
+   `numberOfOrders` is what the file says, not a count of its orders. A field the file leaves out reads as null, and
+   a comparison with null is false, without a warning: give every field your conditions read.
 3. **The event.** `{ "id": "gid://shopify/Customer/1" }` loads the resource with the fields the workflow reads;
    `{ "order": {...} }` gives it whole; `{ "scheduledAt": "..." }` for Scheduled time.
 4. **The mode.** Production, or `--mode test`, which stubs the writes as Flow's test run does.
@@ -87,21 +91,63 @@ $ flowcal run tagger.json --records store.json --event order.json --format json 
 
 `flowcal scenario` plays it: `tick` fires the schedules due, `{ at, mutation, variables }` runs an Admin mutation and
 fires every trigger it causes, `{ at, trigger, id }` fires one. `flowcal check` adds the save checks and each
-`expect` (`examples/order-tagger/scenario.json`). The email is recorded in the run's outbox, not sent; a search term
-Flowcal's fixture store does not know is a warning on the run, not a silent result.
+`expect` (`examples/order-tagger/scenario.json`):
+
+```json
+{ "at": "2026-12-01T09:05:00Z", "expect": { "gid://shopify/Order/1001": { "tags": ["bulk-order"], "metafield": { "custom.tier": "gold" } } } }
+```
+
+In 0.1.0, `expect` checks a record's `tags` and `metafield` only. The email is recorded in the run's outbox, not sent,
+and is not checked by `expect`: the low-stock scenario above passes whatever the email says. Neither is a customer's
+or order's note. To test them, read `flowcal scenario <file> --format json` (`.runs[].outbox`, `.writes`) in
+your own test. A search term Flowcal's fixture store does not know is a warning on the run, not a silent result.
 
 ### Two stores, one table
 
 ```text
-$ lsf serve --app <app dir> --data <data dir> --only admin --port 9292 &
 $ flowcal compare examples/order-tagger/scenario.json --store fixture --store lsf:http://127.0.0.1:9292
 ...
 14 rows: 14 same, 0 differ (0 not covered, 0 lsf, 0 Flowcal, 0 unattributed); failed expectations: left 0, right 0
 ```
 
-The same scenario on Flowcal's fixture store and on lsf (0.3.0), step by step and record by record. Each difference
-is attributed (Flowcal, lsf, or not covered); exit 1 if one is not. `node scripts/with-lsf.mjs <command with {lsf}>`
-starts lsf (`$LSF`), runs the command against it and stops it.
+The same scenario on Flowcal's fixture store and on lsf, step by step and record by record. Each difference is
+attributed (Flowcal, lsf, or not covered); exit 1 if one is not. How to start the lsf it talks to: next section.
+
+## Running on lsf
+
+[local-storefront](https://github.com/0xtlt/local-storefront) (lsf) runs a Shopify store's Admin API on your machine.
+Install its release binary as its README says. Flowcal is not a Shopify app, but lsf serves an app folder, so give it
+a small one, and an empty data folder:
+
+```bash
+mkdir -p lsf-app lsf-data
+cat > lsf-app/shopify.app.toml <<'EOF'
+client_id = "flowcal-local"
+name = "flowcal"
+application_url = "http://127.0.0.1:9"
+[access_scopes]
+scopes = "write_customers,write_orders,write_products,write_draft_orders,write_inventory,write_fulfillments,write_companies,write_merchant_managed_fulfillment_orders,write_order_edits,read_locations,read_content,write_discounts,read_assigned_fulfillment_orders,write_metaobjects,write_metaobject_definitions,read_reports,write_publications"
+EOF
+echo '{ "shop": { "name": "Flowcal", "currency": "EUR" } }' > lsf-data/store.json
+
+lsf serve --app lsf-app --data lsf-data --only admin --port 9292 &
+until curl -sf http://127.0.0.1:9292/__lsf/status >/dev/null; do sleep 0.2; done
+flowcal compare examples/order-tagger/scenario.json --store fixture --store lsf:http://127.0.0.1:9292
+kill %1
+```
+
+- `scenario`, `check` and `compare` seed lsf from the scenario's `store` (each record created through the Admin API,
+  at its `createdAt`); lsf gives its own ids and Flowcal answers with the scenario's.
+- The shop itself is lsf's: name it in `lsf-data/store.json` as the scenario's `shop.name`, or `compare` reports the
+  shop's name as an unattributed difference.
+- `run --records` writes the records into lsf first, and lsf computes what it computes (an order's
+  `currentSubtotalLineItemsQuantity` comes from its line items), so a fixture file's hand-written totals can give a
+  different run on lsf.
+- lsf is seeded with one variant per product, the one it makes by itself: `examples/low-stock/` (three variants of
+  one product) runs on the fixture store only, and on lsf stops at exit 2, naming the second variant.
+- From a clone of this repository, `LSF=/path/to/lsf node scripts/with-lsf.mjs <command>` does all of the above for
+  one command, `{lsf}` in it standing for the URL; `LSF=/path/to/lsf node scripts/lsf-kit.mjs` plays the kit (it runs
+  `target/release/flowcal`: `cargo build --release` first).
 
 ## What it runs
 
@@ -109,7 +155,11 @@ starts lsf (`$LSF`), runs the command against it and stops it.
 and For each run by the engine; `flowcal tasks --uncovered` prints none. A handler is not a pass on every store:
 where the fixture store does not model a write, the step fails `not covered` and runs on lsf.
 
-- **The engine:** conditions (`any`/`all`/`none`, every operator), Flow Liquid (filters, dates, digests, Ruby
+- **The engine:** conditions in the Admin API's readable form, as `flowcal export` prints them
+  (`((order.totalPriceSet.shopMoney.amount > 150.0) && (order.customer.numberOfOrders > 1))`): `&&`, `||`, `==` `!=`
+  `>` `<` `>=` `<=`, `include?` `start_with?` `end_with?` `in?` and their `not_` forms, `nil?` `not_nil?`
+  `empty_or_nil?` `not_empty_and_not_nil?`, and the list quantifiers `any?` `all?` `none?`; strings compare
+  ignoring case. Flow Liquid (filters, dates, digests, Ruby
   `strftime`), Run code (QuickJS, a fresh runtime per step, Flow's limits), For each, Wait, Fail, Get run data, the
   snapshot rule (every workflow on one event reads the resource as it was at the trigger).
 - **The actions:** tags, metafields, notes, orders, fulfillment orders, products, customers, B2B, segments, Get data
@@ -134,7 +184,9 @@ in [`notes/fidelity/`](notes/fidelity/).
 | `check <file>` | A scenario's save checks, then its failed expectations and runs. Exit 1 if any. |
 | `compare <file> --store a --store b` | Two stores, one table, each difference attributed. |
 | `diff <run.json> <step-runs.json>` | A run's trace beside Flow's own step runs. |
-| `export <workflow> [--flow]` | Writes a workflow back in the shape of Flow's export; a `.flow` only for an export it writes back byte for byte (its own checksum kept, never made). |
+| `export <workflow> [--flow]` | Prints the Admin API body that creates the workflow (`automationWorkflowCreate`); with `--flow`, a `.flow` only for an export it writes back byte for byte (its own checksum kept, never made). |
+| `prompt <workflow>` | Writes a Sidekick prompt that builds the workflow. |
+| `match <model> <export>` | Compares what Sidekick built with its model. |
 | `tasks [--uncovered]` | The catalogue and how each task runs. |
 | `conform` | One conformance request on stdin, one result on stdout. |
 | `--version`, `--help` | The version, the usage. |
@@ -144,7 +196,9 @@ differs, 2 the command could not run.
 
 ## What it does not do
 
-- It does not talk to Shopify. Nothing leaves your machine: emails and HTTP requests go to the outbox.
+- It does not talk to Shopify. Nothing leaves your machine: emails and HTTP requests go to the outbox. It does not
+  read a development store either: to run on a store's data, export what the workflow reads (Admin API queries) into a
+  fixture file or an lsf data folder, and compare a run with Flow's own (`flowcal diff`).
 - It does not run third-party app actions; an app's step fails `not covered`.
 - Flow Liquid outside what is written in the crate fails `not covered`, as does a write the chosen store cannot model.
 
@@ -157,7 +211,8 @@ and ARM64:
 curl -fsSL https://github.com/TeamDijon/flowcal/releases/latest/download/flowcal-x86_64-unknown-linux-musl.tar.gz | sudo tar -xz -C /usr/local/bin flowcal
 ```
 
-Each release carries a `SHA256SUMS` file beside the archives. An npm package (`npx flowcal`) may follow later.
+Without `sudo`, extract it into a folder on your `PATH` instead (`tar -xz -C ~/.local/bin flowcal`). Each release
+carries a `SHA256SUMS` file beside the archives. An npm package (`npx flowcal`) may follow later.
 
 From source, with Rust 1.87 or later and a C compiler (QuickJS is built from its sources):
 
