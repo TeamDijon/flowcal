@@ -127,6 +127,11 @@ fn run_kind(q: &Value) -> Result<Value> {
 
 fn scenario(q: &Value) -> Result<Value> {
     let sc = q.get("scenario").unwrap_or(&Value::Null);
+    for ev in sc.get("timeline").and_then(Value::as_array).into_iter().flatten() {
+        if let Some(expect) = ev.get("expect") {
+            crate::scenario::expectations(expect)?;
+        }
+    }
     let workflows = sc.get("workflows").and_then(Value::as_array).into_iter().flatten().map(|t| t.as_str().map_or_else(|| error("scenario: a workflow is not a text"), parse_text)).collect::<Result<Vec<_>>>()?;
     if LSF.with(|l| l.borrow().is_none()) {
         return play(sc, &workflows, semantics(q));

@@ -183,6 +183,14 @@ pub fn task_of(e: &Ext, app: &str) -> CatalogTask {
 /// Loads an app folder's extensions and the calls asked for (`handle=url,...`; `*=url` for every action, a bare
 /// URL the same). A call needs the app's client secret in `FLOWCAL_APP_SECRET`.
 pub fn configure(dir: Option<&Path>, calls: &[(String, String)], secret: Option<String>) -> Result<()> {
+    configure_app(dir, calls, secret, true)
+}
+
+pub fn configure_record_only(dir: Option<&Path>, calls: &[(String, String)]) -> Result<()> {
+    configure_app(dir, calls, None, false)
+}
+
+fn configure_app(dir: Option<&Path>, calls: &[(String, String)], secret: Option<String>, allow_calls: bool) -> Result<()> {
     let (exts, app_name) = match dir {
         Some(d) => read_app(d)?,
         None => (vec![], String::new()),
@@ -197,6 +205,10 @@ pub fn configure(dir: Option<&Path>, calls: &[(String, String)], secret: Option<
             return error(format!("--call-apps {h}={url}: an http:// URL (Flowcal has no TLS: give the app's local address)"));
         }
     }
+    if dir.is_none() && !calls.is_empty() {
+        return error("--call-apps: no --app given".to_string());
+    }
+    let calls = if allow_calls { calls } else { &[] };
     let secret = secret.unwrap_or_default();
     if !calls.is_empty() && secret.is_empty() {
         return error("--call-apps: set FLOWCAL_APP_SECRET to the app's client secret (Flow signs each call with it)".to_string());

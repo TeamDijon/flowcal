@@ -6,8 +6,8 @@ Version 0.1.0, the first public release. See [CHANGELOG.md](CHANGELOG.md).
 
 Flowcal reads a workflow (Flow's `.flow` export, or the Admin API's JSON) and runs it: the trigger, the conditions,
 the Liquid, Run code, For each, Wait, and the actions, step by step. It prints a trace shaped like the one Flow keeps
-for a run, and what the run would change on the store. Emails and HTTP requests are recorded, never sent. Every run
-starts from the same data, so a workflow change can be tested like code.
+for a run, and what the run would change on the store. The fixture store works offline by default. Emails and Send HTTP request
+actions go to the outbox. [Configured app actions](#app-actions) can make real HTTP calls.
 
 It is made for three jobs:
 
@@ -90,7 +90,7 @@ $ flowcal run tagger.json --records store.json --event order.json --format json 
 ```
 
 `flowcal scenario` plays it: `tick` fires the schedules due, `{ at, mutation, variables }` runs an Admin mutation and
-fires every trigger it causes, `{ at, trigger, id }` fires one. `flowcal check` adds the save checks and each
+fires every trigger it causes, `{ at, trigger, id }` fires one. Both `scenario` and `check` evaluate each
 `expect` (`examples/order-tagger/scenario.json`):
 
 ```json
@@ -164,12 +164,12 @@ where the fixture store does not model a write, the step fails `not covered` and
   snapshot rule (every workflow on one event reads the resource as it was at the trigger).
 - **The actions:** tags, metafields, notes, orders, fulfillment orders, products, customers, B2B, segments, Get data
   on 24 roots, Get analytics data (ShopifyQL's `sales` table), the outbox (email, HTTP, Admin API requests).
-- **The conformance kit:** 446 cases under `fixtures/conformance/`, played by `node scripts/conformance.mjs`
-  against any implementation of the protocol (`flowcal conform`): 403 on the fixture store, the 43 others on lsf
-  only. `node scripts/lsf-kit.mjs` plays the kit on lsf 0.3.0: 432 of 433 pass (the 13 others are fixture-only).
-  On lsf 0.3.2 and 0.3.3, 431: two cases still expect 0.3.0's customers (a write moves `updatedAt`, an email keeps
-  its case).
-- **Unit tests:** 49 (`cargo test`).
+- **The conformance kit:** 451 cases under `fixtures/conformance/`, played by `node scripts/conformance.mjs`
+  against any implementation of the protocol (`flowcal conform`): 408 on the fixture store, the 43 others on lsf
+  only. `node scripts/lsf-kit.mjs` plays 438 of them on lsf (the 13 others are fixture-only). Tested on lsf 0.4.0
+  and 0.3.3, with the same result: 436 pass, 2 fail. The two still expect lsf 0.3.0's customers (a write moves
+  `updatedAt`, an email keeps its case).
+- **Unit tests:** `cargo test`.
 
 Where each behaviour comes from (Shopify's reference, a run on a development store, or inferred) is written per task
 in [`notes/fidelity/`](notes/fidelity/).
@@ -181,8 +181,8 @@ in [`notes/fidelity/`](notes/fidelity/).
 | `run <workflow>` | Runs one workflow on one event. `--mode test` stubs the writes. |
 | `validate <workflow>` | Flow's save-time checks. Exit 1 on any error. |
 | `scenario <file>` | Plays a timeline of mutations, triggers and clock moves. |
-| `check <file>` | A scenario's save checks, then its failed expectations and runs. Exit 1 if any. |
-| `compare <file> --store a --store b` | Two stores, one table, each difference attributed. |
+| `check <file>` | Summarizes runs, validation, failed expectations, loops, warnings and rejected app triggers. Exit 1 for an invalid workflow, failed expectation, incomplete run or stopped cascade loop. |
+| `compare <file> --store a --store b` | Two stores, one table, each difference attributed. Add `--call-apps-twice` to allow live app calls on both stores. |
 | `diff <run.json> <step-runs.json>` | A run's trace beside Flow's own step runs. |
 | `export <workflow> [--flow]` | Prints the Admin API body that creates the workflow (`automationWorkflowCreate`); with `--flow`, a `.flow` only for an export it writes back byte for byte (its own checksum kept, never made). |
 | `prompt <workflow>` | Writes a Sidekick prompt that builds the workflow. |
@@ -191,15 +191,35 @@ in [`notes/fidelity/`](notes/fidelity/).
 | `conform` | One conformance request on stdin, one result on stdout. |
 | `--version`, `--help` | The version, the usage. |
 
-`run`, `scenario` and `check` print text, or JSON with `--format json`. Exit codes: 0 done, 1 something failed or
-differs, 2 the command could not run.
+`validate`, `check`, `match`, `run`, `scenario`, `compare`, `diff`, `export`, `prompt` and `tasks`
+accept `--format json`. For `export` this pretty-prints the API body. `conform` always returns JSON.
+Exit 0 means success, 1 a finding and 2 that the command could not run.
+
+Ordinary warnings and rejected app triggers alone leave `check` successful. Each rejection shows the handle
+and reason (`rejectedTriggers[].handle` and `userErrors[].message` in JSON). For full step traces, use
+`flowcal scenario <file> --format json` and read `.runs[].trace`.
+
+## App actions
+
+App actions normally succeed and record their rendered fields in the outbox. On `run`, `scenario`, `check` and `compare`,
+`--app <dir>` loads Flow extensions. Add `--call-apps handle=http://127.0.0.1:3000` to send a real HTTP POST
+for that action. A bare URL selects all actions. Flowcal signs calls with `FLOWCAL_APP_SECRET` and records
+the call in the outbox. The response can fail the step.
+
+A scenario can set `"app": "./my-app"` relative to its file and `"callApps": {"handle": "http://127.0.0.1:3000"}`.
+In production mode (the default), **`compare` records app actions in the outbox** and prints one note to
+stderr if you configure calls with `callApps` or `--call-apps`. Add `--call-apps-twice` to allow live calls.
+Both stores play the scenario, so the same action can reach your app twice.
+
+With `run --mode test` or `"mode": "test"` in a scenario, Flowcal stubs app actions without sending them or
+recording them in the outbox. `compare` prints no delivery note in test mode, even with `--call-apps-twice`.
+In either mode, Flowcal validates configured calls and requires `FLOWCAL_APP_SECRET` except when comparing
+without `--call-apps-twice`, where only the secret is optional.
 
 ## What it does not do
 
-- It does not talk to Shopify. Nothing leaves your machine: emails and HTTP requests go to the outbox. It does not
-  read a development store either: to run on a store's data, export what the workflow reads (Admin API queries) into a
+- Flowcal does not fetch records from Shopify. To run on a store's data, export what the workflow reads (Admin API queries) into a
   fixture file or an lsf data folder, and compare a run with Flow's own (`flowcal diff`).
-- It does not run third-party app actions; an app's step fails `not covered`.
 - Flow Liquid outside what is written in the crate fails `not covered`, as does a write the chosen store cannot model.
 
 ## Install

@@ -158,6 +158,42 @@
           "kind": "error"
         }
       }
+    },
+    {
+      "id": "self-link-refused",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_type\":\"TRIGGER\"},{\"step_id\":\"2\",\"task_type\":\"ACTION\"}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\"},{\"from_step_id\":\"2\",\"from_port_id\":\"output\",\"to_step_id\":\"2\"}]}}"
+      },
+      "expect": {
+        "error": {
+          "kind": "error",
+          "includes": "links form a cycle: 2 -> 2"
+        }
+      }
+    },
+    {
+      "id": "two-step-cycle-refused",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_type\":\"TRIGGER\"},{\"step_id\":\"2\",\"task_type\":\"ACTION\"},{\"step_id\":\"3\",\"task_type\":\"ACTION\"}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\"},{\"from_step_id\":\"2\",\"from_port_id\":\"output\",\"to_step_id\":\"3\"},{\"from_step_id\":\"3\",\"from_port_id\":\"output\",\"to_step_id\":\"2\"}]}}"
+      },
+      "expect": {
+        "error": {
+          "kind": "error",
+          "includes": "links form a cycle: 2 -> 3 -> 2"
+        }
+      }
+    },
+    {
+      "id": "long-cycle-refused",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_type\":\"TRIGGER\"},{\"step_id\":\"2\",\"task_type\":\"ACTION\"},{\"step_id\":\"3\",\"task_type\":\"ACTION\"},{\"step_id\":\"4\",\"task_type\":\"ACTION\"},{\"step_id\":\"5\",\"task_type\":\"ACTION\"}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\"},{\"from_step_id\":\"2\",\"from_port_id\":\"output\",\"to_step_id\":\"3\"},{\"from_step_id\":\"3\",\"from_port_id\":\"output\",\"to_step_id\":\"4\"},{\"from_step_id\":\"4\",\"from_port_id\":\"output\",\"to_step_id\":\"5\"},{\"from_step_id\":\"5\",\"from_port_id\":\"output\",\"to_step_id\":\"2\"}]}}"
+      },
+      "expect": {
+        "error": {
+          "kind": "error",
+          "includes": "links form a cycle: 2 -> 3 -> 4 -> 5 -> 2"
+        }
+      }
     }
   ]
 }

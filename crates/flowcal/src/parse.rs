@@ -4,6 +4,7 @@
 //! Only configuration version 0.1 is read.
 
 use crate::{error, Result};
+use std::collections::HashMap;
 use serde_json::{json, Map, Value};
 
 #[derive(Debug, Clone)]
@@ -45,6 +46,8 @@ pub struct Workflow {
     pub version: Value,
     pub steps: Vec<Step>,
     pub links: Vec<Link>,
+    index: HashMap<String, usize>,
+    outgoing: Vec<Vec<(usize, usize)>>,
     pub trigger: usize,
     /// `root.patched_fields`: metafield variables (`order.vipFlag.value`), handle -> the owner type and the metafield.
     pub patched: Vec<Patched>,
@@ -63,17 +66,16 @@ pub struct Patched {
 
 impl Workflow {
     pub fn step(&self, id: &str) -> Option<&Step> {
-        self.steps.iter().find(|s| s.id == id)
+        self.index.get(id).map(|&i| &self.steps[i])
     }
     pub fn trigger(&self) -> &Step {
         &self.steps[self.trigger]
     }
     /// The steps reached from a step's port, in link order (indexes into `steps`).
     pub fn next(&self, step_id: &str, port: &str) -> Vec<usize> {
-        self.links
-            .iter()
-            .filter(|l| l.from == step_id && l.port == port)
-            .filter_map(|l| self.steps.iter().position(|s| s.id == l.to))
+        let Some(&i) = self.index.get(step_id) else { return vec![] };
+        self.outgoing[i].iter()
+            .filter_map(|&(link, to)| (self.links[link].port == port).then_some(to))
             .collect()
     }
     /// The conformance `parse` result: { name, version, trigger, steps, links }.
@@ -111,6 +113,39 @@ pub fn load_workflow(path: &std::path::Path) -> Result<Workflow> {
 
 fn non_null(v: Option<&Value>) -> Option<&Value> {
     v.filter(|x| !x.is_null())
+}
+
+fn check_cycles(steps: &[Step], outgoing: &[Vec<(usize, usize)>]) -> Result<()> {
+    let mut done = vec![false; steps.len()];
+    let mut active = vec![None; steps.len()];
+    let mut path = Vec::new();
+    for start in 0..steps.len() {
+        if done[start] {
+            continue;
+        }
+        active[start] = Some(0);
+        path.push((start, 0));
+        while let Some((node, next)) = path.last_mut() {
+            let node = *node;
+            let Some(&(_, to)) = outgoing[node].get(*next) else {
+                done[node] = true;
+                active[node] = None;
+                path.pop();
+                continue;
+            };
+            *next += 1;
+            if let Some(first) = active[to] {
+                let mut ids: Vec<_> = path[first..].iter().map(|&(i, _)| steps[i].id.as_str()).collect();
+                ids.push(&steps[to].id);
+                return error(format!("links form a cycle: {}", ids.join(" -> ")));
+            }
+            if !done[to] {
+                active[to] = Some(path.len());
+                path.push((to, 0));
+            }
+        }
+    }
+    Ok(())
 }
 
 pub fn normalise(raw: &Value) -> Result<Workflow> {
@@ -152,18 +187,25 @@ pub fn normalise(raw: &Value) -> Result<Workflow> {
             fields,
         });
     }
+    let mut index = HashMap::new();
+    for (i, step) in steps.iter().enumerate() {
+        index.entry(step.id.clone()).or_insert(i);
+    }
+    let mut outgoing = vec![vec![]; steps.len()];
     let mut links = Vec::new();
     for l in cfg.pointer("/root/links").and_then(Value::as_array).into_iter().flatten() {
         let (from, to) = (id_string(l.get("from_step_id")), id_string(l.get("to_step_id")));
-        if !steps.iter().any(|s| s.id == from) || !steps.iter().any(|s| s.id == to) {
+        let (Some(&src), Some(&dst)) = (index.get(&from), index.get(&to)) else {
             return error(format!("link to an unknown step: {l}"));
-        }
+        };
+        outgoing[src].push((links.len(), dst));
         links.push(Link { from, to, port: l.get("from_port_id").and_then(Value::as_str).unwrap_or("").to_string(), raw: l.clone() });
     }
     let triggers: Vec<usize> = steps.iter().enumerate().filter(|(_, s)| s.kind == "TRIGGER").map(|(i, _)| i).collect();
     if triggers.len() != 1 {
         return error(format!("expected one TRIGGER step, found {}", triggers.len()));
     }
+    check_cycles(&steps, &outgoing)?;
     let s = |v: &Value, p: &str| v.pointer(p).and_then(Value::as_str).unwrap_or("").to_string();
     let patched = cfg.pointer("/root/patched_fields").and_then(Value::as_array).into_iter().flatten()
         .filter(|p| p.get("field").and_then(Value::as_str) == Some("metafield"))
@@ -180,7 +222,7 @@ pub fn normalise(raw: &Value) -> Result<Workflow> {
         })
         .filter(|p| !p.handle.is_empty())
         .collect();
-    Ok(Workflow { name, version, steps, links, trigger: triggers[0], patched })
+    Ok(Workflow { name, version, steps, links, index, outgoing, trigger: triggers[0], patched })
 }
 
 fn id_string(v: Option<&Value>) -> String {
@@ -227,5 +269,27 @@ pub fn field_list(v: &Value) -> Vec<Value> {
             _ => vec![v.clone()],
         },
         _ => vec![v.clone()],
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn cycles_name_only_the_repeated_path() {
+        for (last, cycle) in [(2, "2 -> 2"), (3, "2 -> 3 -> 2"), (5, "2 -> 3 -> 4 -> 5 -> 2")] {
+            let steps: Vec<_> = (1..=last).map(|i| json!({"step_id": i, "task_type": if i == 1 { "TRIGGER" } else { "ACTION" }})).collect();
+            let links: Vec<_> = (1..=last).map(|i| json!({"from_step_id": i, "from_port_id": "output", "to_step_id": if i == last { 2 } else { i + 1 }})).collect();
+            let raw = json!({"__metadata": {"version": 0.1}, "root": {"steps": steps, "links": links}});
+            assert_eq!(normalise(&raw).unwrap_err().message(), format!("links form a cycle: {cycle}"));
+        }
+    }
+
+    #[test]
+    fn for_each_body_and_after_are_separate_paths() {
+        let wf = parse_text(include_str!("../../../fixtures/workflows/sidekick-sample.json")).unwrap();
+        assert_eq!(wf.steps[wf.next("4", "loop_body")[0]].id, "5");
+        assert_eq!(wf.steps[wf.next("4", "after")[0]].id, "7");
     }
 }

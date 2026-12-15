@@ -90,6 +90,80 @@
       }
     },
     {
+      "id": "expect-tags-type-refused",
+      "about": "A string in place of a tag array is an input error. Flowcal's own input validation.",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z",
+            "customers": [
+              {
+                "id": "gid://shopify/Customer/1",
+                "email": "a@b.c",
+                "tags": [
+                  "new"
+                ]
+              }
+            ]
+          },
+          "workflows": [],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "expect": {
+                "gid://shopify/Customer/1": {
+                  "tags": "bulk-order"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "error": {
+          "kind": "error",
+          "includes": "tags must be an array of strings"
+        }
+      }
+    },
+    {
+      "id": "expect-metafield-type-refused",
+      "about": "A list in place of a metafield object is an input error. Flowcal's own input validation.",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z",
+            "customers": [
+              {
+                "id": "gid://shopify/Customer/1",
+                "email": "a@b.c",
+                "tags": [
+                  "new"
+                ]
+              }
+            ]
+          },
+          "workflows": [],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "expect": {
+                "gid://shopify/Customer/1": {
+                  "metafield": []
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "error": {
+          "kind": "error",
+          "includes": "metafield must be an object keyed by namespace.key"
+        }
+      }
+    },
+    {
       "id": "order-create-entry-loads-what-the-workflow-reads",
       "tags": [
         "lsf-only"

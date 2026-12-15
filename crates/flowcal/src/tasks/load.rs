@@ -92,8 +92,10 @@ pub fn read_tree(wf: &Workflow, key: &str) -> Vec<Field> {
             items.push((c[2].to_string(), p));
         }
     }
+    let filter = regex::Regex::new(r#"^\s*([a-z_]+)\s*(?::\s*["']([A-Za-z_][\w.]*)["'])?"#).expect("a valid pattern");
     for (name, prefix) in &items {
         let re = regex::Regex::new(&format!(r"\b{name}((?:\.[A-Za-z_]\w*)+)")).expect("a valid pattern");
+        let by_filter = regex::Regex::new(&format!(r#"\b{name}((?:\.[A-Za-z_]\w*)*)((?:\s*\|\s*[a-z_]+(?:\s*:\s*(?:"[^"]*"|'[^']*'|[^|}}%"'])*)?)+)"#)).expect("a valid pattern");
         for s in &wf.steps {
             let run_code = s.task_id() == "shopify::flow::run_code";
             for (id, v) in &s.fields {
@@ -112,8 +114,6 @@ pub fn read_tree(wf: &Workflow, key: &str) -> Vec<Field> {
                 // `getCustomerData | map: "email"`, `order.lineItems | sort: "currentQuantity" | map: "vendor"`,
                 // `order.lineItems | where: "requiresShipping", true | map: "id"` [V stress 11-23, l2-liquid
                 // runs/s3.stepruns.json step 1 loads each]. `map` ends the chain (its result is the property's values).
-                let by_filter = regex::Regex::new(&format!(r#"\b{name}((?:\.[A-Za-z_]\w*)*)((?:\s*\|\s*[a-z_]+(?:\s*:\s*(?:"[^"]*"|'[^']*'|[^|}}%"'])*)?)+)"#)).expect("a valid pattern");
-                let filter = regex::Regex::new(r#"^\s*([a-z_]+)\s*(?::\s*["']([A-Za-z_][\w.]*)["'])?"#).expect("a valid pattern");
                 for m in by_filter.captures_iter(text) {
                     for f in m[2].split('|').skip(1) {
                         let Some(c) = filter.captures(f) else { break };

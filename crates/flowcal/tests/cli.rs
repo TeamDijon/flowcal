@@ -227,6 +227,8 @@ fn a_malformed_scenario_is_refused_before_it_plays() {
         (r#"{"workflows": ["W"], "timeline": [{"at": "nonsense"}]}"#, r#"timeline[0]: "at" "nonsense" is not an ISO 8601 time"#),
         (r#"{"workflows": ["W"], "timeline": "x"}"#, r#""timeline" is a list of entries, got a string"#),
         (r#"{"workflows": ["W"], "timline": []}"#, r#"no "timeline" (rename "timline""#),
+        (r#"{"workflows": [], "timeline": [{"at": "2026-12-01T09:00:00Z", "expect": {"order": {"tags": "vip"}}}]}"#, "tags must be an array of strings"),
+        (r#"{"workflows": [], "timeline": [{"at": "2026-12-01T09:00:00Z", "expect": [{"id": "order", "metafield": []}]}]}"#, "metafield must be an object"),
         (r#"{"workflows": [3], "timeline": []}"#, r#"workflows[0] is a path beside the scenario, got 3"#),
     ];
     for (i, (text, says)) in cases.iter().enumerate() {
@@ -352,4 +354,25 @@ fn options_that_contradict_are_refused() {
     assert!(!help.contains("cannot read or parse"), "conform answers a bad request in JSON: {help}");
     let o = flowcal(&["-v"]);
     assert!(stderr(&o).contains("did you mean --version"));
+}
+
+#[test]
+fn rejected_triggers_are_visible_without_failing_check() {
+    let sc = Temp::new("rejected.json", &serde_json::json!({"workflows": [], "timeline": [
+        {"at": "2026-12-01T09:00:00Z", "flowTriggerReceive": {"handle": "missing"}},
+        {"at": "2026-12-01T09:01:00Z", "flowTriggerReceive": {"handle": "large", "payload": {"data": "x".repeat(50000)}}}
+    ]}).to_string());
+    let text = flowcal(&["check", &sc.path()]);
+    let json = flowcal(&["check", &sc.path(), "--format", "json"]);
+    assert_eq!(code(&text), 0, "{}", stderr(&text));
+    assert_eq!(code(&json), 0, "{}", stderr(&json));
+    let v: serde_json::Value = serde_json::from_slice(&json.stdout).expect("JSON");
+    assert_eq!(v["ok"], true);
+    assert_eq!(v["runs"], 0);
+    for (i, (handle, reason)) in [("missing", "no flow_trigger"), ("large", "Properties size exceeds")].iter().enumerate() {
+        let receipt = &v["rejectedTriggers"][i];
+        assert_eq!(receipt["handle"], *handle);
+        assert!(receipt["userErrors"][0]["message"].as_str().unwrap().contains(*reason));
+        assert!(stdout(&text).contains(&format!("flowTriggerReceive {handle}: {reason}")));
+    }
 }

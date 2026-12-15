@@ -26,10 +26,14 @@ fn flowcal(args: &[&str], env: &[(&str, &str)]) -> Output {
 
 /// A one-request app: answers `answer` (None: never answers), sends back what it received.
 fn serve(answer: Option<&'static str>) -> (String, mpsc::Receiver<String>) {
+    serve_n(answer, 1)
+}
+
+fn serve_n(answer: Option<&'static str>, count: usize) -> (String, mpsc::Receiver<String>) {
     let l = TcpListener::bind("127.0.0.1:0").expect("a port");
     let url = format!("http://{}", l.local_addr().expect("an address"));
     let (tx, rx) = mpsc::channel();
-    std::thread::spawn(move || {
+    std::thread::spawn(move || for _ in 0..count {
         let Ok((mut s, _)) = l.accept() else { return };
         s.set_read_timeout(Some(Duration::from_secs(5))).ok();
         let mut got = vec![];
@@ -57,6 +61,58 @@ fn serve(answer: Option<&'static str>) -> (String, mpsc::Receiver<String>) {
         }
     });
     (url, rx)
+}
+
+#[test]
+fn compare_validates_suppressed_calls() {
+    for (calls, message) in [("unknown=http://127.0.0.1:1", "flow_action handles: place-bid"), ("place-bid=https://example.com", "an http:// URL")] {
+        let o = flowcal(&["compare", "scenario.json", "--store", "fixture", "--store", "fixture", "--call-apps", calls], &[]);
+        assert_eq!(o.status.code(), Some(2));
+        assert!(String::from_utf8_lossy(&o.stderr).contains(message));
+    }
+}
+
+#[test]
+fn compare_requires_opt_in_for_live_app_calls() {
+    let (url, rx) = serve_n(Some("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 47\r\n\r\n{\"return_value\":{\"status\":\"accepted\",\"rank\":2}}"), 4);
+    let env = [("FLOWCAL_APP_SECRET", SECRET)];
+    let calls = format!("place-bid={url}");
+    let mut sc: Value = serde_json::from_slice(&std::fs::read(app().join("scenario.json")).unwrap()).unwrap();
+    sc["app"] = json!(app());
+    sc["workflows"] = json!([app().join("bid.json"), app().join("bid-placed.json")]);
+    sc["callApps"] = json!({"place-bid": url});
+    let path = std::env::temp_dir().join(format!("flowcal-compare-{}.json", std::process::id()));
+    std::fs::write(&path, sc.to_string()).unwrap();
+    let mut args = vec!["compare", path.to_str().unwrap(), "--store", "fixture", "--store", "fixture"];
+    let cli = vec!["compare", "scenario.json", "--store", "fixture", "--store", "fixture", "--app", ".", "--call-apps", calls.as_str()];
+    for command in [&args, &cli] {
+        let o = flowcal(command, &env);
+        let err = String::from_utf8_lossy(&o.stderr);
+        assert!(o.status.success(), "{err}");
+        assert_eq!(err.matches("--call-apps-twice").count(), 1, "{err}");
+        assert_eq!(rx.try_iter().count(), 0);
+    }
+    args.push("--call-apps-twice");
+    let o = flowcal(&args, &env);
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    assert_eq!(rx.try_iter().count(), 2);
+
+    args.pop();
+    sc["mode"] = json!("test");
+    sc["timeline"].as_array_mut().unwrap().truncate(1);
+    std::fs::write(&path, sc.to_string()).unwrap();
+    let o = flowcal(&args, &[]);
+    std::fs::remove_file(&path).unwrap();
+    let err = String::from_utf8_lossy(&o.stderr);
+    assert!(o.status.success(), "{err}");
+    assert!(!err.contains("--call-apps-twice"), "{err}");
+    assert_eq!(rx.try_iter().count(), 0);
+
+    let o = flowcal(&["scenario", "scenario.json", "--app", ".", "--call-apps", &calls], &env);
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    assert_eq!(rx.try_iter().count(), 1);
+    assert_eq!(run_bid(&url, &[]).1, 0);
+    assert_eq!(rx.try_iter().count(), 1);
 }
 
 fn run_bid(url: &str, extra: &[&str]) -> (Value, i32) {

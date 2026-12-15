@@ -69,11 +69,20 @@ fn setup_apps(a: &Args, sc: Option<(&Value, &Path)>) {
             usage_error(c, &format!("--app {}: not a folder", d.display()));
         }
     }
-    let secret = std::env::var("FLOWCAL_APP_SECRET").ok();
     if let Some(ms) = std::env::var("FLOWCAL_APP_TIMEOUT_MS").ok().and_then(|v| v.parse::<u64>().ok()) {
         flowcal::tasks::appext::set_timeout(std::time::Duration::from_millis(ms));
     }
-    flowcal::tasks::appext::configure(dir.as_deref(), &calls, secret).unwrap_or_else(|e| usage_error(c, e.message()));
+    let suppress = c.name == "compare" && a.opt("call-apps-twice").is_none() && !calls.is_empty();
+    if suppress {
+        flowcal::tasks::appext::configure_record_only(dir.as_deref(), &calls)
+    } else {
+        flowcal::tasks::appext::configure(dir.as_deref(), &calls, std::env::var("FLOWCAL_APP_SECRET").ok())
+    }
+    .unwrap_or_else(|e| usage_error(c, e.message()));
+    if suppress && sc.and_then(|(s, _)| s.get("mode")).and_then(Value::as_str).unwrap_or("production") == "production" {
+        static NOTED: std::sync::Once = std::sync::Once::new();
+        NOTED.call_once(|| eprintln!("flowcal: note: compare records app actions in the outbox only. Use --call-apps-twice to send them on both stores."));
+    }
     static WARNED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
     let ws = flowcal::tasks::appext::warnings();
     if !ws.is_empty() && !WARNED.swap(true, std::sync::atomic::Ordering::Relaxed) {
@@ -125,7 +134,7 @@ const COMMANDS: &[Cmd] = &[
         args: &[("<scenario.json>", "a scenario: its workflows (paths beside it), its store and its timeline")],
         opts: STORE_SCENARIO_APPS,
         purpose: "validate a scenario's workflows, then play it",
-        more: "Prints warnings, endless loops, invalid workflows, failed expectations and runs not completed, then a summary line ending in ok or FAILED. The scenario file's format: flowcal scenario --help.",
+        more: "Prints warnings, rejected app triggers, endless loops, invalid workflows, failed expectations and runs not completed, then a summary line ending in ok or FAILED. The scenario file's format: flowcal scenario --help.",
         exits: "0 all ok; 1 a workflow invalid, an expectation failed, a run not completed or a loop stopped",
         example: "flowcal check scenario.json",
     },
@@ -173,6 +182,9 @@ const COMMANDS: &[Cmd] = &[
         args: &[("<scenario.json>", "the scenario played on both stores")],
         opts: &[
             Opt { name: "store", value: Some("fixture[:lsf-rc9]|lsf:<url>"), choices: &[], help: "a store, given exactly twice: the left one, then the right one" },
+            APP,
+            CALL_APPS,
+            Opt { name: "call-apps-twice", value: None, choices: &[], help: "allow live app calls on both stores in production mode (default: outbox only)" },
             FORMAT,
         ],
         purpose: "play one scenario on two stores, compare them",
@@ -435,6 +447,11 @@ fn read_scenario(c: &Cmd, p: &str) -> Value {
             Some(Value::String(at)) if flowcal::time::parse(at).is_some() => {}
             Some(at) => bad(format!("timeline[{i}]: \"at\" {at} is not an ISO 8601 time, e.g. \"2026-12-01T09:00:00Z\"")),
             None => bad(format!("timeline[{i}]: no \"at\" (its time, ISO 8601)")),
+        }
+        if let Some(expect) = entry.get("expect") {
+            if let Err(err) = scenario::expectations(expect) {
+                bad(format!("timeline[{i}]: {}", err.message()));
+            }
         }
         if !entry.contains_key("trigger") {
             if let Some(k) = entry.keys().find(|k| !ENTRY_KEYS.contains(&k.as_str())) {
@@ -1157,12 +1174,19 @@ fn main() {
             }).collect();
             // The runs' warnings (a search query Flow ignores, ...): shown, not failing the check.
             let warnings: Vec<Value> = out["runs"].as_array().into_iter().flatten().enumerate().flat_map(|(i, r)| r["warnings"].as_array().into_iter().flatten().map(move |w| json!({ "run": i, "at": r["at"], "workflow": r["workflow"], "warning": w }))).collect();
+            let rejected: Vec<_> = out["flowTriggerReceive"].as_array().into_iter().flatten()
+                .filter(|r| r["userErrors"].as_array().is_some_and(|errors| !errors.is_empty())).collect();
             let ok = failures.is_empty() && not_completed.is_empty() && validation.is_empty() && loops.is_empty();
             if a.json() {
-                println!("{}", serde_json::to_string_pretty(&json!({ "ok": ok, "runs": out["runs"].as_array().map_or(0, Vec::len), "failures": failures, "notCompleted": not_completed, "validation": validation, "loops": loops, "invalidJson": invalid_json, "warnings": warnings })).expect("JSON"));
+                println!("{}", serde_json::to_string_pretty(&json!({ "ok": ok, "runs": out["runs"].as_array().map_or(0, Vec::len), "failures": failures, "notCompleted": not_completed, "validation": validation, "loops": loops, "invalidJson": invalid_json, "rejectedTriggers": rejected, "warnings": warnings })).expect("JSON"));
             } else {
                 for w in &warnings {
                     println!("WARNING run {} {} {}: {}", w["run"], w["at"].as_str().unwrap_or(""), w["workflow"].as_str().unwrap_or(""), w["warning"].as_str().unwrap_or(""));
+                }
+                for r in rejected {
+                    for err in r["userErrors"].as_array().into_iter().flatten() {
+                        println!("REJECTED {} flowTriggerReceive {}: {}", r["at"].as_str().unwrap_or(""), r["handle"].as_str().unwrap_or(""), err["message"].as_str().unwrap_or(""));
+                    }
                 }
                 for l in &loops {
                     println!("LOOP {}", l.as_str().unwrap_or(""));

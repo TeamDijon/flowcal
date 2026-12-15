@@ -195,7 +195,7 @@ pub fn play_on(sc: &Value, workflows: &[Workflow], store: &mut dyn Store) -> Res
 /// A timeline entry's `expect`, as (id, { tags?, metafield? }) pairs: an object keyed by id, or a list of
 /// `{ id, tags?, metafield? }`. Anything else, or a key it does not know, is an input error, never a silent pass
 /// (a list was ignored before: "0 failed expectations", happy-moth-tw9m 2026-11-23).
-fn expectations(e: &Value) -> Result<Vec<(String, Value)>> {
+pub fn expectations(e: &Value) -> Result<Vec<(String, Value)>> {
     let pairs: Vec<(String, Value)> = match e {
         Value::Object(m) => m.iter().map(|(k, v)| (k.clone(), v.clone())).collect(),
         Value::Array(l) => l
@@ -218,8 +218,34 @@ fn expectations(e: &Value) -> Result<Vec<(String, Value)>> {
         if let Some(k) = o.keys().find(|k| !matches!(k.as_str(), "tags" | "metafield")) {
             return crate::error(format!("scenario expect {id}: unknown key \"{k}\" (tags, metafield)"));
         }
+        if let Some(tags) = o.get("tags") {
+            if !tags.as_array().is_some_and(|a| a.iter().all(Value::is_string)) {
+                return crate::error(format!("scenario expect {id}: tags must be an array of strings"));
+            }
+        }
+        if let Some(m) = o.get("metafield") {
+            let Some(fields) = m.as_object() else {
+                return crate::error(format!("scenario expect {id}: metafield must be an object keyed by namespace.key"));
+            };
+            for key in fields.keys() {
+                if !key.split_once('.').is_some_and(|(ns, k)| !ns.is_empty() && !k.is_empty() && !k.contains('.')) {
+                    return crate::error(format!("scenario expect {id}: metafield key {key:?} must be namespace.key"));
+                }
+            }
+        }
     }
     Ok(pairs)
+}
+
+#[test]
+fn expectation_shapes() {
+    for tags in [json!("bulk-order"), json!(["vip", 3]), Value::Null] {
+        assert!(expectations(&json!({"order": {"tags": tags}})).is_err());
+    }
+    for m in [json!([]), Value::Null, json!({"tier": null}), json!({"custom.": "gold"})] {
+        assert!(expectations(&json!([{"id": "order", "metafield": m}])).is_err());
+    }
+    assert!(expectations(&json!({"order": {"tags": [], "metafield": {"custom.tier": "gold", "custom.old": null}}})).is_ok());
 }
 
 /// How deep writes may fire triggers that write again (a run's write → a trigger → its run's write → …). Flow's
