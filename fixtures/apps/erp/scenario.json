@@ -1,0 +1,12 @@
+{
+  "about": "The nightly ERP import: Scheduled time runs Import ERP file; the app reports ERP import finished and a second workflow logs it.",
+  "workflows": ["erp-nightly.json", "erp-finished.json"],
+  "app": ".",
+  "store": { "now": "2026-12-10T04:59:00Z", "shop": { "id": "gid://shopify/Shop/1", "name": "Flowcal", "myshopifyDomain": "flowcal.myshopify.com" } },
+  "timeline": [
+    { "at": "2026-12-10T05:00:00Z", "tick": true },
+    { "at": "2026-12-10T05:02:00Z", "flowTriggerReceive": { "handle": "erp-import-finished", "payload": {
+      "file": "MATMAS_20261210_0600.csv", "mode": "shopify", "state": "done",
+      "products written": 4, "products failed": 0, "rows refused": 8, "message": "4 products written, 0 failed, 8 rows refused" } } }
+  ]
+}

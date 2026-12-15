@@ -1,0 +1,253 @@
+{
+  "about": "The editor's checks at save and before activation (flowcal validate; crates/flowcal/src/validate.rs), with the store's codes and texts [V wave 6, fixtures/oracle/wave6/save-probes.json; notes/fidelity/validate.md]; the step and field ids are what a comparison reads.",
+  "kind": "validate",
+  "tags": [
+    "editor"
+  ],
+  "cases": [
+    {
+      "id": "editor-required-blank",
+      "about": "A required field left blank is a draft error on its step and field, not a refusal of the save: CONFIG_FIELD_VALIDATION_ERROR \"This field is required\" [V wave 6, save-probes.json val-required].",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::customer_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "structuralError",
+            "value": null
+          },
+          {
+            "at": "validationErrors",
+            "value": [
+              {
+                "code": "CONFIG_FIELD_VALIDATION_ERROR",
+                "stepId": "2",
+                "configFieldId": "message",
+                "message": "The automation configuration field is invalid. This field is required"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "editor-condition-unknown-name",
+      "about": "A condition reading a name the trigger does not give (`order` under Customer created) refuses the save: INVALID_CONDITION_VALUE naming the step, the root and the path [V wave 6, save-probes.json val-cond-other-trigger]. The quantifier's item variable is not a root.",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::customer_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::condition\",\"task_type\":\"CONDITION\",\"config_field_values\":[{\"config_field_id\":\"condition\",\"value\":\"((order.tags any? |t| (t == 'vip')) && (customer.tags any? |tag| (tag == 'a')))\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "structuralError/code",
+            "value": "INVALID_CONDITION_VALUE"
+          },
+          {
+            "at": "structuralError/message",
+            "value": "An automation condition contains an invalid value. Step '2': Field order not found in path: order.tags"
+          },
+          {
+            "at": "validationErrors",
+            "value": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "editor-listpath-unknown-name",
+      "about": "For each over a list the scope does not have: a name resolution error on listpath [I].",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::customer_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::foreach\",\"task_type\":\"FOREACH\",\"config_field_values\":[{\"config_field_id\":\"listpath\",\"value\":\"getOrderData\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "structuralError",
+            "value": null
+          },
+          {
+            "at": "validationErrors/#",
+            "value": 1
+          },
+          {
+            "at": "validationErrors/0/code",
+            "value": "CONFIG_FIELD_NAME_RESOLUTION_ERROR"
+          },
+          {
+            "at": "validationErrors/0/stepId",
+            "value": "2"
+          },
+          {
+            "at": "validationErrors/0/configFieldId",
+            "value": "listpath"
+          }
+        ]
+      }
+    },
+    {
+      "id": "editor-liquid-size",
+      "about": "`.size` on a list in Liquid: the whole path does not resolve, CONFIG_FIELD_NAME_RESOLUTION_ERROR \"customer.tags.size\" [V wave 6, save-probes.json val-liquid-size].",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::customer_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ customer.tags.size }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "structuralError",
+            "value": null
+          },
+          {
+            "at": "validationErrors",
+            "value": [
+              {
+                "code": "CONFIG_FIELD_NAME_RESOLUTION_ERROR",
+                "stepId": "2",
+                "configFieldId": "message",
+                "message": "This configuration field references data that doesn't exist or isn't available. \"customer.tags.size\" is invalid. Replace this variable."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "editor-not-connected",
+      "about": "A step no link reaches from the trigger: one MULTIPLE_ROOTS for the workflow, no step, no field [V wave 6, save-probes.json val-not-connected].",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::customer_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"a\"}]},{\"step_id\":\"3\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"b\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "structuralError",
+            "value": null
+          },
+          {
+            "at": "validationErrors",
+            "value": [
+              {
+                "code": "MULTIPLE_ROOTS",
+                "stepId": null,
+                "configFieldId": null,
+                "message": "Connect or remove unlinked automation steps. Remove or connect unlinked steps"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "editor-analytics-trigger",
+      "about": "Get analytics data under Customer created: SHOPIFYQL_TRIGGER_ERROR on its step, no field [V wave 6, save-probes.json val-analytics-trigger].",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::customer_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::execute_shopifyql\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"query\",\"value\":\"FROM sales SHOW total_sales\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "structuralError",
+            "value": null
+          },
+          {
+            "at": "validationErrors",
+            "value": [
+              {
+                "code": "SHOPIFYQL_TRIGGER_ERROR",
+                "stepId": "2",
+                "configFieldId": null,
+                "message": "The ShopifyQL trigger in this automation is invalid. The ShopifyQL query step can only be used with the Scheduled time trigger."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "editor-schedule-in-past",
+      "about": "A schedule that starts and ends in the past: CONFIG_FIELD_VALIDATION_ERROR on the trigger's recurrence [V wave 6, save-probes.json val-schedule-past].",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::flow::scheduled_time\",\"task_type\":\"TRIGGER\",\"config_field_values\":[{\"config_field_id\":\"recurrence\",\"value\":\"[\\\"DTSTART;TZID=Europe/Madrid:20200101T090000\\\\nRRULE:FREQ=DAILY;UNTIL=20200110T090000\\\"]\"}]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ scheduledAt }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "structuralError",
+            "value": null
+          },
+          {
+            "at": "validationErrors",
+            "value": [
+              {
+                "code": "CONFIG_FIELD_VALIDATION_ERROR",
+                "stepId": "1",
+                "configFieldId": "recurrence",
+                "message": "The automation configuration field is invalid. Schedule must have at least one occurrence in the future. Pick a future start time or add a repeat."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "editor-clean",
+      "about": "A schedule still running, Count over a Get data list, Liquid with the standard filters: no error.",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::flow::scheduled_time\",\"task_type\":\"TRIGGER\",\"config_field_values\":[{\"config_field_id\":\"recurrence\",\"value\":\"[\\\"DTSTART;TZID=Europe/Madrid:20200101T090000\\\\nRRULE:FREQ=DAILY\\\"]\"}]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::fetch::orders\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"query\",\"value\":\"created_at:>-1d\"},{\"config_field_id\":\"max_root_records\",\"value\":10}]},{\"step_id\":\"3\",\"task_id\":\"shopify::flow::count\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"listpath\",\"value\":\"getOrderData\"}]},{\"step_id\":\"4\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ count }} orders, {{ getOrderData | map: \\\"name\\\" | join: \\\", \\\" | truncate: 40 }} {{ scheduledAt | date_in_timezone: \\\"%H:%M\\\", \\\"Europe/Madrid\\\" }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"},{\"from_step_id\":\"2\",\"from_port_id\":\"output\",\"to_step_id\":\"3\",\"to_port_id\":\"input\"},{\"from_step_id\":\"3\",\"from_port_id\":\"output\",\"to_step_id\":\"4\",\"to_port_id\":\"input\"}]}}"
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "structuralError",
+            "value": null
+          },
+          {
+            "at": "validationErrors/#",
+            "value": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "editor-field-path-missing",
+      "about": "A field its object's type lacks (Customer has no `nope`, read against catalog/admin-types.json) is CONFIG_FIELD_VALIDATION_ERROR naming the last segment [V wave 6, save-probes.json val-liquid-unknown-field].",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::customer_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ customer.nope }} {{ customer.email }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "structuralError",
+            "value": null
+          },
+          {
+            "at": "validationErrors",
+            "value": [
+              {
+                "code": "CONFIG_FIELD_VALIDATION_ERROR",
+                "stepId": "2",
+                "configFieldId": "message",
+                "message": "The automation configuration field is invalid. \"nope\" is invalid. Replace this variable."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "editor-field-path-known",
+      "about": "Known fields, through a connection read as its nodes (Customer.orders -> Order), draw no error.",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::customer_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ customer.email }} {% for o in customer.orders %}{{ o.name }}{% endfor %} {{ customer.defaultAddress.city }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "validationErrors/#",
+            "value": 0
+          }
+        ]
+      }
+    }
+  ]
+}

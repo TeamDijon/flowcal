@@ -1,0 +1,552 @@
+{
+  "about": "Wave 5 Updated triggers (crates/flowcal/src/tasks/triggers/updated.rs): config trigger_fields (a JSON list, default \"[]\" [V fixtures/live/tasks.json]; items `<resource>.<field>`, the only form the store keeps [V wave 6, save-probes.json]); a causing mutation fires the workflow only when it changes a chosen field's value [V wave 6 prod]; env the resource under its lower-camel name [doc]. Also Flow's own Workflow error occurred. Rows: notes/fidelity/wave5-updated.md.",
+  "kind": "scenario",
+  "tags": [
+    "wave5-updated"
+  ],
+  "cases": [
+    {
+      "id": "wave5-product-changed-status",
+      "about": "productUpdate changing status fires the product_changed workflow whose trigger_fields hold status, on the product as updated [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers, \"<Resource> updated\": the merchant picks the fields that start the workflow when they change]. Same on lsf.",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z",
+            "products": [
+              {
+                "id": "gid://shopify/Product/201",
+                "title": "Mug",
+                "status": "DRAFT",
+                "tags": []
+              }
+            ]
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/wave5-product-changed-status-log.json"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "mutation": "productUpdate",
+              "variables": {
+                "product": {
+                  "id": "gid://shopify/Product/201",
+                  "status": "ACTIVE"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/#",
+            "value": 1
+          },
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/0/output/product/id",
+            "value": "gid://shopify/Product/201"
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": {
+              "message": "ACTIVE"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-product-changed-other-field-no-run",
+      "about": "productUpdate changing status does not fire a product_changed workflow that chose only title [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers, \"<Resource> updated\": the merchant picks the fields that start the workflow when they change]; the one that chose status runs. Same on lsf.",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z",
+            "products": [
+              {
+                "id": "gid://shopify/Product/201",
+                "title": "Mug",
+                "status": "DRAFT",
+                "tags": []
+              }
+            ]
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/wave5-product-changed-title-log.json"
+            },
+            {
+              "$file": "fixtures/workflows/wave5-product-changed-status-log.json"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "mutation": "productUpdate",
+              "variables": {
+                "product": {
+                  "id": "gid://shopify/Product/201",
+                  "status": "ACTIVE"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/#",
+            "value": 1
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": {
+              "message": "ACTIVE"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-order-changed-note",
+      "about": "orderUpdate changing note fires order_changed (trigger_fields [note]) [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers, \"<Resource> updated\": the merchant picks the fields that start the workflow when they change]. Same on lsf.",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z",
+            "orders": [
+              {
+                "id": "gid://shopify/Order/1",
+                "name": "#1001",
+                "email": "ada@flowcal.test",
+                "tags": []
+              }
+            ]
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/wave5-order-changed-note-log.json"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "mutation": "orderUpdate",
+              "variables": {
+                "input": {
+                  "id": "gid://shopify/Order/1",
+                  "note": "gift wrap"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/#",
+            "value": 1
+          },
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": {
+              "message": "gift wrap"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-customer-changed-note",
+      "about": "customerUpdate changing note fires customer_changed (trigger_fields [note]); a workflow on [email, tags] does not run [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers, \"<Resource> updated\": the merchant picks the fields that start the workflow when they change]. Same on lsf.",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z",
+            "customers": [
+              {
+                "id": "gid://shopify/Customer/1",
+                "email": "ada@flowcal.test",
+                "tags": []
+              }
+            ]
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/wave5-customer-changed-note-log.json"
+            },
+            {
+              "$file": "fixtures/workflows/wave5-customer-changed-email-log.json"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "mutation": "customerUpdate",
+              "variables": {
+                "input": {
+                  "id": "gid://shopify/Customer/1",
+                  "note": "VIP caller"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/#",
+            "value": 1
+          },
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": {
+              "message": "VIP caller"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-collection-changed-title",
+      "about": "collectionUpdate(collection:) changing title fires collection_changed (trigger_fields [title]) [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers, \"<Resource> updated\": the merchant picks the fields that start the workflow when they change]. The fixture store's collectionUpdate models note/status only: lsf only.",
+      "tags": [
+        "lsf-only"
+      ],
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z",
+            "collections": [
+              {
+                "id": "gid://shopify/Collection/301",
+                "title": "Summer"
+              }
+            ]
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/wave5-collection-changed-title-log.json"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "mutation": "collectionUpdate",
+              "variables": {
+                "collection": {
+                  "id": "gid://shopify/Collection/301",
+                  "title": "Late summer"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/#",
+            "value": 1
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": {
+              "message": "Late summer"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-collection-changed-event",
+      "kind": "run",
+      "about": "collection_changed on an event carrying the collection: env collection, as given [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers, \"<Resource> updated\": the merchant picks the fields that start the workflow when they change]; input null (the catalogue lists no return field).",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-collection-changed-title-log.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "collection": {
+            "id": "gid://shopify/Collection/9",
+            "title": "Winter"
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "Winter"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-fulfillment-order-changed-hold",
+      "about": "fulfillmentOrderHold puts an open fulfillment order ON_HOLD [doc: Admin fulfillmentOrderHold], a change of status: fulfillment_order_changed (trigger_fields [status]) runs on the fulfillment order it answers; the workflow on [fulfillAt] does not [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers, \"<Resource> updated\": the merchant picks the fields that start the workflow when they change]. Fixture only: the fixture store answers no fulfillmentOrder(id:) query (the workflow reads the id alone) and lsf gives a created order's fulfillment orders its own ids, which a timeline cannot name.",
+      "tags": [
+        "fixture-only"
+      ],
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z",
+            "orders": [
+              {
+                "id": "gid://shopify/Order/1",
+                "name": "#1001",
+                "email": "ada@flowcal.test",
+                "tags": [],
+                "fulfillmentOrders": [
+                  {
+                    "id": "gid://shopify/FulfillmentOrder/11",
+                    "status": "OPEN"
+                  }
+                ]
+              }
+            ]
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/wave5-fulfillment-order-changed-fulfill-at-log.json"
+            },
+            {
+              "$file": "fixtures/workflows/wave5-fulfillment-order-changed-status-log.json"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "mutation": "fulfillmentOrderHold",
+              "variables": {
+                "id": "gid://shopify/FulfillmentOrder/11",
+                "fulfillmentHold": {
+                  "reason": "OTHER"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/#",
+            "value": 1
+          },
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": {
+              "message": "held gid://shopify/FulfillmentOrder/11"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-inventory-item-changed-event",
+      "kind": "run",
+      "about": "inventory_item_changed on an event carrying the inventory item (the fixture store holds none) [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers, \"<Resource> updated\": the merchant picks the fields that start the workflow when they change].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-inventory-item-changed-sku-log.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "inventoryItem": {
+            "id": "gid://shopify/InventoryItem/1",
+            "sku": "MUG-2"
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "MUG-2"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-location-changed-event",
+      "kind": "run",
+      "about": "location_changed on an event carrying the location (caused by locationEdit / locationActivate / locationDeactivate on a store that holds it) [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers, \"<Resource> updated\": the merchant picks the fields that start the workflow when they change].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-location-changed-name-log.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "location": {
+            "id": "gid://shopify/Location/1",
+            "name": "Warehouse B"
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "Warehouse B"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-refund-changed-event",
+      "kind": "run",
+      "about": "refund_changed on an event carrying the refund (no Admin mutation updates a refund: fired directly) [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers, \"<Resource> updated\": the merchant picks the fields that start the workflow when they change].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-refund-changed-note-log.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "refund": {
+            "id": "gid://shopify/Refund/1",
+            "note": "damaged"
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "damaged"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-return-changed-event",
+      "kind": "run",
+      "about": "return_changed on an event carrying the return (caused by returnClose / returnReopen / returnCancel on a store that holds it) [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers, \"<Resource> updated\": the merchant picks the fields that start the workflow when they change].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-return-changed-status-log.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "return": {
+            "id": "gid://shopify/Return/1",
+            "status": "CLOSED"
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "CLOSED"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-workflow-error-event",
+      "kind": "run",
+      "about": "Workflow error occurred (Flow's own trigger): env workflowId, workflowRunId, workflowName, shopDomain, workflowRunUrl, workflowUrl, workflowVersion from the event (the catalogue's seven String! return fields) [V tasks.json] [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers/workflow-error-occurred]; step input their snake names [I].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-workflow-error-log.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "workflowId": "wf-1",
+          "workflowRunId": "run-9",
+          "workflowName": "Tag VIPs",
+          "shopDomain": "flowcal.myshopify.com",
+          "workflowRunUrl": "https://admin.shopify.com/store/flowcal/apps/flow/runs/run-9",
+          "workflowUrl": "https://admin.shopify.com/store/flowcal/apps/flow/editor/wf-1",
+          "workflowVersion": "3"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input/workflow_run_id",
+            "value": "run-9"
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "Tag VIPs https://admin.shopify.com/store/flowcal/apps/flow/runs/run-9"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

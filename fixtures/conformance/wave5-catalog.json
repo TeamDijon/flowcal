@@ -1,0 +1,508 @@
+{
+  "about": "Wave 5 catalog, inventory and B2B triggers (crates/flowcal/src/tasks/triggers/catalog.rs; company_contact_permission_assigned in triggers/resources.rs): deletions fired by id, the others on an event carrying the resources. Rows: notes/fidelity/wave5-catalog.md.",
+  "tags": [
+    "wave5-catalog"
+  ],
+  "cases": [
+    {
+      "id": "wave5-product-deleted-event",
+      "kind": "run",
+      "about": "product_deleted: env productId (ID!), productLegacyResourceId (UnsignedInt64, a string in the Admin API [doc]), title (String!) [V tasks.json 2026-11-22]; the scalars are params under their snake names [V wave 2 rule]. The product is gone: no Product in the env [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers/product-deleted].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-product-deleted.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "productId": "gid://shopify/Product/301",
+          "title": "Mug"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "product_id": "gid://shopify/Product/301",
+              "product_legacy_resource_id": "301",
+              "title": "Mug"
+            }
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "gid://shopify/Product/301 301 Mug"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-product-deleted-direct-title",
+      "kind": "scenario",
+      "about": "product_deleted fired by id while the store still holds the product (productDelete answers deletedProductId only, so no caused_by [doc: Admin productDelete]): the title is the product's, the legacy id the id's number [I]. Both stores.",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z",
+            "products": [
+              {
+                "id": "gid://shopify/Product/302",
+                "title": "Cap",
+                "status": "ACTIVE"
+              }
+            ]
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/wave5-product-deleted.json"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "trigger": "shopify::admin::product_deleted",
+              "id": "gid://shopify/Product/302"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/#",
+            "value": 1
+          },
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": {
+              "message": "gid://shopify/Product/302 302 Cap"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-product-variant-added-event",
+      "kind": "run",
+      "about": "product_variant_added: env product, productVariant [V tasks.json 2026-11-22]; on an event; by id the variant is the root and its product read in the same query (ProductVariant.product [doc]); the trigger input is its params, the return fields in snake case with a resource as <name>_id [V wave 2 rule, engine::trigger_trace] [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers/product-variant-added].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-product-variant-added.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "product": {
+            "id": "gid://shopify/Product/303",
+            "title": "Mug"
+          },
+          "productVariant": {
+            "id": "gid://shopify/ProductVariant/401",
+            "sku": "MUG-BLUE"
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "product_id": "gid://shopify/Product/303",
+              "product_variant_id": "gid://shopify/ProductVariant/401"
+            }
+          },
+          {
+            "at": "trace/0/output/productId",
+            "value": "gid://shopify/Product/303"
+          },
+          {
+            "at": "trace/0/output/productVariantId",
+            "value": "gid://shopify/ProductVariant/401"
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "Mug MUG-BLUE"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-product-variant-deleted-event",
+      "kind": "run",
+      "about": "product_variant_deleted: env product (Product!), productVariantId, productVariantLegacyResourceId, inventoryQuantityPrior (Int!) [V tasks.json 2026-11-22]; the variant is gone, its product remains; the trigger input is its params, the return fields in snake case with a resource as <name>_id [V wave 2 rule, engine::trigger_trace] [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers/product-variant-deleted].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-product-variant-deleted.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "product": {
+            "id": "gid://shopify/Product/304",
+            "title": "Mug"
+          },
+          "productVariantId": "gid://shopify/ProductVariant/402",
+          "inventoryQuantityPrior": 4
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "product_id": "gid://shopify/Product/304",
+              "product_variant_id": "gid://shopify/ProductVariant/402",
+              "product_variant_legacy_resource_id": "402",
+              "inventory_quantity_prior": 4
+            }
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "Mug gid://shopify/ProductVariant/402 402 4"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-variant-in-stock-updated-event",
+      "kind": "run",
+      "about": "variant_in_stock_updated (Product variant back in stock): env productVariant [V tasks.json 2026-11-22]; fired when the variant's quantity goes from 0 or less to above 0 [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers/product-variant-back-in-stock]; on an event (inventory adjustments answer an inventoryAdjustmentGroup); the trigger input is its params, the return fields in snake case with a resource as <name>_id [V wave 2 rule, engine::trigger_trace].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-variant-in-stock-updated.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "productVariant": {
+            "id": "gid://shopify/ProductVariant/403",
+            "sku": "CAP-1",
+            "inventoryQuantity": 5
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "product_variant_id": "gid://shopify/ProductVariant/403"
+            }
+          },
+          {
+            "at": "trace/0/output/productVariantId",
+            "value": "gid://shopify/ProductVariant/403"
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "CAP-1 5"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-variant-out-of-stock-updated-event",
+      "kind": "run",
+      "about": "variant_out_of_stock_updated (Product variant out of stock): env productVariant [V tasks.json 2026-11-22]; fired when the quantity reaches 0 [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers/product-variant-out-of-stock]; the trigger input is its params, the return fields in snake case with a resource as <name>_id [V wave 2 rule, engine::trigger_trace].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-variant-out-of-stock-updated.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "productVariant": {
+            "id": "gid://shopify/ProductVariant/404",
+            "sku": "CAP-2",
+            "inventoryQuantity": 0
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "product_variant_id": "gid://shopify/ProductVariant/404"
+            }
+          },
+          {
+            "at": "trace/0/output/productVariantId",
+            "value": "gid://shopify/ProductVariant/404"
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "CAP-2 0"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-collection-deleted-direct",
+      "kind": "scenario",
+      "about": "collection_deleted: env collectionId (ID!), collectionLegacyResourceId (UnsignedInt64, a string [doc]) from the deleted id, no store read [V tasks.json for the names]; fired directly (collectionDelete answers deletedCollectionId [doc: Admin collectionDelete]). Both stores.",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z"
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/wave5-collection-deleted.json"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "trigger": "shopify::admin::collection_deleted",
+              "id": "gid://shopify/Collection/55"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/#",
+            "value": 1
+          },
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": {
+              "message": "gid://shopify/Collection/55 55"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-inventory-item-deleted-direct",
+      "kind": "scenario",
+      "about": "inventory_item_deleted: env inventoryItemId, inventoryItemLegacyResourceId from the deleted id, no store read [V tasks.json for the names]; fired directly (an item goes with its variant). Both stores.",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z"
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/wave5-inventory-item-deleted.json"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "trigger": "shopify::admin::inventory_item_deleted",
+              "id": "gid://shopify/InventoryItem/66"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/#",
+            "value": 1
+          },
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": {
+              "message": "gid://shopify/InventoryItem/66 66"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-inventory-transfer-complete-event",
+      "kind": "run",
+      "about": "inventory_transfer_complete: env inventoryTransfer [V tasks.json 2026-11-22]; a completed transfer is TRANSFERRED [doc: InventoryTransferStatus; help.shopify.com/en/manual/shopify-flow/reference/triggers/inventory-transfer-completed]; on an event (the fixture store holds no transfer); the trigger input is its params, the return fields in snake case with a resource as <name>_id [V wave 2 rule, engine::trigger_trace].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-inventory-transfer-complete.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "inventoryTransfer": {
+            "id": "gid://shopify/InventoryTransfer/11",
+            "name": "#T0011",
+            "status": "TRANSFERRED"
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "inventory_transfer_id": "gid://shopify/InventoryTransfer/11"
+            }
+          },
+          {
+            "at": "trace/0/output/inventoryTransferId",
+            "value": "gid://shopify/InventoryTransfer/11"
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "#T0011 TRANSFERRED"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-inventory-transfer-ready-to-ship-event",
+      "kind": "run",
+      "about": "inventory_transfer_ready_to_ship: env inventoryTransfer [V tasks.json 2026-11-22]; caused by inventoryTransferMarkAsReadyToShip, after which the transfer is READY_TO_SHIP [doc: shopify.dev/docs/api/admin-graphql/2026-10/mutations/inventoryTransferMarkAsReadyToShip; InventoryTransferStatus]; the trigger input is its params, the return fields in snake case with a resource as <name>_id [V wave 2 rule, engine::trigger_trace].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-inventory-transfer-ready-to-ship.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "inventoryTransfer": {
+            "id": "gid://shopify/InventoryTransfer/12",
+            "name": "#T0012",
+            "status": "READY_TO_SHIP"
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "inventory_transfer_id": "gid://shopify/InventoryTransfer/12"
+            }
+          },
+          {
+            "at": "trace/0/output/inventoryTransferId",
+            "value": "gid://shopify/InventoryTransfer/12"
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "#T0012 READY_TO_SHIP"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-company-contact-permission-assigned-event",
+      "kind": "run",
+      "about": "company_contact_permission_assigned (B2B, registered in triggers/resources.rs): env companyLocation, companyContact, permissionName [V tasks.json 2026-11-22]; the permission is the role's name (Location admin, Ordering only [doc: help.shopify.com B2B permissions]); on an event (companyContactAssignRole answers a role assignment); the trigger input is its params, the return fields in snake case with a resource as <name>_id [V wave 2 rule, engine::trigger_trace].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-company-contact-permission-assigned.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "companyContact": {
+            "id": "gid://shopify/CompanyContact/21",
+            "customer": {
+              "email": "buyer@b2b.test"
+            }
+          },
+          "companyLocation": {
+            "id": "gid://shopify/CompanyLocation/31",
+            "name": "Lyon HQ"
+          },
+          "permissionName": "Location admin"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "company_location_id": "gid://shopify/CompanyLocation/31",
+              "company_contact_id": "gid://shopify/CompanyContact/21",
+              "permission_name": "Location admin"
+            }
+          },
+          {
+            "at": "trace/0/output/companyContactId",
+            "value": "gid://shopify/CompanyContact/21"
+          },
+          {
+            "at": "trace/0/output/companyLocationId",
+            "value": "gid://shopify/CompanyLocation/31"
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "buyer@b2b.test Lyon HQ Location admin"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

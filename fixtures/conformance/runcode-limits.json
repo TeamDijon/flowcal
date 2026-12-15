@@ -1,0 +1,70 @@
+{
+  "about": "Run code's limits as Flow's help documents them (help.shopify.com run-code, read 11-19) and the globals Flowcal leaves out, from dainty-forest-2x1z's rehearsal (question e). The error texts here are Flowcal's [I] unless a case says [V]. Rows: notes/fidelity/control.md, Run code.",
+  "kind": "run",
+  "tags": [
+    "runcode"
+  ],
+  "cases": [
+    {
+      "id": "runcode-output-over-50kb",
+      "about": "60,000 characters returned: over Flow's documented 50 KB of output plus logs [doc], the step fails; the text 'Run code: <n> bytes of output and logs, limit 51200' is Flowcal's, Flow's not read [I].",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"config_field_values\":[{\"config_field_id\":\"recurrence\",\"value\":\"[\\\"DTSTART;TZID=Etc/UTC:20261122T000000\\\\nRRULE:FREQ=DAILY;INTERVAL=1;WKST=MO\\\"]\"}],\"task_id\":\"shopify::flow::scheduled_time\",\"task_version\":\"0.1\",\"task_type\":\"TRIGGER\",\"name\":null},{\"step_id\":\"2\",\"config_field_values\":[{\"config_field_id\":\"input\",\"value\":\"query { scheduledAt }\"},{\"config_field_id\":\"output_schema\",\"value\":\"type Output { blob: String! }\"},{\"config_field_id\":\"script\",\"value\":\"export default function main(input) {\\n  console.log('building 60000 characters');\\n  return { blob: input.scheduledAt.slice(0, 1).repeat(60000) };\\n}\\n\"}],\"task_id\":\"shopify::flow::run_code\",\"task_version\":\"0.1\",\"task_type\":\"ACTION\",\"name\":null}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}],\"patched_fields\":[]}}",
+        "store": {
+          "now": "2026-11-23T08:00:00Z",
+          "shop": {
+            "id": "gid://shopify/Shop/1",
+            "myshopifyDomain": "kit-shop.myshopify.com"
+          }
+        },
+        "event": {
+          "scheduledAt": "2026-11-23T08:00:00Z"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "trace/1/status",
+            "value": "FAILED"
+          },
+          {
+            "at": "trace/1/error",
+            "value": "Run code: 60040 bytes of output and logs, limit 51200"
+          }
+        ]
+      }
+    },
+    {
+      "id": "runcode-settimeout-undefined",
+      "about": "setTimeout is not a global in Flowcal's Run code (QuickJS without timers): a ReferenceError in the store's error shape [V shape, wave 6 rc-throw]; whether Flow defines timers is not documented nor read [I].",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"config_field_values\":[{\"config_field_id\":\"recurrence\",\"value\":\"[\\\"DTSTART;TZID=Etc/UTC:20261122T000000\\\\nRRULE:FREQ=DAILY;INTERVAL=1;WKST=MO\\\"]\"}],\"task_id\":\"shopify::flow::scheduled_time\",\"task_version\":\"0.1\",\"task_type\":\"TRIGGER\",\"name\":null},{\"step_id\":\"2\",\"config_field_values\":[{\"config_field_id\":\"input\",\"value\":\"query { scheduledAt }\"},{\"config_field_id\":\"output_schema\",\"value\":\"type Output { at: String! }\"},{\"config_field_id\":\"script\",\"value\":\"export default function main(input) {\\n  console.log('before');\\n  setTimeout(() => console.log('later'), 10);\\n  return { at: input.scheduledAt };\\n}\\n\"}],\"task_id\":\"shopify::flow::run_code\",\"task_version\":\"0.1\",\"task_type\":\"ACTION\",\"name\":null}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}],\"patched_fields\":[]}}",
+        "store": {
+          "now": "2026-11-23T08:00:00Z",
+          "shop": {
+            "id": "gid://shopify/Shop/1",
+            "myshopifyDomain": "kit-shop.myshopify.com"
+          }
+        },
+        "event": {
+          "scheduledAt": "2026-11-23T08:00:00Z"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "trace/1/status",
+            "value": "FAILED"
+          },
+          {
+            "at": "trace/1/error",
+            "value": {
+              "summary": "'Run Code' execution error",
+              "details": "ReferenceError: setTimeout is not defined\nat setTimeout(() => console.log('later'), 10); (flow.js:3)"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

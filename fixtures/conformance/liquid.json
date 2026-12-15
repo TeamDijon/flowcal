@@ -1,0 +1,460 @@
+{
+  "about": "Flow Liquid: { template, env, now? } -> { output }. `now` is the run's clock (ISO, UTC). What Flow forbids or Flowcal does not cover is an error of kind not_covered, never a silent pass.",
+  "kind": "liquid",
+  "tags": [
+    "liquid"
+  ],
+  "cases": [
+    {
+      "id": "date_minus-window",
+      "about": "a scheduled flow's Get data window, UTC.",
+      "request": {
+        "template": "updated_at:>'{{ scheduledAt | date_minus: \"15 minutes\" }}'",
+        "env": {
+          "scheduledAt": "2026-11-19T12:40:00Z"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": "updated_at:>'2026-11-19T12:25:00Z'"
+          }
+        ]
+      }
+    },
+    {
+      "id": "date_plus-day",
+      "request": {
+        "template": "{{ scheduledAt | date_plus: \"1 day\" }}",
+        "env": {
+          "scheduledAt": "2026-11-19T12:40:00Z"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": "2026-11-20T12:40:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": "date-tag",
+      "about": "a scheduled flow's tag.",
+      "request": {
+        "template": "edit_email_date_{{ scheduledAt | date: \"%d%m%y-%H%M\" }}",
+        "env": {
+          "scheduledAt": "2026-11-19T12:40:00Z"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": "edit_email_date_191126-1240"
+          }
+        ]
+      }
+    },
+    {
+      "id": "now",
+      "about": "`now` is the run's clock, so it renders reproducibly.",
+      "request": {
+        "template": "{{ \"now\" | date: \"%Y-%m-%d %H:%M\" }}",
+        "env": {},
+        "now": "2026-11-19T12:40:00Z"
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": "2026-11-19 12:40"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sha256-abc",
+      "request": {
+        "template": "{{ \"abc\" | sha256 }}",
+        "env": {}
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+          }
+        ]
+      }
+    },
+    {
+      "id": "strip-downcase-sha256",
+      "about": "The replay's hash parity: mixed case and spaces.",
+      "request": {
+        "template": "{{ e | strip | downcase | sha256 }}",
+        "env": {
+          "e": "  Foo.Bar@Example.COM "
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": "00a9fee7604744049b5f777d65021e214480af944b16c1580893c5c6eed2d45a"
+          }
+        ]
+      }
+    },
+    {
+      "id": "strip-is-ruby",
+      "about": "Ruby's strip keeps a no-break space (JS trim would remove it).",
+      "request": {
+        "template": "{{ e | strip }}",
+        "env": {
+          "e": " a@b.c\t\n"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": " a@b.c"
+          }
+        ]
+      }
+    },
+    {
+      "id": "assign",
+      "about": "{% assign %} is covered (the store ran it, 2026-11-22).",
+      "request": {
+        "template": "{% assign k = e | downcase %}{{ k }}-{{ k | upcase }}",
+        "env": {
+          "e": "AbC"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": "abc-ABC"
+          }
+        ]
+      }
+    },
+    {
+      "id": "if-elsif-else",
+      "about": "Shopify Liquid's if/elsif/else; Flow's help lists if, unless, case, for and capture among its tags [doc]. Numbers compare by value.",
+      "request": {
+        "template": "{% if n > 2 %}big{% elsif n == 2 %}two{% else %}small{% endif %}",
+        "env": {
+          "n": 2
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": "two"
+          }
+        ]
+      }
+    },
+    {
+      "id": "and-or-right-to-left",
+      "about": "Liquid evaluates and/or right to left with no precedence: `a and b or c` is `a and (b or c)` [doc: Shopify's Liquid reference].",
+      "request": {
+        "template": "{% if a and b or c %}y{% else %}n{% endif %}",
+        "env": {
+          "a": false,
+          "b": true,
+          "c": true
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": "n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "unless-contains",
+      "request": {
+        "template": "{% unless tags contains 'vip' %}std{% else %}vip{% endunless %}",
+        "env": {
+          "tags": [
+            "a",
+            "vip"
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": "vip"
+          }
+        ]
+      }
+    },
+    {
+      "id": "truthiness",
+      "about": "Only nil and false are falsy; 0 and an empty text are truthy; `== empty` tests emptiness [doc].",
+      "request": {
+        "template": "{% if zero %}0{% endif %}{% if s %}s{% endif %}{% if s == empty %}e{% endif %}{% if none %}n{% endif %}",
+        "env": {
+          "zero": 0,
+          "s": ""
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": "0se"
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-when",
+      "request": {
+        "template": "{% case c %}{% when 'FR', 'BE' %}fr{% when 'US' %}us{% else %}other{% endcase %}",
+        "env": {
+          "c": "BE"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": "fr"
+          }
+        ]
+      }
+    },
+    {
+      "id": "for-sum-and-forloop",
+      "about": "A sum over line items with assign inside the loop (it stays after the loop), and forloop [doc].",
+      "request": {
+        "template": "{% assign n = 0 %}{% for li in order.lineItems %}{% assign n = n | plus: li.quantity %}{{ li.sku }}{{ forloop.index }}/{{ forloop.length }}{% unless forloop.last %},{% endunless %}{% endfor %}={{ n }}",
+        "env": {
+          "order": {
+            "lineItems": [
+              {
+                "quantity": 2,
+                "sku": "A"
+              },
+              {
+                "quantity": 1,
+                "sku": "B"
+              },
+              {
+                "quantity": 3,
+                "sku": "C"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": "A1/3,B2/3,C3/3=6"
+          }
+        ]
+      }
+    },
+    {
+      "id": "for-params-range-break",
+      "request": {
+        "template": "{% for i in (1..5) limit: 2 offset: 1 %}{{ i }}{% endfor %}|{% for i in (1..3) reversed %}{{ i }}{% if i == 2 %}{% break %}{% endif %}{% endfor %}|{% for x in none %}a{% else %}empty{% endfor %}",
+        "env": {}
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": "23|32|empty"
+          }
+        ]
+      }
+    },
+    {
+      "id": "capture-raw-comment-trim",
+      "request": {
+        "template": "a {%- capture m -%} Hi {{ who }} {%- endcapture -%} {{ m | upcase }}{% comment %}{{ x }}{% endcomment %}{% raw %}{{ x }}{% endraw %}",
+        "env": {
+          "who": "Ann"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": "aHI ANN{{ x }}"
+          }
+        ]
+      }
+    },
+    {
+      "id": "for-item-size-still-forbidden",
+      "about": "Flow's limits hold inside a loop: no .size.",
+      "request": {
+        "template": "{% for li in order.lineItems %}{{ li.sku.size }}{% endfor %}",
+        "env": {
+          "order": {
+            "lineItems": [
+              {
+                "quantity": 2,
+                "sku": "A"
+              },
+              {
+                "quantity": 1,
+                "sku": "B"
+              },
+              {
+                "quantity": 3,
+                "sku": "C"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "kind": "error"
+        }
+      }
+    },
+    {
+      "id": "filter-in-condition-not-covered",
+      "about": "Liquid allows no filter in a condition; Flowcal says so rather than guess.",
+      "request": {
+        "template": "{% if n | plus: 1 > 2 %}y{% endif %}",
+        "env": {
+          "n": 2
+        }
+      },
+      "expect": {
+        "error": {
+          "kind": "not_covered"
+        }
+      }
+    },
+    {
+      "id": "cycle-tag-not-covered",
+      "about": "A tag Flowcal does not write (include) is not covered, never a silent pass. Was cycle until stout-fjord-q4m1: the store runs cycle (stress-liquid.json).",
+      "request": {
+        "template": "{% include 'a' %}",
+        "env": {}
+      },
+      "expect": {
+        "error": {
+          "kind": "not_covered"
+        }
+      }
+    },
+    {
+      "id": "unclosed-if-is-an-error",
+      "about": "An unclosed block is Flow's refusal (a syntax error), not a not-covered row [I: the store's message not read].",
+      "request": {
+        "template": "{% if x %}y",
+        "env": {
+          "x": 1
+        }
+      },
+      "expect": {
+        "error": {
+          "kind": "error"
+        }
+      }
+    },
+    {
+      "id": "size-not-covered",
+      "about": "Flow forbids .size (`| size` instead) [doc help.shopify.com .../reference/variables]: a refusal, so an error, not Flowcal not covering it.",
+      "request": {
+        "template": "{{ order.tags.size }}",
+        "env": {
+          "order": {
+            "tags": []
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "kind": "error"
+        }
+      }
+    },
+    {
+      "id": "index-not-covered",
+      "about": "Flow forbids list indexes [doc .../reference/variables]: an error.",
+      "request": {
+        "template": "{{ order.tags[0] }}",
+        "env": {
+          "order": {
+            "tags": [
+              "a"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "kind": "error"
+        }
+      }
+    },
+    {
+      "id": "snake-case-not-covered",
+      "about": "Flow's names are camelCase.",
+      "request": {
+        "template": "{{ order.created_at }}",
+        "env": {
+          "order": {
+            "createdAt": "x"
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "kind": "not_covered"
+        }
+      }
+    },
+    {
+      "id": "blake3-not-covered",
+      "about": "blake3 beyond one chunk (1024 bytes) is not covered. Was any blake3 until stout-fjord-q4m1: the store runs it (stress-liquid.json stress-liq-blake3).",
+      "request": {
+        "template": "{% for i in (1..103) %}{% capture x %}{{ x }}0123456789{% endcapture %}{% endfor %}{{ x | blake3 }}",
+        "env": {}
+      },
+      "expect": {
+        "error": {
+          "kind": "not_covered"
+        }
+      }
+    },
+    {
+      "id": "unknown-filter-not-covered",
+      "request": {
+        "template": "{{ x | no_such_filter }}",
+        "env": {
+          "x": "a"
+        }
+      },
+      "expect": {
+        "error": {
+          "kind": "not_covered"
+        }
+      }
+    }
+  ]
+}

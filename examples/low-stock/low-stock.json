@@ -1,0 +1,32 @@
+{
+  "__metadata": { "version": 0.1 },
+  "root": {
+    "steps": [
+      {
+        "step_id": "1", "task_id": "shopify::flow::scheduled_time", "task_type": "TRIGGER",
+        "config_field_values": [
+          { "config_field_id": "recurrence", "value": "[\"DTSTART;TZID=Etc/UTC:20261201T080000\\nRRULE:FREQ=DAILY;INTERVAL=1;WKST=MO\"]" }
+        ]
+      },
+      {
+        "step_id": "2", "task_id": "shopify::flow::fetch::product_variants", "task_type": "ACTION",
+        "config_field_values": [
+          { "config_field_id": "query", "value": "inventory_quantity:<5" },
+          { "config_field_id": "max_root_records", "value": "50" }
+        ]
+      },
+      {
+        "step_id": "3", "task_id": "shopify::flow::send_email", "task_type": "ACTION",
+        "config_field_values": [
+          { "config_field_id": "address", "value": "ops@example.com" },
+          { "config_field_id": "subject", "value": "Low stock on {{ scheduledAt | date: \"%Y-%m-%d\" }}" },
+          { "config_field_id": "message", "value": "{% for v in getProductVariantData %}{% if v.inventoryQuantity < 5 %}- {{ v.sku }}: {{ v.inventoryQuantity }} left\n{% endif %}{% endfor %}" }
+        ]
+      }
+    ],
+    "links": [
+      { "from_step_id": "1", "from_port_id": "output", "to_step_id": "2", "to_port_id": "input" },
+      { "from_step_id": "2", "from_port_id": "output", "to_step_id": "3", "to_port_id": "input" }
+    ]
+  }
+}

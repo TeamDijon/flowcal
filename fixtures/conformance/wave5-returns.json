@@ -1,0 +1,316 @@
+{
+  "about": "Wave 5 return triggers (crates/flowcal/src/tasks/triggers/returns.rs): each on an event carrying the return, Log output reading it. Rows: notes/fidelity/wave5-returns.md.",
+  "tags": [
+    "wave5-returns"
+  ],
+  "cases": [
+    {
+      "id": "wave5-return-requested-event",
+      "kind": "run",
+      "about": "return_requested: env return (Return!) [V tasks.json 2026-11-22]; the event carries the return (the fixture store holds none); the trigger input is its params, the return fields in snake case with a resource as <name>_id [V wave 2 rule, engine::trigger_trace]. After returnRequest the return's status is REQUESTED [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers/return-requested; shopify.dev/docs/api/admin-graphql/2026-10/mutations/returnRequest; ReturnStatus].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-return-requested.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "return": {
+            "id": "gid://shopify/Return/901",
+            "name": "#1001-R1",
+            "status": "REQUESTED"
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "return_id": "gid://shopify/Return/901"
+            }
+          },
+          {
+            "at": "trace/0/output/returnId",
+            "value": "gid://shopify/Return/901"
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "#1001-R1 REQUESTED"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-return-approved-event",
+      "kind": "run",
+      "about": "return_approved: env return (Return!) [V tasks.json 2026-11-22]; the event carries the return (the fixture store holds none); the trigger input is its params, the return fields in snake case with a resource as <name>_id [V wave 2 rule, engine::trigger_trace]. After returnApproveRequest the return's status is OPEN [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers/return-approved; shopify.dev/docs/api/admin-graphql/2026-10/mutations/returnApproveRequest; ReturnStatus].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-return-approved.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "return": {
+            "id": "gid://shopify/Return/902",
+            "name": "#1001-R2",
+            "status": "OPEN"
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "return_id": "gid://shopify/Return/902"
+            }
+          },
+          {
+            "at": "trace/0/output/returnId",
+            "value": "gid://shopify/Return/902"
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "#1001-R2 OPEN"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-return-declined-event",
+      "kind": "run",
+      "about": "return_declined: env return (Return!) [V tasks.json 2026-11-22]; the event carries the return (the fixture store holds none); the trigger input is its params, the return fields in snake case with a resource as <name>_id [V wave 2 rule, engine::trigger_trace]. After returnDeclineRequest the return's status is DECLINED [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers/return-declined; shopify.dev/docs/api/admin-graphql/2026-10/mutations/returnDeclineRequest; ReturnStatus].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-return-declined.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "return": {
+            "id": "gid://shopify/Return/903",
+            "name": "#1001-R3",
+            "status": "DECLINED"
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "return_id": "gid://shopify/Return/903"
+            }
+          },
+          {
+            "at": "trace/0/output/returnId",
+            "value": "gid://shopify/Return/903"
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "#1001-R3 DECLINED"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-return-cancelled-event",
+      "kind": "run",
+      "about": "return_cancelled: env return (Return!) [V tasks.json 2026-11-22]; the event carries the return (the fixture store holds none); the trigger input is its params, the return fields in snake case with a resource as <name>_id [V wave 2 rule, engine::trigger_trace]. After returnCancel the return's status is CANCELED [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers/return-cancelled; shopify.dev/docs/api/admin-graphql/2026-10/mutations/returnCancel; ReturnStatus].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-return-cancelled.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "return": {
+            "id": "gid://shopify/Return/904",
+            "name": "#1001-R4",
+            "status": "CANCELED"
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "return_id": "gid://shopify/Return/904"
+            }
+          },
+          {
+            "at": "trace/0/output/returnId",
+            "value": "gid://shopify/Return/904"
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "#1001-R4 CANCELED"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-return-closed-event",
+      "kind": "run",
+      "about": "return_closed: env return (Return!) [V tasks.json 2026-11-22]; the event carries the return (the fixture store holds none); the trigger input is its params, the return fields in snake case with a resource as <name>_id [V wave 2 rule, engine::trigger_trace]. After returnClose the return's status is CLOSED [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers/return-closed; shopify.dev/docs/api/admin-graphql/2026-10/mutations/returnClose; ReturnStatus].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-return-closed.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "return": {
+            "id": "gid://shopify/Return/905",
+            "name": "#1001-R5",
+            "status": "CLOSED"
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "return_id": "gid://shopify/Return/905"
+            }
+          },
+          {
+            "at": "trace/0/output/returnId",
+            "value": "gid://shopify/Return/905"
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "#1001-R5 CLOSED"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-return-processed-event",
+      "kind": "run",
+      "about": "return_processed: env return (Return!) [V tasks.json 2026-11-22]; the event carries the return (the fixture store holds none); the trigger input is its params, the return fields in snake case with a resource as <name>_id [V wave 2 rule, engine::trigger_trace]. After returnProcess the return's status is OPEN [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers/return-processed; shopify.dev/docs/api/admin-graphql/2026-10/mutations/returnProcess; ReturnStatus].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-return-processed.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "return": {
+            "id": "gid://shopify/Return/906",
+            "name": "#1001-R6",
+            "status": "OPEN"
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "return_id": "gid://shopify/Return/906"
+            }
+          },
+          {
+            "at": "trace/0/output/returnId",
+            "value": "gid://shopify/Return/906"
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "#1001-R6 OPEN"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-return-reopened-event",
+      "kind": "run",
+      "about": "return_reopened: env return (Return!) [V tasks.json 2026-11-22]; the event carries the return (the fixture store holds none); the trigger input is its params, the return fields in snake case with a resource as <name>_id [V wave 2 rule, engine::trigger_trace]. After returnReopen the return's status is OPEN [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers/return-reopened; shopify.dev/docs/api/admin-graphql/2026-10/mutations/returnReopen; ReturnStatus].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-return-reopened.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "return": {
+            "id": "gid://shopify/Return/907",
+            "name": "#1001-R7",
+            "status": "OPEN"
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "return_id": "gid://shopify/Return/907"
+            }
+          },
+          {
+            "at": "trace/0/output/returnId",
+            "value": "gid://shopify/Return/907"
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "#1001-R7 OPEN"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

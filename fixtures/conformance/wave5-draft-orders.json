@@ -1,0 +1,198 @@
+{
+  "about": "Wave 5: the draft orders family (crates/flowcal/src/tasks/draft_orders.rs): update the note (draftOrderUpdate, modelled by the fixture store) and send the invoice (recorded in the outbox, never sent). Both stores. Rows: notes/fidelity/wave5-draft-orders.md.",
+  "kind": "scenario",
+  "tags": [
+    "draft-orders",
+    "wave5"
+  ],
+  "cases": [
+    {
+      "id": "wave5-draft-order-note",
+      "about": "update_draft_order_note in production: the generic draftOrderUpdate {draft_order_id: id, note: input.note} (draftOrderUpdate(id, input: DraftOrderInput { note }) [doc]; the envelope as update_order_note's [V wave 2 tm-order], for a draft order [I]); the draft order's note is the rendered text. Both stores (lsf seeds the draft order through draftOrderCreate).",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z",
+            "draftOrders": [
+              {
+                "id": "gid://shopify/DraftOrder/901",
+                "note": "old",
+                "tags": []
+              }
+            ]
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/wave5-draft-order-note.json"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "mutation": "orderCreate",
+              "variables": {
+                "order": {
+                  "id": "gid://shopify/Order/501",
+                  "name": "#5001",
+                  "email": "buyer@flowcal.test",
+                  "lineItems": [
+                    {
+                      "title": "Bundle",
+                      "quantity": 1,
+                      "priceSet": {
+                        "shopMoney": {
+                          "amount": "1.00",
+                          "currencyCode": "USD"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/input",
+            "value": {
+              "mutation_name": "draftOrderUpdate",
+              "argument_paths_by_id": {
+                "draft_order_id": "id",
+                "note": "input.note"
+              },
+              "api_version": "2026-10",
+              "error_on_empty_args": [
+                "draft_order_id"
+              ],
+              "gid_properties": [
+                "draft_order_id"
+              ],
+              "draft_order_id": "gid://shopify/DraftOrder/901",
+              "note": "For #5001"
+            }
+          },
+          {
+            "at": "runs/0/trace/1/mutation",
+            "value": "draftOrderUpdate"
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": null
+          },
+          {
+            "at": "endState/others/?id=gid:~1~1shopify~1DraftOrder~1901/note",
+            "value": "For #5001"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-draft-order-invoice-recorded",
+      "about": "send_draft_order_invoice is recorded, not sent (the brief: Flowcal sends nothing): the generic draftOrderInvoiceSend {draft_order_id: id, to/from/subject/custom_message: email.*} (draftOrderInvoiceSend(id, email: EmailInput) [doc]; the envelope as send_order_invoice's [V wave 2], for a draft order [I]); the trace keeps the message as result.outbox under the mutation name outbox, and the run's outbox holds it. Both stores.",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z",
+            "draftOrders": [
+              {
+                "id": "gid://shopify/DraftOrder/901",
+                "note": "old",
+                "tags": []
+              }
+            ]
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/wave5-draft-order-invoice.json"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "mutation": "orderCreate",
+              "variables": {
+                "order": {
+                  "id": "gid://shopify/Order/501",
+                  "name": "#5001",
+                  "email": "buyer@flowcal.test",
+                  "lineItems": [
+                    {
+                      "title": "Bundle",
+                      "quantity": 1,
+                      "priceSet": {
+                        "shopMoney": {
+                          "amount": "1.00",
+                          "currencyCode": "USD"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/input",
+            "value": {
+              "mutation_name": "draftOrderInvoiceSend",
+              "argument_paths_by_id": {
+                "draft_order_id": "id",
+                "to": "email.to",
+                "from": "email.from",
+                "subject": "email.subject",
+                "custom_message": "email.customMessage"
+              },
+              "api_version": "2026-10",
+              "error_on_empty_args": [
+                "draft_order_id"
+              ],
+              "gid_properties": [
+                "draft_order_id"
+              ],
+              "draft_order_id": "gid://shopify/DraftOrder/901",
+              "to": "buyer@flowcal.test",
+              "from": "shop@flowcal.test",
+              "subject": "Your quote for #5001",
+              "custom_message": "Pay when ready"
+            }
+          },
+          {
+            "at": "runs/0/trace/1/mutation",
+            "value": "outbox"
+          },
+          {
+            "at": "runs/0/trace/1/result/outbox/0/kind",
+            "value": "draft_order_invoice"
+          },
+          {
+            "at": "runs/0/trace/1/result/outbox/0/to",
+            "value": "buyer@flowcal.test"
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": null
+          },
+          {
+            "at": "endState/others/?id=gid:~1~1shopify~1DraftOrder~1901/note",
+            "value": "old"
+          }
+        ]
+      }
+    }
+  ]
+}

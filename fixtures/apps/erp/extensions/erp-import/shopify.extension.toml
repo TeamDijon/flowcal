@@ -1,0 +1,19 @@
+# Flow action: https://shopify.dev/docs/apps/build/flow/actions/create (endpoint contract: .../actions/endpoints)
+# runtime_url must be the backend's public address before a deploy: scripts/app-config.mjs does not rewrite it yet.
+api_version = "2026-10"
+
+[[extensions]]
+name = "Import ERP file"
+type = "flow_action"
+handle = "erp-import"
+description = "Reads the newest ERP extract (materials, prices, stock) from the exchange folder and writes it to Shopify, or prepares a Matrixify sheet. The outcome arrives as the trigger ERP import finished."
+runtime_url = "https://backend.example/flow/actions/erp-import"
+
+[settings]
+
+[[settings.fields]]
+type = "single_line_text_field"
+key = "mode"
+name = "Mode"
+description = "shopify (write the products directly) or matrixify (prepare a sheet in the outbox). Empty: shopify."
+required = false

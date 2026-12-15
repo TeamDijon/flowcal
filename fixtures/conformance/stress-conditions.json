@@ -1,0 +1,182 @@
+{
+  "about": "Phase 3 of stout-fjord-q4m1, group conditions: the faults lane l1 (and l2, l4, l7, l8) found in conditions, the fields a workflow loads and the typing of loaded values, each against the store's own step runs under fixtures/stress/<lane>/runs/.",
+  "kind": "condition",
+  "cases": [
+    {
+      "id": "stress-null-ne-false",
+      "about": "A null left side makes != false [V stress 11-23, l1-conditions runs/probe-p2-order step 23; P1 step 11].",
+      "request": {
+        "expression": "(order.customer.email != 'a@example.com')",
+        "env": {
+          "order": {
+            "customer": null
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "value",
+            "value": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "stress-null-not-in-false",
+      "about": "not_in? on null is false [V stress 11-23, l1-conditions P2].",
+      "request": {
+        "expression": "(order.shippingAddress.countryCode not_in? '[\"FR\",\"BE\"]')",
+        "env": {
+          "order": {
+            "shippingAddress": null
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "value",
+            "value": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "stress-null-not-include-false",
+      "request": {
+        "expression": "(order.note not_include? 'gift')",
+        "env": {
+          "order": {
+            "note": null
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "value",
+            "value": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "stress-null-not-start-with-false",
+      "request": {
+        "expression": "(order.note not_start_with? 'x')",
+        "env": {
+          "order": {}
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "value",
+            "value": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "stress-null-lt-false",
+      "about": "null < 10 is false [V stress 11-23, l1-conditions P2 step 19].",
+      "request": {
+        "expression": "(order.customer.numberOfOrders < 10)",
+        "env": {
+          "order": {
+            "customer": null
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "value",
+            "value": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "stress-null-empty-or-nil-still-true",
+      "about": "The postfix tests keep their meaning on null [V stress 11-23, l1-conditions P1 steps 9/13].",
+      "request": {
+        "expression": "(order.customer empty_or_nil?)",
+        "env": {
+          "order": {
+            "customer": null
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "value",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "stress-none-over-null-list-false",
+      "about": "none? over a list under a null object is false [V stress 11-23, l1-conditions runs/probe-p2-order step 43].",
+      "request": {
+        "expression": "(order.customer.tags none? |tags_item| (tags_item == 'wholesale'))",
+        "env": {
+          "order": {
+            "customer": null
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "value",
+            "value": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "stress-none-over-empty-list-true",
+      "about": "Unchanged on an empty list [V stress 11-23, l1-conditions P1 steps 17-23].",
+      "request": {
+        "expression": "(order.customer.tags none? |tags_item| (tags_item == 'wholesale'))",
+        "env": {
+          "order": {
+            "customer": {
+              "tags": []
+            }
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "value",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "stress-all-over-null-list-not-covered",
+      "about": "all? over a null list is not probed [I]: loud.",
+      "request": {
+        "expression": "(order.customer.tags all? |tags_item| (tags_item == 'wholesale'))",
+        "env": {
+          "order": {
+            "customer": null
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "kind": "not_covered",
+          "includes": "all? over a null list"
+        }
+      }
+    }
+  ]
+}

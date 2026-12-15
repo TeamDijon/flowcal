@@ -1,0 +1,521 @@
+{
+  "about": "The control family (crates/flowcal/src/tasks/control.rs: Wait, Fail workflow run, Get workflow run data) and the outbox family (tasks/outbox.rs: Send internal email, Send HTTP request, Send Admin API request; recorded, never sent). Rows: notes/fidelity/control.md.",
+  "tags": [
+    "control"
+  ],
+  "cases": [
+    {
+      "id": "wait-1h-resumes",
+      "kind": "scenario",
+      "about": "A Wait of 1 hour ({\"amount\": \"1\", \"unit\": \"hours\"}, the catalogue's wait_duration shape [V tasks.json 2026-11-22]): the run suspends at 12:01; an event at 12:30 leaves it waiting; the next event at or after 13:01 resumes it at 13:01, and the tag after the Wait lands [doc: Wait holds the run for the duration]. In production the Wait still suspends; its step input and output take the store's shapes ({wait_in_seconds, trigger_params}, {scheduled_timestamp}) [V wave 2 control-2.stepruns.json, a test run; production [I]] (wave 1 expected {wait_duration}).",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z",
+            "shop": {
+              "id": "gid://shopify/Shop/1",
+              "myshopifyDomain": "kit-shop.myshopify.com"
+            }
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/customer-created-wait-tag.json"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "mutation": "customerCreate",
+              "variables": {
+                "input": {
+                  "id": "gid://shopify/Customer/301",
+                  "email": "w@b.c"
+                }
+              }
+            },
+            {
+              "at": "2026-11-22T12:30:00Z"
+            },
+            {
+              "at": "2026-11-22T13:05:00Z"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/#",
+            "value": 1
+          },
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/resumed",
+            "value": [
+              "2026-11-22T13:01:00Z"
+            ]
+          },
+          {
+            "at": "runs/0/trace/1/status",
+            "value": "SUCCEEDED"
+          },
+          {
+            "at": "runs/0/trace/1/input",
+            "value": {
+              "wait_in_seconds": 3600,
+              "trigger_params": {
+                "customer_id": "gid://shopify/Customer/301",
+                "shop_domain": "kit-shop.myshopify.com"
+              }
+            }
+          },
+          {
+            "at": "runs/0/trace/1/resumeAt",
+            "value": "2026-11-22T13:01:00Z"
+          },
+          {
+            "at": "runs/0/trace/2/input",
+            "value": {
+              "customer_id": "gid://shopify/Customer/301",
+              "tags": [
+                "waited"
+              ]
+            }
+          },
+          {
+            "at": "endState/customers/?id=gid:~1~1shopify~1Customer~1301/tags",
+            "value": [
+              "waited"
+            ]
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": {
+              "scheduled_timestamp": 1795352460
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wait-still-suspended",
+      "kind": "scenario",
+      "about": "No event at or after the due time: the run stays SUSPENDED, its Wait listed with its due time, the step after it not run.",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z"
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/customer-created-wait-tag.json"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "mutation": "customerCreate",
+              "variables": {
+                "input": {
+                  "id": "gid://shopify/Customer/301",
+                  "email": "w@b.c"
+                }
+              }
+            },
+            {
+              "at": "2026-11-22T12:59:59Z"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "SUSPENDED"
+          },
+          {
+            "at": "runs/0/trace/#",
+            "value": 2
+          },
+          {
+            "at": "runs/0/trace/1/status",
+            "value": "WAITING"
+          },
+          {
+            "at": "runs/0/suspended/0/stepId",
+            "value": "2"
+          },
+          {
+            "at": "runs/0/suspended/0/resumeAt",
+            "value": "2026-11-22T13:01:00Z"
+          },
+          {
+            "at": "endState/customers/?id=gid:~1~1shopify~1Customer~1301/tags",
+            "value": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "fail-workflow-run",
+      "kind": "scenario",
+      "about": "Fail workflow run: the step and the run FAILED with the rendered message; the step after it does not run (the task has no output port [V tasks.json 2026-11-22]; the run fails [doc]). Wave 2: the run is COMPLETED with hasErrors and the step FAILED with {summary} [V wave 2 runs/fail.stepruns.json] (wave 1 guessed the run FAILED).",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z"
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/customer-created-fail.json"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "mutation": "customerCreate",
+              "variables": {
+                "input": {
+                  "id": "gid://shopify/Customer/301",
+                  "email": "f@b.c"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/#",
+            "value": 2
+          },
+          {
+            "at": "runs/0/trace/1/status",
+            "value": "FAILED"
+          },
+          {
+            "at": "runs/0/trace/1/input",
+            "value": {
+              "message": "no email for gid://shopify/Customer/301"
+            }
+          },
+          {
+            "at": "runs/0/trace/1/error",
+            "value": {
+              "summary": "no email for gid://shopify/Customer/301"
+            }
+          },
+          {
+            "at": "endState/customers/?id=gid:~1~1shopify~1Customer~1301/tags",
+            "value": []
+          },
+          {
+            "at": "runs/0/hasErrors",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "get-workflow-run-data",
+      "kind": "scenario",
+      "about": "Get workflow run data: the run's data under getWorkflowRunData (the store's save refuses workflowRun [V wave 2 save-pass.json, customer-created-run-data.json]; wave 1 guessed workflowRun); startedAt is the run's start; the keys are the store's WorkflowRun keys [V wave 2 control-2.stepruns.json step 2], the values Flowcal's own.",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z"
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/customer-created-run-data.json"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "mutation": "customerCreate",
+              "variables": {
+                "input": {
+                  "id": "gid://shopify/Customer/301",
+                  "email": "d@b.c"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/output/startedAt",
+            "value": "2026-11-22T12:01:00Z"
+          },
+          {
+            "at": "runs/0/trace/2/output/message",
+            "includes": "2026-11-22T12:01:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": "http-request-answered",
+      "kind": "scenario",
+      "about": "Send HTTP request: recorded in the outbox with its rendered method, URL, headers and body, never sent; the scenario's response is the step's output and later steps read it as sendHttpRequest [V tasks.json 2026-11-22: shopify::flow::send_http 2.0; headers a [[name, value]] list as the store renders it, wave 2 control-outbox] [mem: id, fields and output key].",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z"
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/customer-created-http.json"
+            }
+          ],
+          "http": [
+            {
+              "match": {
+                "method": "POST",
+                "url": "hooks.example.com"
+              },
+              "status": 201,
+              "body": "{\"ok\":true}"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "mutation": "customerCreate",
+              "variables": {
+                "input": {
+                  "id": "gid://shopify/Customer/301",
+                  "email": "h@b.c"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/outbox/#",
+            "value": 1
+          },
+          {
+            "at": "runs/0/outbox/0",
+            "value": {
+              "kind": "http",
+              "method": "POST",
+              "url": "https://hooks.example.com/new-customer",
+              "headers": [
+                [
+                  "Content-Type",
+                  "application/json"
+                ],
+                [
+                  "X-Id",
+                  "gid://shopify/Customer/301"
+                ]
+              ],
+              "body": "{\"email\": \"h@b.c\"}",
+              "response": {
+                "status": 201,
+                "body": "{\"ok\":true}",
+                "headers": {},
+                "statusText": "Created"
+              },
+              "stepId": "2",
+              "at": "2026-11-22T12:01:03Z"
+            }
+          },
+          {
+            "at": "runs/0/trace/2/output/message",
+            "value": "201 {\"ok\":true}"
+          }
+        ]
+      }
+    },
+    {
+      "id": "http-request-no-response",
+      "kind": "scenario",
+      "about": "No response in the scenario for the request: the step fails \"not covered\", never a made-up answer.",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z"
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/customer-created-http.json"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "mutation": "customerCreate",
+              "variables": {
+                "input": {
+                  "id": "gid://shopify/Customer/301",
+                  "email": "h@b.c"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "FAILED"
+          },
+          {
+            "at": "runs/0/trace/1/notCovered",
+            "value": true
+          },
+          {
+            "at": "runs/0/trace/1/error",
+            "includes": "no response given"
+          },
+          {
+            "at": "runs/0/outbox/#",
+            "value": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "admin-api-request",
+      "kind": "scenario",
+      "about": "Send Admin API request (shopify::admin::admin_api_operation 0.1, one field api_call {name, blob} [V tasks.json 2026-11-22]) in production: the step input is the store's shape (mutation_name, the rendered blob as text, api_version 2026-10, hydration_type_patch) [V wave 2 control-2.stepruns.json step 6]; the mutation runs through Store::mutate and lands. customerUpdate, since the store refuses tagsAdd at save (wave 1 used tagsAdd).",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z"
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/customer-created-admin-api.json"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "mutation": "customerCreate",
+              "variables": {
+                "input": {
+                  "id": "gid://shopify/Customer/301",
+                  "email": "a@b.c"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/input",
+            "value": {
+              "mutation_name": "customerUpdate",
+              "mutation_input": "{\"input\": {\"id\": \"gid://shopify/Customer/301\", \"note\": \"via-admin-api\"}}",
+              "api_version": "2026-10",
+              "hydration_type_patch": "{}"
+            }
+          },
+          {
+            "at": "writes/?op=customerUpdate/op",
+            "value": "customerUpdate"
+          }
+        ]
+      }
+    },
+    {
+      "id": "invoice-in-the-run-outbox",
+      "kind": "scenario",
+      "about": "Send order invoice (wave 1b, tasks/orders.rs) keeps its message as result.outbox; the run outbox collects it with the step id and the write time: one entry, nothing sent. The same request as orders.json orders-send-invoice-recorded.",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z"
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/order-created-send-invoice.json"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "mutation": "orderCreate",
+              "variables": {
+                "order": {
+                  "id": "gid://shopify/Order/501",
+                  "name": "#5001",
+                  "email": "buyer@flowcal.test",
+                  "lineItems": [
+                    {
+                      "title": "Bundle",
+                      "quantity": 1,
+                      "priceSet": {
+                        "shopMoney": {
+                          "amount": "1.00",
+                          "currencyCode": "USD"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/outbox/#",
+            "value": 1
+          },
+          {
+            "at": "runs/0/outbox/0/kind",
+            "value": "order_invoice"
+          },
+          {
+            "at": "runs/0/outbox/0/to",
+            "value": "buyer@flowcal.test"
+          },
+          {
+            "at": "runs/0/outbox/0/stepId",
+            "value": "2"
+          },
+          {
+            "at": "runs/0/outbox/0/at",
+            "value": "2026-11-22T12:01:03Z"
+          }
+        ]
+      }
+    }
+  ]
+}

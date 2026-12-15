@@ -1,0 +1,21 @@
+{
+  "about": "Rehearsal: tag a customer VIP once lifetime spend reaches 1,000 EUR. Built from the client's one-line description, not from an export. One customer, order 1 of 400 EUR (lifetime 400: no tag), order 2 of 700 EUR (lifetime 1,100: VIP). Made-up ids, example.com address.",
+  "workflows": ["vip-lifetime.json"],
+  "store": {
+    "now": "2026-12-01T09:00:00Z",
+    "shop": { "id": "gid://shopify/Shop/1", "myshopifyDomain": "kit-shop.myshopify.com" },
+    "customers": [
+      { "id": "gid://shopify/Customer/7701", "email": "vip-test@example.com", "firstName": "Vera", "lastName": "Test", "tags": [], "createdAt": "2026-11-01T09:00:00Z", "updatedAt": "2026-11-01T09:00:00Z" }
+    ]
+  },
+  "timeline": [
+    { "at": "2026-12-01T09:00:00Z", "mutation": "orderCreate", "variables": { "order": { "id": "gid://shopify/Order/7801", "name": "#V7801", "email": "vip-test@example.com", "customer": { "toAssociate": { "id": "gid://shopify/Customer/7701" } }, "lineItems": [
+      { "title": "Perfume 100 ml", "quantity": 1, "priceSet": { "shopMoney": { "amount": "400.00", "currencyCode": "EUR" } } }
+    ] } } },
+    { "at": "2026-12-01T09:00:30Z", "expect": { "gid://shopify/Customer/7701": { "tags": [] } } },
+    { "at": "2026-12-08T09:00:00Z", "mutation": "orderCreate", "variables": { "order": { "id": "gid://shopify/Order/7802", "name": "#V7802", "email": "vip-test@example.com", "customer": { "toAssociate": { "id": "gid://shopify/Customer/7701" } }, "lineItems": [
+      { "title": "Gift set", "quantity": 1, "priceSet": { "shopMoney": { "amount": "700.00", "currencyCode": "EUR" } } }
+    ] } } },
+    { "at": "2026-12-08T09:00:30Z", "expect": { "gid://shopify/Customer/7701": { "tags": ["VIP"] } } }
+  ]
+}

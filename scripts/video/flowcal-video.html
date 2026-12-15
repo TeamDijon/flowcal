@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Flowcal video</title>
+<!-- The draft of Flowcal's presentation video (notes/public/video.md). render(t) draws the frame at t seconds;
+     scripts/video/render.mjs captures it frame by frame. Open it in a browser and add #t=31 to see one frame,
+     or #play to play it in real time. Fonts: Inter and JetBrains Mono (OFL), injected by render.mjs from --fonts. -->
+<style>
+  :root {
+    --ink: #0f172a; --ink-dim: rgba(15, 23, 42, .26); --paper: #f4f6f9;
+    --night: #0b0e14; --white-dim: rgba(255, 255, 255, .26);
+    --key: #4f46e5; --key-night: #a5b4fc; --amber: #f59e0b; --red: #e5484d; --green: #3fb67f;
+    --win: #12151c; --win-line: #1d212b;
+    --sans: 'Inter', 'Noto Sans', 'Liberation Sans', sans-serif;
+    --mono: 'JetBrains Mono', 'Noto Sans Mono', 'DejaVu Sans Mono', monospace;
+  }
+  html, body { margin: 0; padding: 0; background: #000; }
+  body { width: 1920px; height: 1080px; overflow: hidden; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: var(--sans);
+    font-feature-settings: 'cv11', 'ss01'; -webkit-font-smoothing: antialiased; }
+  .layer { position: absolute; inset: 0; }
+  .abs { position: absolute; }
+
+  /* backgrounds */
+  #dark { background: var(--night); overflow: hidden; }
+  .bloom { position: absolute; border-radius: 50%; filter: blur(140px); opacity: .55; }
+  #light { background-color: var(--paper);
+    background-image: radial-gradient(rgba(15, 23, 42, .09) 1.4px, transparent 1.6px); background-size: 32px 32px; }
+  #blur { background: radial-gradient(1200px 700px at 30% 30%, #e7ecfb 0%, transparent 60%),
+    radial-gradient(1000px 700px at 75% 80%, #e2f3ee 0%, transparent 60%), #f1f3f7; }
+  .ghost { position: absolute; border: 2px solid rgba(15, 23, 42, .07); border-radius: 14px; background: rgba(255,255,255,.45); }
+  .ghost i { position: absolute; left: 18px; height: 10px; border-radius: 5px; background: rgba(15, 23, 42, .07); }
+  #black { background: #000; pointer-events: none; }
+
+  /* caption */
+  #cap { position: absolute; left: 160px; right: 160px; top: 74px; text-align: center; font-size: 50px; font-weight: 600;
+    letter-spacing: -.018em; line-height: 1.22; }
+  #cap span { transition: none; }
+
+  /* workflow nodes (dark) */
+  .node { position: absolute; width: 330px; height: 132px; border-radius: 18px; background: #151a24;
+    border: 1.5px solid #252b38; box-shadow: 0 24px 60px rgba(0,0,0,.45); color: #fff; box-sizing: border-box; padding: 24px 26px; }
+  .node .k { font-size: 17px; color: rgba(255,255,255,.45); font-weight: 500; letter-spacing: .02em; text-transform: uppercase; }
+  .node .t { font-size: 29px; font-weight: 600; margin-top: 8px; letter-spacing: -.01em; }
+  .node .s { font-family: var(--mono); font-size: 16px; color: rgba(255,255,255,.5); margin-top: 8px; white-space: nowrap; }
+  .badge { position: absolute; font-size: 18px; font-weight: 600; color: var(--amber); background: rgba(245, 158, 11, .12);
+    border: 1px solid rgba(245, 158, 11, .35); border-radius: 999px; padding: 7px 16px; white-space: nowrap; }
+  #storepill { position: absolute; left: 50%; top: 300px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px;
+    background: #151a24; border: 1.5px solid #2a3140; border-radius: 16px; padding: 16px 26px; color: #fff; font-size: 24px; font-weight: 600;
+    box-shadow: 0 20px 50px rgba(0,0,0,.5); white-space: nowrap; }
+  #storepill small { display: block; font-family: var(--mono); font-size: 15px; color: rgba(255,255,255,.45); font-weight: 400; margin-top: 3px; }
+  #spin { width: 22px; height: 22px; border-radius: 50%; border: 3px solid rgba(255,255,255,.15); border-top-color: var(--amber); }
+
+  /* titles (light) */
+  .title { position: absolute; left: 0; right: 0; text-align: center; font-weight: 800; font-size: 200px; letter-spacing: -.055em;
+    color: var(--ink); line-height: 1; white-space: nowrap; }
+  .title .v { color: var(--key); }
+  .caret { display: inline-block; width: 14px; height: .78em; background: var(--key); margin-left: 10px; vertical-align: -.02em; }
+  .pill { display: inline-flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 600; color: var(--ink);
+    background: #fff; border: 1.5px solid rgba(15, 23, 42, .09); border-radius: 999px; padding: 11px 22px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, .06); white-space: nowrap; }
+  .pill::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--key); }
+  .pill.ok::before { background: var(--green); }
+  .pill.cmd::before { display: none; }
+  .row { position: absolute; left: 0; right: 0; display: flex; justify-content: center; gap: 16px; }
+
+  /* windows */
+  .win { position: absolute; background: var(--win); border-radius: 18px; box-shadow: 0 40px 100px rgba(15, 23, 42, .28), 0 0 0 1px rgba(15, 23, 42, .08);
+    overflow: hidden; color: #d7dbe4; }
+  .win .bar { height: 46px; display: flex; align-items: center; gap: 9px; padding: 0 20px; background: #161a22; border-bottom: 1px solid var(--win-line);
+    font-family: var(--mono); font-size: 15px; color: rgba(255,255,255,.4); }
+  .win .bar b { width: 13px; height: 13px; border-radius: 50%; background: #2c313c; display: inline-block; }
+  .win .bar span { margin-left: 14px; }
+  .win pre { margin: 0; padding: 26px 32px; font-family: var(--mono); font-size: 23px; line-height: 1.55; white-space: pre-wrap; font-variant-ligatures: none;
+    word-break: break-word; }
+  .p { color: rgba(255,255,255,.38); }
+  .g { color: var(--green); } .a { color: var(--amber); } .r { color: var(--red); } .d { color: rgba(255,255,255,.42); }
+  .k2 { color: #c4b5fd; } .s2 { color: #9ad8b6; } .n2 { color: #f0b67f; }
+  .box { border-radius: 6px; padding: 0 3px; margin: 0 -3px; outline: 2px solid transparent; }
+  .box.on { outline-color: var(--key-night); background: rgba(165, 180, 252, .16); }
+  .box.on.a { outline-color: var(--amber); background: rgba(245, 158, 11, .14); }
+  .box.on.r { outline-color: var(--red); background: rgba(229, 72, 77, .16); }
+  .box.on.g { outline-color: var(--green); background: rgba(63, 182, 127, .14); }
+  .tag { position: absolute; font-size: 20px; font-weight: 600; border-radius: 999px; padding: 9px 18px; white-space: nowrap;
+    background: #fff; color: var(--ink); border: 1.5px solid rgba(15, 23, 42, .1); box-shadow: 0 10px 30px rgba(15, 23, 42, .12);
+    display: inline-flex; gap: 10px; align-items: center; }
+  .tag::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--green); }
+
+  /* counter */
+  #count { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 300px; font-weight: 800; letter-spacing: -.06em;
+    color: var(--key); line-height: 1; font-variant-numeric: tabular-nums; }
+  #countl { position: absolute; left: 0; right: 0; top: 650px; text-align: center; font-size: 40px; font-weight: 600; color: var(--ink); letter-spacing: -.015em; }
+  #countn { position: absolute; left: 50%; top: 760px; transform: translateX(-50%); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="layer" id="dark">
+    <div class="bloom" style="width:900px;height:700px;background:#0e7c74;left:-200px;top:520px" id="bl1"></div>
+    <div class="bloom" style="width:900px;height:700px;background:#3730a3;left:1200px;top:-260px" id="bl2"></div>
+    <svg class="abs" width="1920" height="1080" style="left:0;top:0">
+      <g id="links" stroke="#3a4152" stroke-width="3" fill="none">
+        <path d="M 625 666 L 795 666" /><path d="M 1125 666 L 1295 666" />
+      </g>
+      <g id="dash" stroke="#f59e0b" stroke-width="2.5" fill="none" stroke-dasharray="7 9">
+        <path id="d0" d="M 460 600 C 460 470, 860 470, 900 390" />
+        <path id="d1" d="M 960 600 C 960 500, 960 470, 960 390" />
+        <path id="d2" d="M 1460 600 C 1460 470, 1060 470, 1020 390" />
+      </g>
+    </svg>
+    <div id="storepill"><div id="spin"></div><div>Development store<small>your-store.myshopify.com</small></div></div>
+    <div class="node" id="n0" style="left:295px;top:600px"><div class="k">Trigger</div><div class="t">Order created</div></div>
+    <div class="node" id="n1" style="left:795px;top:600px"><div class="k">Condition</div><div class="t">Items ≥ 3</div><div class="s" id="n1s">currentSubtotalLineItemsQuantity</div></div>
+    <div class="node" id="n2" style="left:1295px;top:600px"><div class="k">Action</div><div class="t">Add order tags</div><div class="s">bulk-order</div></div>
+    <div class="badge" id="b0" style="left:375px;top:760px">Needs a store</div>
+    <div class="badge" id="b1" style="left:868px;top:760px">Needs an order</div>
+    <div class="badge" id="b2" style="left:1378px;top:760px">Needs to wait</div>
+  </div>
+
+  <div class="layer" id="light">
+    <div class="ghost" style="left:90px;top:170px;width:250px;height:90px"><i style="top:24px;width:120px"></i><i style="top:50px;width:180px"></i></div>
+    <div class="ghost" style="left:420px;top:170px;width:250px;height:90px"><i style="top:24px;width:90px"></i><i style="top:50px;width:150px"></i></div>
+    <div class="ghost" style="left:1580px;top:120px;width:250px;height:90px"><i style="top:24px;width:140px"></i><i style="top:50px;width:100px"></i></div>
+    <div class="ghost" style="left:110px;top:860px;width:250px;height:90px"><i style="top:24px;width:110px"></i><i style="top:50px;width:170px"></i></div>
+    <div class="ghost" style="left:1500px;top:850px;width:250px;height:90px"><i style="top:24px;width:150px"></i><i style="top:50px;width:90px"></i></div>
+    <div class="ghost" style="left:1580px;top:500px;width:250px;height:90px"><i style="top:24px;width:80px"></i><i style="top:50px;width:160px"></i></div>
+    <svg class="abs" width="1920" height="1080" style="left:0;top:0" stroke="rgba(15,23,42,.08)" stroke-width="2" fill="none">
+      <path d="M 340 215 L 420 215" /><path d="M 1705 210 L 1705 500" /><path d="M 235 260 L 235 860" /><path d="M 1625 590 L 1625 850" />
+    </svg>
+    <div class="title" id="t1" style="top:330px"></div>
+    <div class="row" id="t1pill" style="top:580px"><span class="pill">For Shopify Flow workflows</span></div>
+    <div class="row" id="t1pills" style="top:700px"></div>
+    <div class="title" id="t2" style="top:250px"></div>
+    <div class="row" id="t2pill" style="top:500px"><span class="pill">For Shopify Flow workflows</span></div>
+    <div class="row" id="t2cmd" style="top:600px"><span class="pill cmd" style="font-family:var(--mono);font-weight:400;font-size:28px;padding:18px 32px"><span class="p" style="color:rgba(15,23,42,.35)">$</span>&nbsp;<span id="t2cmdt"></span></span></div>
+    <div class="row" id="t2pills" style="top:720px"></div>
+    <div class="row" id="t2link" style="top:820px;font-family:var(--mono);font-size:28px;color:var(--ink)">github.com/TeamDijon/flowcal</div>
+    <div class="row" id="t2legal" style="top:1000px;font-size:17px;color:rgba(15,23,42,.45)">Shopify and Shopify Flow are trademarks of Shopify Inc. Flowcal is not affiliated with or endorsed by Shopify.</div>
+  </div>
+
+  <div class="layer" id="blur">
+    <div class="win" id="w1" style="left:210px;top:250px;width:1500px"><div class="bar"><b></b><b></b><b></b><span>examples/order-tagger — zsh</span></div><pre id="w1p"></pre></div>
+    <div class="win" id="w2" style="left:210px;top:250px;width:1500px"><div class="bar"><b></b><b></b><b></b><span>examples/low-stock — zsh</span></div><pre id="w2p"></pre></div>
+    <div class="win" id="ed" style="left:160px;top:230px;width:1180px"><div class="bar"><b></b><b></b><b></b><span id="edt">order-tagger/scenario.json</span></div><pre id="edp"></pre></div>
+    <div class="win" id="w3" style="left:700px;top:560px;width:1080px"><div class="bar"><b></b><b></b><b></b><span>examples/order-tagger — zsh</span></div><pre id="w3p"></pre></div>
+    <div class="win" id="w4" style="left:210px;top:300px;width:1500px"><div class="bar"><b></b><b></b><b></b><span>examples/order-tagger — zsh</span></div><pre id="w4p"></pre></div>
+    <div class="tag" id="tagNo" style="left:50%;top:900px">No store · nothing sent</div>
+    <div class="tag" id="tagOut" style="left:50%;top:900px">Recorded in the outbox · not sent</div>
+    <div id="count">0</div>
+    <div id="countl">Shopify Flow triggers and actions</div>
+    <div class="win" id="countn" style="position:absolute;width:auto"><pre id="countnp" style="padding:20px 32px"></pre></div>
+  </div>
+
+  <div id="cap"></div>
+  <div class="layer" id="black"></div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = (x) => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const ramp = (t, a, b) => ease((t - a) / (b - a));
+const lin = (t, a, b) => clamp((t - a) / (b - a));
+// visible in [a, b] with a fade of f at each end; 0..1
+const win = (t, a, b, f = .35) => Math.min(ramp(t, a, a + f), 1 - ramp(t, b - f, b));
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function set(el, o, y = 0, s = 1, x = null) {
+  el.style.opacity = o;
+  el.style.visibility = o <= 0.001 ? 'hidden' : 'visible';
+  const tx = x === null ? '' : `translateX(${x}) `;
+  el.style.transform = `${tx}translateY(${y}px) scale(${s})`;
+}
+
+// ---- captions: **key**, ~~amber~~, !!red!!; the words light up as the voice would read them
+const CAPS = [
+  [0.3, 4.5, 'You build a workflow in **Shopify Flow**.'],
+  [4.6, 9.0, 'To see it run, you need ~~a store~~, ~~a real order~~, and ~~time~~.'],
+  [9.1, 12.4, 'A wrong field, a wrong threshold: ~~a customer finds it first~~.'],
+  [17.6, 22.0, 'Your **Flow workflows**, run **on your machine**.'],
+  [22.1, 27.0, 'Check a workflow **before you save it**.'],
+  [27.1, 31.0, 'Fix the field, and it **passes as Flow’s save would**.'],
+  [31.1, 38.0, 'Run it on **an order you choose**. Every step, **traced** as Flow traces it.'],
+  [38.1, 44.0, 'What it would write, **in JSON**. No store touched.'],
+  [44.1, 51.0, 'Move the clock: **three mornings** of a low-stock email, in a second.'],
+  [51.1, 56.0, 'Say what each order **must look like**.'],
+  [56.1, 62.0, 'Change a threshold by mistake, and CI !!fails!!.'],
+  [62.1, 67.0, 'Run the same scenario on **local-storefront**. Two stores, **one table**.'],
+  [67.1, 72.0, 'And where it doesn’t know what Flow does, **it says so**.'],
+];
+const parsed = CAPS.map(([a, b, s]) => {
+  const words = [];
+  const re = /\*\*(.+?)\*\*|~~(.+?)~~|!!(.+?)!!|([^\s*~!]+[^\s]*|\S)/g;
+  let m;
+  while ((m = re.exec(s))) {
+    const [full, k, am, rd, plain] = m;
+    const cls = k ? 'k' : am ? 'a' : rd ? 'r' : '';
+    const text = k || am || rd || plain;
+    // a mark of punctuation sticks to the word before it, with no space
+    for (const w of text.split(' ')) words.push({ w, cls, glue: /^[.,:;!?]+$/.test(w) });
+  }
+  return { a, b, words };
+});
+function caption(t, dark) {
+  const c = parsed.find((c) => t >= c.a && t < c.b);
+  const cap = $('cap');
+  if (!c) { cap.style.opacity = 0; return; }
+  const n = c.words.length, dur = c.b - c.a;
+  const readEnd = Math.min(c.a + .25 + n * .3, c.a + dur * .75);
+  const lit = Math.floor(n * lin(t, c.a + .2, readEnd) + 0.001);
+  const col = { '': dark ? '#fff' : '#0f172a', k: dark ? '#a5b4fc' : '#4f46e5', a: '#f59e0b', r: '#e5484d' };
+  const dim = dark ? 'rgba(255,255,255,.26)' : 'rgba(15,23,42,.26)';
+  cap.innerHTML = c.words.map((x, i) => (i && !x.glue ? ' ' : '') + `<span style="color:${i < lit || (x.glue && i - 1 < lit) ? col[x.cls] : dim}">${esc(x.w)}</span>`).join('');
+  cap.style.opacity = win(t, c.a, c.b, .25);
+}
+
+// ---- terminals: a list of {at, cmd} (typed) or {at, out} (shown); out takes [[cls@time:text]] boxes and {{cls:text}} colour
+function rich(s, t) {
+  return esc(s)
+    .replace(/\[\[(\w+)@([\d.]+):([\s\S]+?)\]\]/g, (_, c, at, x) => `<span class="box ${c}${t >= +at ? ' on' : ''}">${x}</span>`)
+    .replace(/\{\{(\w+):(.+?)\}\}/g, (_, c, x) => `<span class="${c}">${x}</span>`);
+}
+function term(t, items, cps = 34) {
+  let html = '';
+  for (const it of items) {
+    if (t < it.at) break;
+    if (it.cmd !== undefined) {
+      const n = Math.floor((t - it.at) * cps);
+      const typed = it.cmd.slice(0, n);
+      const done = n >= it.cmd.length;
+      const caret = !done || (Math.floor(t * 2) % 2 === 0 && !items.some((o) => o.at > it.at && o.at <= t)) ? '<span style="background:#d7dbe4;color:#12151c">&nbsp;</span>' : '';
+      html += `<span class="p">$</span> ${esc(typed)}${caret}\n`;
+    } else if (it.clear) {
+      html = '';
+    } else {
+      html += rich(it.out, t) + '\n';
+    }
+  }
+  return html.replace(/\n$/, '');
+}
+
+const T1 = [
+  { at: 22.6, cmd: 'flowcal validate tagger-typo.json' },
+  { at: 24.0, out: '  INVALID_CONDITION_VALUE: An automation condition contains an invalid value. Step \'2\': Field [[a@24.6:currentSubtotalLineItemQuantity]] not found in path: order.currentSubtotalLineItemQuantity' },
+  { at: 24.2, out: 'validate: {{a:FAILED}}' },
+  { at: 27.4, out: '' },
+  { at: 27.5, cmd: 'flowcal validate tagger.json' },
+  { at: 28.6, out: 'validate: [[g@29.0:ok]]' },
+];
+const T1b = [
+  { at: 31.2, cmd: 'flowcal run tagger.json --store store.json --event order.json' },
+  { at: 33.2, out: '(unnamed) (production): {{g:COMPLETED}}' },
+  { at: 33.8, out: '    1  {{g:SUCCEEDED}} shopify::admin::order_created' },
+  { at: 34.4, out: '    2  {{g:SUCCEEDED}} condition' },
+  { at: 35.0, out: '    3  {{g:SUCCEEDED}} shopify::admin::add_order_tags' },
+  { at: 35.6, out: '    4  {{g:SUCCEEDED}} shopify::flow::print' },
+  { at: 36.3, out: 'end state: 0 customers, 2 orders; [[h@36.6:1 writes]]' },
+];
+const T1c = [
+  { at: 38.2, cmd: 'flowcal run tagger.json --store store.json --event order.json --format json | jq -c \'(.trace[2:][] | {stepId, input}), .writes\'' },
+  { at: 41.0, out: '{{d:{"stepId":"3","input":}}{"order_id":"gid://shopify/Order/1001","tags":["bulk-order"]}{{d:}}}' },
+  { at: 41.3, out: '{{d:{"stepId":"4","input":}}{"message":"#1001: 4 items, tagged bulk-order"}{{d:}}}' },
+  { at: 41.7, out: '[{"at":"2026-12-01T09:00:03Z",[[h@42.2:"op":"tagsAdd"]],"id":"gid://shopify/Order/1001","tags":["bulk-order"],"added":["bulk-order"]}]' },
+];
+const T2 = [
+  { at: 44.6, cmd: 'flowcal scenario scenario.json' },
+  { at: 45.6, out: 'scenario (store semantics)' },
+  ...[1, 2, 3].flatMap((d, i) => {
+    const at = 46.0 + i * 1.3, day = `2026-12-0${d}`;
+    return [
+      { at, out: `{{n2:${day}T08:00:00Z}} (unnamed) (production): {{g:COMPLETED}}` },
+      { at: at + .2, out: `      1  {{g:SUCCEEDED}} shopify::flow::scheduled_time` },
+      { at: at + .3, out: `      2  {{g:SUCCEEDED}} shopify::flow::fetch::product_variants` },
+      { at: at + .4, out: `      3  {{g:SUCCEEDED}} shopify::flow::send_email` },
+      { at: at + .5, out: `    [[h@${(at + .7).toFixed(1)}:outbox (not sent)]]: step 3 email to ops@example.com "Low stock on ${day}"` },
+    ];
+  }),
+];
+const ED1 = `{
+  "about": "Two orders on one morning: #1001 has 4 items and gets bulk-order, #1002 has 1 and does not.",
+  "workflows": ["tagger.json"],
+  "store": { "now": "2026-12-01T09:00:00Z", "orders": [ … ] },
+  "timeline": [
+    { "at": "2026-12-01T09:05:01Z", "trigger": "shopify::admin::order_created", "id": "gid://shopify/Order/1001" },
+    { "at": "2026-12-01T09:20:01Z", "trigger": "shopify::admin::order_created", "id": "gid://shopify/Order/1002" },
+    { "at": "2026-12-01T09:30:00Z",
+      [[h@52.4:"expect": {
+        "gid://shopify/Order/1001": { "tags": ["bulk-order"] },
+        "gid://shopify/Order/1002": { "tags": [] }
+      }]] }
+  ]
+}`;
+function edTagger(t) {
+  const changed = t >= 57.6;
+  const op = changed ? '[[a@57.6:> 4]]' : '>= 3'; // rich() escapes
+  return `{ "step_id": "2", "task_id": "shopify::flow::condition", "task_type": "CONDITION",
+  "config_field_values": [
+    { "config_field_id": "condition",
+      "value": "(order.currentSubtotalLineItemsQuantity ${op})" }
+  ] }`;
+}
+const T3 = [
+  { at: 58.4, cmd: 'flowcal check scenario.json' },
+  { at: 59.4, out: '{{r:FAIL}} 2026-12-01T09:30:00Z gid://shopify/Order/1001 tags: expected ["bulk-order"], got []' },
+  { at: 59.7, out: 'check: 2 runs, 1 failed expectations, 0 runs not completed ({{r:FAILED}})' },
+  { at: 60.0, cmd: 'echo $?' },
+  { at: 60.4, out: '[[r@60.5:1]]' },
+];
+const T4 = [
+  { at: 62.5, cmd: 'flowcal compare scenario.json --store fixture --store lsf:http://127.0.0.1:9292' },
+  { at: 64.9, out: '{{d:...}}' },
+  { at: 65.1, out: '[[h@65.4:14 rows: 14 same, 0 differ]] (0 not covered, 0 lsf, 0 Flowcal, 0 unattributed); failed expectations: left 0, right 0' },
+];
+
+function typed(s, t, a, cps = 9) { return s.slice(0, Math.max(0, Math.floor((t - a) * cps))); }
+function titleHTML(t, a) {
+  const full = 'flowcal v0.1.0';
+  const n = Math.max(0, Math.floor((t - a) * 9));
+  const s = full.slice(0, n);
+  const head = s.slice(0, 8), ver = s.slice(8);
+  const caretOn = n < full.length || Math.floor(t * 2) % 2 === 0;
+  return esc(head) + (ver ? `<span class="v">${esc(ver)}</span>` : '') + (caretOn ? '<span class="caret"></span>' : '<span class="caret" style="opacity:0"></span>');
+}
+function pills(el, names, t, a, step, cls = '') {
+  el.innerHTML = names.map((n, i) => {
+    const o = ramp(t, a + i * step, a + i * step + .3);
+    return `<span class="pill ${cls}" style="opacity:${o};transform:translateY(${(1 - o) * 14}px) scale(${.92 + o * .08})">${esc(n)}</span>`;
+  }).join('');
+}
+
+function render(t) {
+  // layers
+  const isDark = t < 13;
+  set($('dark'), isDark ? 1 : 0);
+  // the light page is under the blurred one: it shows from the title to the demo, and again for the end card
+  set($('light'), (t >= 13 && t < 22.6) || t >= 71.8 ? 1 : 0);
+  set($('blur'), t < 21.8 ? 0 : t < 72 ? ramp(t, 21.8, 22.3) : 1 - ramp(t, 72.0, 72.5));
+  $('cap').style.top = t >= 67 && t < 72 ? '120px' : '74px';
+  caption(t, isDark);
+  set($('black'), t < 0.25 ? 1 - ramp(t, 0, .25) : ramp(t, 80, 81.5));
+
+  // dark: blooms drift
+  $('bl1').style.transform = `translate(${Math.sin(t * .35) * 60}px, ${Math.cos(t * .27) * 40}px)`;
+  $('bl2').style.transform = `translate(${Math.cos(t * .3) * 70}px, ${Math.sin(t * .22) * 50}px)`;
+  const nodesY = (1 - ramp(t, .4, 1.4)) * 24;
+  ['n0', 'n1', 'n2'].forEach((id, i) => set($(id), ramp(t, .5 + i * .45, 1.1 + i * .45), nodesY));
+  $('links').style.opacity = ramp(t, 1.6, 2.4);
+  set($('storepill'), ramp(t, 5.0, 5.6), (1 - ramp(t, 5.0, 5.6)) * -20, 1, '-50%');
+  $('spin').style.transform = `rotate(${t * 300}deg)`;
+  [6.2, 7.0, 7.8].forEach((a, i) => {
+    $('d' + i).style.opacity = ramp(t, a, a + .5);
+    $('d' + i).style.strokeDashoffset = -t * 18;
+    set($('b' + i), ramp(t, a + .2, a + .6), (1 - ramp(t, a + .2, a + .6)) * 10);
+  });
+  const typo = t >= 9.6;
+  $('n1s').innerHTML = typo ? '<span style="color:#f59e0b;text-decoration:underline wavy #f59e0b;text-underline-offset:5px">currentSubtotalLineItemQuantity</span>' : 'currentSubtotalLineItemsQuantity';
+  $('n1').style.borderColor = typo ? 'rgba(245,158,11,.6)' : '#252b38';
+  $('n1').style.transform = `translateX(${typo && t < 10.4 ? Math.sin(t * 60) * 5 * (1 - lin(t, 9.6, 10.4)) : 0}px) translateY(${nodesY}px)`;
+  // the store spinner and the scene darken in the silence before the title
+  $('dark').style.filter = `brightness(${1 - .5 * ramp(t, 12.3, 13)})`;
+
+  // title 1
+  const T1o = t >= 13 && t < 22.2 ? 1 - ramp(t, 21.6, 22.1) : 0;
+  set($('t1'), T1o);
+  $('t1').innerHTML = titleHTML(t, 13.3);
+  set($('t1pill'), T1o * ramp(t, 15.2, 15.7), (1 - ramp(t, 15.2, 15.7)) * 12);
+  set($('t1pills'), T1o);
+  pills($('t1pills'), ['Validate', 'Run', 'Scenarios', 'Compare', 'CI'], t, 19.0, .35, 'ok');
+  // slide the title up a little when the pills come
+  $('t1').style.top = `${330 - ramp(t, 17.4, 18.2) * 40}px`;
+  $('t1pill').style.top = `${580 - ramp(t, 17.4, 18.2) * 40}px`;
+
+  // windows
+  const w1o = win(t, 22.2, 31.0, .4), w1b = win(t, 31.0, 38.0, .01), w1c = win(t, 38.0, 44.1, .4);
+  set($('w1'), Math.max(w1o, w1b, w1c), (1 - ramp(t, 22.2, 22.7)) * 30, 1);
+  $('w1p').innerHTML = t < 31 ? term(t, T1) : t < 38 ? term(t, T1b) : term(t, T1c);
+  set($('tagNo'), win(t, 42.4, 44.0, .3), (1 - ramp(t, 42.4, 42.8)) * 12, 1, '-50%');
+  set($('w2'), win(t, 44.1, 51.0, .4), (1 - ramp(t, 44.1, 44.6)) * 30);
+  $('w2p').innerHTML = term(t, T2);
+  $('w2').style.top = `${250 - ramp(t, 48.2, 50.4) * 170}px`;
+  set($('tagOut'), win(t, 47.0, 50.9, .3), (1 - ramp(t, 47.0, 47.4)) * 12, 1, '-50%');
+  set($('ed'), win(t, 51.0, 62.0, .4), (1 - ramp(t, 51.0, 51.5)) * 30);
+  const tagger = t >= 56;
+  $('edt').textContent = tagger ? 'order-tagger/tagger.json — step 2' : 'order-tagger/scenario.json';
+  $('edp').innerHTML = tagger ? rich(edTagger(t), t) : rich(ED1, t);
+  $('edp').style.fontSize = tagger ? '25px' : '20px';
+  set($('w3'), win(t, 58.1, 62.0, .35), (1 - ramp(t, 58.1, 58.6)) * 40);
+  $('w3p').innerHTML = term(t, T3);
+  set($('w4'), win(t, 62.1, 67.0, .4), (1 - ramp(t, 62.1, 62.6)) * 30);
+  $('w4p').innerHTML = term(t, T4);
+
+  // counter
+  const co = win(t, 67.1, 72.0, .4);
+  set($('count'), co, (1 - ramp(t, 67.1, 67.6)) * 20);
+  $('count').textContent = Math.round(205 * ease(lin(t, 67.4, 69.0)));
+  set($('countl'), co * ramp(t, 68.6, 69.1));
+  set($('countn'), co * ramp(t, 69.6, 70.1), 0, 1, '-50%');
+  $('countnp').innerHTML = '    7  {{a:FAILED}}    not covered: &lt;what&gt;     {{d:never a guessed pass}}'.replace(/\{\{(\w+):(.+?)\}\}/g, (_, c, x) => `<span class="${c}">${x}</span>`);
+
+  // end card
+  const E = t >= 72;
+  set($('t2'), E ? 1 : 0);
+  $('t2').innerHTML = titleHTML(t, 72.4);
+  set($('t2pill'), E ? ramp(t, 73.8, 74.2) : 0);
+  set($('t2cmd'), E ? ramp(t, 74.6, 75.0) : 0, (1 - ramp(t, 74.6, 75.0)) * 12);
+  $('t2cmdt').textContent = typed('flowcal check scenario.json', t, 75.0, 16);
+  set($('t2pills'), E ? 1 : 0);
+  pills($('t2pills'), ['Free and open source', 'Written in Rust'], t, 77.0, .5);
+  set($('t2link'), E ? ramp(t, 78.0, 78.5) : 0);
+  set($('t2legal'), E ? ramp(t, 78.0, 78.5) : 0);
+  // the second caption-less voice line of the end card
+  if (t >= 72) $('cap').style.opacity = 0;
+}
+
+window.render = render;
+const h = location.hash;
+if (h.startsWith('#t=')) render(parseFloat(h.slice(3)));
+else if (h === '#play') { const t0 = performance.now(); const f = () => { const t = (performance.now() - t0) / 1000; render(t); if (t < 82) requestAnimationFrame(f); }; f(); }
+else render(0.5);
+</script>
+</body>
+</html>

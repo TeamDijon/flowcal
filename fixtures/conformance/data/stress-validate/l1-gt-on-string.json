@@ -1,0 +1,108 @@
+{
+ "__metadata": {
+  "version": 0.1
+ },
+ "root": {
+  "steps": [
+   {
+    "step_id": "1",
+    "config_field_values": [],
+    "task_id": "shopify::admin::order_created",
+    "task_version": "0.1",
+    "task_type": "TRIGGER",
+    "name": null
+   },
+   {
+    "step_id": "2",
+    "config_field_values": [
+     {
+      "config_field_id": "condition",
+      "value": "(order.note > 'a')"
+     }
+    ],
+    "task_id": "shopify::flow::condition",
+    "task_version": "0.1",
+    "task_type": "CONDITION",
+    "name": null
+   },
+   {
+    "step_id": "3",
+    "config_field_values": [
+     {
+      "config_field_id": "input",
+      "value": "query {\n  order {\n    name\n  }\n}"
+     },
+     {
+      "config_field_id": "script",
+      "value": "export default function main(input) { return { message: input.order.name }; }"
+     },
+     {
+      "config_field_id": "output_schema",
+      "value": "type Output {\n  message: String!\n}"
+     }
+    ],
+    "task_id": "shopify::flow::run_code",
+    "task_version": "0.1",
+    "task_type": "ACTION",
+    "name": null
+   },
+   {
+    "step_id": "4",
+    "config_field_values": [
+     {
+      "config_field_id": "message",
+      "value": "{{ runCode.message }} from the other branch"
+     }
+    ],
+    "task_id": "shopify::flow::print",
+    "task_version": "0.1",
+    "task_type": "ACTION",
+    "name": null
+   },
+   {
+    "step_id": "5",
+    "config_field_values": [
+     {
+      "config_field_id": "order_id",
+      "value": "{{ order.id }}"
+     },
+     {
+      "config_field_id": "tags",
+      "value": "[\"{% if order.name %}vip\",\"ok-{{ order.name | upcase }}\"]"
+     }
+    ],
+    "task_id": "shopify::admin::add_order_tags",
+    "task_version": "0.1",
+    "task_type": "ACTION",
+    "name": null
+   }
+  ],
+  "links": [
+   {
+    "from_step_id": "1",
+    "from_port_id": "output",
+    "to_step_id": "2",
+    "to_port_id": "input"
+   },
+   {
+    "from_step_id": "2",
+    "from_port_id": "true",
+    "to_step_id": "3",
+    "to_port_id": "input"
+   },
+   {
+    "from_step_id": "2",
+    "from_port_id": "false",
+    "to_step_id": "4",
+    "to_port_id": "input"
+   },
+   {
+    "from_step_id": "3",
+    "from_port_id": "output",
+    "to_step_id": "5",
+    "to_port_id": "input"
+   }
+  ],
+  "patched_fields": []
+ }
+}

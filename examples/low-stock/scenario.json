@@ -1,0 +1,21 @@
+{
+  "about": "A daily low-stock email, played over three mornings: each run searches the variants and emails the ones under 5.",
+  "workflows": ["low-stock.json"],
+  "store": {
+    "now": "2026-12-01T07:00:00Z",
+    "shop": { "id": "gid://shopify/Shop/1", "name": "Sample Shop" },
+    "products": [
+      { "id": "gid://shopify/Product/1", "title": "Linen shirt", "createdAt": "2026-11-01T00:00:00Z" }
+    ],
+    "productVariants": [
+      { "id": "gid://shopify/ProductVariant/11", "sku": "SHIRT-S", "inventoryQuantity": 12, "product": { "id": "gid://shopify/Product/1" }, "createdAt": "2026-11-01T00:00:00Z" },
+      { "id": "gid://shopify/ProductVariant/12", "sku": "SHIRT-M", "inventoryQuantity": 3, "product": { "id": "gid://shopify/Product/1" }, "createdAt": "2026-11-01T00:00:00Z" },
+      { "id": "gid://shopify/ProductVariant/13", "sku": "SHIRT-L", "inventoryQuantity": 6, "product": { "id": "gid://shopify/Product/1" }, "createdAt": "2026-11-01T00:00:00Z" }
+    ]
+  },
+  "timeline": [
+    { "at": "2026-12-01T08:00:30Z", "tick": true },
+    { "at": "2026-12-02T08:00:30Z", "tick": true },
+    { "at": "2026-12-03T08:00:30Z", "tick": true }
+  ]
+}

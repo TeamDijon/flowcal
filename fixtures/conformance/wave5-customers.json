@@ -1,0 +1,643 @@
+{
+  "about": "Wave 5 customer triggers (crates/flowcal/src/tasks/triggers/customers.rs) and order_risk_analyzed (triggers/orders.rs): env keys from the catalogue's return fields in lower camel [V tasks.json 2026-11-22]; what fires each, Flow's trigger reference and the Admin API 2026-10 [doc]. Rows: notes/fidelity/wave5-customers.md.",
+  "kind": "scenario",
+  "tags": [
+    "wave5-customers"
+  ],
+  "cases": [
+    {
+      "id": "wave5-abandoned-checkout-event",
+      "kind": "run",
+      "about": "abandoned_checkout: env abandonment and customer (the catalogue's Abandonment!, Customer!) [V tasks.json]; the event carries both (no Admin mutation creates an abandonment; the fixture store holds none). The step input is the return fields as <name>_id [V wave 2's rule, engine::trigger_trace] [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers/customer-abandons-checkout].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-abandoned-checkout-log.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "abandonment": {
+            "id": "gid://shopify/Abandonment/7",
+            "abandonmentType": "CHECKOUT"
+          },
+          "customer": {
+            "id": "gid://shopify/Customer/1",
+            "email": "ada@flowcal.test"
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "abandonment_id": "gid://shopify/Abandonment/7",
+              "customer_id": "gid://shopify/Customer/1"
+            }
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "gid://shopify/Abandonment/7 ada@flowcal.test"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-customer-visit-event",
+      "kind": "run",
+      "about": "customer_visit (left the online store without a purchase): the same env as abandoned_checkout, abandonment and customer [V tasks.json] [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers/customer-left-online-store-without-making-a-purchase].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-customer-visit-log.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "abandonment": {
+            "id": "gid://shopify/Abandonment/8",
+            "abandonmentType": "BROWSE"
+          },
+          "customer": {
+            "id": "gid://shopify/Customer/2",
+            "email": "bob@flowcal.test"
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "gid://shopify/Abandonment/8 bob@flowcal.test"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-customer-deleted-direct",
+      "about": "customer_deleted: env customerId (ID!) and customerLegacyResourceId (UnsignedInt64, a string in the Admin API [doc]) from the deleted id, no store read (the customer is gone) [V tasks.json for the names]. customerDelete answers deletedCustomerId, not a customer [doc: Admin customerDelete]: fired directly.",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z"
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/wave5-customer-deleted-log.json"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "trigger": "shopify::admin::customer_deleted",
+              "id": "gid://shopify/Customer/77"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": {
+              "message": "gid://shopify/Customer/77 77"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-customer-disabled-direct",
+      "about": "customer_disabled on a customer in the store: env customer, loaded with the fields read [V tasks.json] [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers/customer-account-disabled]; fired directly (no Admin mutation sets the account state).",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z",
+            "customers": [
+              {
+                "id": "gid://shopify/Customer/1",
+                "email": "ada@flowcal.test",
+                "tags": []
+              }
+            ]
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/wave5-customer-disabled-log.json"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "trigger": "shopify::admin::customer_disabled",
+              "id": "gid://shopify/Customer/1"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/#",
+            "value": 1
+          },
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/0/input",
+            "value": {
+              "customer_id": "gid://shopify/Customer/1"
+            }
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": {
+              "message": "ada@flowcal.test"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-customer-enabled-direct",
+      "about": "customer_enabled on a customer in the store: env customer [V tasks.json] [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers/customer-account-enabled]; fired directly.",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z",
+            "customers": [
+              {
+                "id": "gid://shopify/Customer/1",
+                "email": "ada@flowcal.test",
+                "tags": []
+              }
+            ]
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/wave5-customer-enabled-log.json"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "trigger": "shopify::admin::customer_enabled",
+              "id": "gid://shopify/Customer/1"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": {
+              "message": "ada@flowcal.test"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-customer-joined-segment-direct",
+      "about": "customer_joined_segment: config segment_id (required) [V tasks.json]; env customer (by id) and segment (by the config's id), each with the fields read [V tasks.json: Customer!, Segment!] [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers/customer-joined-segment]. Same on lsf (the segment seeded).",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z",
+            "customers": [
+              {
+                "id": "gid://shopify/Customer/1",
+                "email": "ada@flowcal.test",
+                "tags": [
+                  "vip"
+                ]
+              }
+            ],
+            "segments": [
+              {
+                "id": "gid://shopify/Segment/1",
+                "name": "Flowcal segment",
+                "query": "customer_tags CONTAINS 'vip'"
+              }
+            ]
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/wave5-customer-joined-segment-log.json"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "trigger": "shopify::admin::customer_joined_segment",
+              "id": "gid://shopify/Customer/1"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/0/input",
+            "value": {
+              "customer_id": "gid://shopify/Customer/1",
+              "segment_id": "gid://shopify/Segment/1"
+            }
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": {
+              "message": "ada@flowcal.test Flowcal segment"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-customer-left-segment-direct",
+      "about": "customer_left_segment: as joined, the customer who left [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers/customer-left-segment].",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z",
+            "customers": [
+              {
+                "id": "gid://shopify/Customer/1",
+                "email": "ada@flowcal.test",
+                "tags": []
+              }
+            ],
+            "segments": [
+              {
+                "id": "gid://shopify/Segment/1",
+                "name": "Flowcal segment",
+                "query": "customer_tags CONTAINS 'vip'"
+              }
+            ]
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/wave5-customer-left-segment-log.json"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "trigger": "shopify::admin::customer_left_segment",
+              "id": "gid://shopify/Customer/1"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": {
+              "message": "ada@flowcal.test Flowcal segment"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-customer-joined-segment-other-segment",
+      "kind": "run",
+      "about": "An event for another segment than the one configured does not start the workflow on Flow [doc]; Flowcal cannot skip a run from the trigger, so it says not covered (never a pass), as metaobject_created.",
+      "expect": {
+        "error": {
+          "kind": "not_covered",
+          "includes": "listens to gid://shopify/Segment/1"
+        }
+      },
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-customer-joined-segment-log.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "customer": {
+            "id": "gid://shopify/Customer/1",
+            "email": "ada@flowcal.test"
+          },
+          "segment": {
+            "id": "gid://shopify/Segment/2",
+            "name": "Other"
+          }
+        }
+      }
+    },
+    {
+      "id": "wave5-customer-subscribed-email-event",
+      "kind": "run",
+      "about": "customer_subscribed_email: env customer, apiClientId, subscriberType, emailSubscriptionMethod (the catalogue's return fields) [V tasks.json]; the scalars come from the event [I: their values are the store's enums, not read yet]. Step input: the resource as customer_id, the scalars by their snake names [V wave 2's rule].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-customer-subscribed-email-log.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "customer": {
+            "id": "gid://shopify/Customer/1",
+            "email": "ada@flowcal.test"
+          },
+          "subscriberType": "CUSTOMER",
+          "emailSubscriptionMethod": "CHECKOUT"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "customer_id": "gid://shopify/Customer/1",
+              "subscriber_type": "CUSTOMER",
+              "email_subscription_method": "CHECKOUT"
+            }
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "ada@flowcal.test CUSTOMER CHECKOUT"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-customer-subscribed-email-by-mutation",
+      "about": "customerEmailMarketingConsentUpdate setting marketingState SUBSCRIBED fires customer_subscribed_email on the customer it answers [doc: Admin customerEmailMarketingConsentUpdate; help.shopify.com/en/manual/shopify-flow/reference/triggers/customer-subscribed-to-email-marketing]. The fixture store does not model the mutation: lsf only.",
+      "tags": [
+        "lsf-only"
+      ],
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z",
+            "customers": [
+              {
+                "id": "gid://shopify/Customer/1",
+                "email": "ada@flowcal.test",
+                "tags": []
+              }
+            ]
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/wave5-customer-subscribed-email-log.json"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "mutation": "customerEmailMarketingConsentUpdate",
+              "variables": {
+                "input": {
+                  "customerId": "gid://shopify/Customer/1",
+                  "emailMarketingConsent": {
+                    "marketingState": "SUBSCRIBED",
+                    "marketingOptInLevel": "SINGLE_OPT_IN"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/#",
+            "value": 1
+          },
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/output/message",
+            "includes": "ada@flowcal.test"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-customer-unsubscribed-email-no-run",
+      "about": "customerEmailMarketingConsentUpdate setting UNSUBSCRIBED is not a subscription: the trigger does not fire [doc: the trigger is the customer subscribing]. lsf only (the mutation).",
+      "tags": [
+        "lsf-only"
+      ],
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z",
+            "customers": [
+              {
+                "id": "gid://shopify/Customer/1",
+                "email": "ada@flowcal.test",
+                "tags": []
+              }
+            ]
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/wave5-customer-subscribed-email-log.json"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "mutation": "customerEmailMarketingConsentUpdate",
+              "variables": {
+                "input": {
+                  "customerId": "gid://shopify/Customer/1",
+                  "emailMarketingConsent": {
+                    "marketingState": "UNSUBSCRIBED"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/#",
+            "value": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-customer-payment-method-revoke-event",
+      "kind": "run",
+      "about": "customer_payment_method_revoke: env customerPaymentMethod (CustomerPaymentMethod!) [V tasks.json], carried by the event (the fixture store holds no payment methods; customerPaymentMethodRevoke answers revokedCustomerPaymentMethodId only [doc]).",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-customer-payment-method-revoke-log.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "customerPaymentMethod": {
+            "id": "gid://shopify/CustomerPaymentMethod/abc",
+            "revokedAt": "2026-11-22T11:00:00Z"
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "customer_payment_method_id": "gid://shopify/CustomerPaymentMethod/abc"
+            }
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "gid://shopify/CustomerPaymentMethod/abc 2026-11-22T11:00:00Z"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-customer-payment-method-update-event",
+      "kind": "run",
+      "about": "customer_payment_method_update: env customerPaymentMethod [V tasks.json], carried by the event; caused by customerPaymentMethodCreditCardUpdate / PaypalBillingAgreementUpdate, which answer customerPaymentMethod [doc].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-customer-payment-method-update-log.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "customerPaymentMethod": {
+            "id": "gid://shopify/CustomerPaymentMethod/abc",
+            "customer": {
+              "email": "p@b.c"
+            }
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "p@b.c"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-order-risk-analyzed-by-id",
+      "kind": "run",
+      "about": "order_risk_analyzed: env order (loaded by the event's id, the fields read) and orderRiskLevel (String!, from the event) [V tasks.json] [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers/order-risk-analyzed]. orderRiskAssessmentCreate answers orderRiskAssessment, not the order: fired directly. Step input {order_id, order_risk_level} [V wave 2's rule].",
+      "store": {
+        "orders": [
+          {
+            "id": "gid://shopify/Order/1",
+            "name": "#1001",
+            "email": "ada@flowcal.test",
+            "tags": []
+          }
+        ]
+      },
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-order-risk-analyzed-log.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z",
+          "orders": [
+            {
+              "id": "gid://shopify/Order/1",
+              "name": "#1001",
+              "email": "ada@flowcal.test",
+              "tags": []
+            }
+          ]
+        },
+        "event": {
+          "id": "gid://shopify/Order/1",
+          "orderRiskLevel": "HIGH"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "order_id": "gid://shopify/Order/1",
+              "order_risk_level": "HIGH"
+            }
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "#1001 HIGH"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

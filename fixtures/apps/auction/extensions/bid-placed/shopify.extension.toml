@@ -1,0 +1,18 @@
+[[extensions]]
+name = "Auction bid placed"
+type = "flow_trigger"
+handle = "auction-bid-placed"
+description = "A customer placed a bid"
+
+  [settings]
+
+  [[settings.fields]]
+  type = "customer_reference"
+
+  [[settings.fields]]
+  type = "single_line_text_field"
+  key = "Bid status"
+
+  [[settings.fields]]
+  type = "number_decimal"
+  key = "Amount"

@@ -1,0 +1,10 @@
+{
+  "about": "fbe-A and fbe-B on a development store, 11-08 (major-olive-4hfs): both on order_created; fbe-B branches on the tag fbe-A writes. Orders #1002 and #1004 created with fbe-test only, #1003 (the control) with fbe-a. The store's end state is fixtures/live/orders.json. Creation times are the store's; workflows fire in list order (fbe-A first, the worst case for fbe-B).",
+  "workflows": ["fbe-A.flow", "fbe-B.flow"],
+  "store": { "now": "2026-11-08T16:11:00Z" },
+  "timeline": [
+    { "at": "2026-11-08T16:11:43Z", "orderCreate": { "id": "gid://shopify/Order/1002", "name": "#1002", "tags": ["fbe-test"] } },
+    { "at": "2026-11-08T16:11:53Z", "orderCreate": { "id": "gid://shopify/Order/1003", "name": "#1003", "tags": ["fbe-a", "fbe-test"] } },
+    { "at": "2026-11-08T16:11:56Z", "orderCreate": { "id": "gid://shopify/Order/1004", "name": "#1004", "tags": ["fbe-test"] } }
+  ]
+}

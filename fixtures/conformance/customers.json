@@ -1,0 +1,30 @@
+{
+  "about": "The customers family (crates/flowcal/src/tasks/triggers/customers.rs): customer_created, fired by a customerCreate mutation or directly, its env loaded through Store::query with the fields the workflow reads. Rows: notes/fidelity/customers.md.",
+  "kind": "scenario",
+  "tags": ["customers"],
+  "cases": [
+    {
+      "id": "customer-created-by-mutation",
+      "about": "customerCreate in the timeline fires the customer_created workflow on the new customer; the trigger's env holds what the workflow reads (id, email) [doc]; its step input is {customer_id} and its output adds customerId [V wave 2 runs/customer-created-welcome.stepruns.json] (the wave-1 expectation, output = env only, was a guess); the tag write lands. Same on lsf (the input's id is mapped to lsf's).",
+      "request": { "scenario": { "store": { "now": "2026-11-22T12:00:00Z", "shop": { "id": "gid://shopify/Shop/1", "myshopifyDomain": "kit-shop.myshopify.com" } }, "workflows": [{ "$file": "fixtures/workflows/customer-created-welcome.json" }], "timeline": [
+        { "at": "2026-11-22T12:01:00Z", "mutation": "customerCreate", "variables": { "input": { "id": "gid://shopify/Customer/101", "email": "new@b.c", "tags": ["pos"] } } }
+      ] } },
+      "expect": { "equals": [
+        { "at": "runs/#", "value": 1 },
+        { "at": "runs/0/status", "value": "COMPLETED" },
+        { "at": "runs/0/trace/0/output", "value": { "customer": { "id": "gid://shopify/Customer/101", "email": "new@b.c" }, "customerId": "gid://shopify/Customer/101", "shop": { "myshopifyDomain": "kit-shop.myshopify.com" }, "shopDomain": "kit-shop.myshopify.com" } },
+        { "at": "runs/0/trace/0/input", "value": { "customer_id": "gid://shopify/Customer/101" } },
+        { "at": "runs/0/trace/1/input", "value": { "customer_id": "gid://shopify/Customer/101", "tags": ["welcome", "new@b.c"] } },
+        { "at": "endState/customers/?id=gid:~1~1shopify~1Customer~1101/tags", "value": ["new@b.c", "pos", "welcome"] }
+      ] }
+    },
+    {
+      "id": "customer-created-direct",
+      "about": "{ trigger, id } fires customer_created on a customer already in the store.",
+      "request": { "scenario": { "store": { "now": "2026-11-22T12:00:00Z", "customers": [{ "id": "gid://shopify/Customer/7", "email": "old@b.c" }] }, "workflows": [{ "$file": "fixtures/workflows/customer-created-welcome.json" }], "timeline": [
+        { "at": "2026-11-22T12:01:00Z", "trigger": "shopify::admin::customer_created", "id": "gid://shopify/Customer/7" }
+      ] } },
+      "expect": { "equals": [{ "at": "runs/0/status", "value": "COMPLETED" }, { "at": "endState/customers/0/tags", "value": ["old@b.c", "welcome"] }] }
+    }
+  ]
+}

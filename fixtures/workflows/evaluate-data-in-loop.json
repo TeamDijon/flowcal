@@ -1,0 +1,5 @@
+{"__metadata":{"version":0.1},"root":{"steps":[
+{"step_id":"1","task_id":"shopify::admin::order_created","task_type":"TRIGGER","config_field_values":[]},
+{"step_id":"2","task_id":"shopify::flow::foreach","task_type":"FOREACH","config_field_values":[{"config_field_id":"listpath","value":"order.lineItems"}]},
+{"step_id":"3","task_id":"shopify::flow::evaluate_data","task_type":"ACTION","config_field_values":[{"config_field_id":"answer_type","value":"YES_OR_NO"},{"config_field_id":"data","value":"{{ lineItemsForeachitem.title }}"},{"config_field_id":"question","value":"Is this a gift?"}]}],
+"links":[{"from_step_id":"1","from_port_id":"output","to_step_id":"2","to_port_id":"input"},{"from_step_id":"2","from_port_id":"loop_body","to_step_id":"3","to_port_id":"input"}]}}

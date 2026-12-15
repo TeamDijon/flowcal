@@ -1,0 +1,163 @@
+{
+  "about": "Loading a workflow configuration: the Admin API's JSON (an automationWorkflows node, an automationFlowFileParse answer) and a .flow export with its checksum stripped. Result: { name, version, trigger, steps: [{ id, taskId, type, name, fields }], links } (fields keep the store's raw strings).",
+  "kind": "parse",
+  "cases": [
+    {
+      "id": "fbe-B-flow",
+      "about": "fbe-B's .flow export (a development store, 11-08): the checksum is stripped, never checked or forged.",
+      "tags": [
+        "fbe"
+      ],
+      "request": {
+        "workflow": {
+          "$file": "fixtures/fbe-B.flow"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "name",
+            "value": "fbe-B"
+          },
+          {
+            "at": "version",
+            "value": 0.1
+          },
+          {
+            "at": "trigger",
+            "value": "1"
+          },
+          {
+            "at": "steps/#",
+            "value": 4
+          },
+          {
+            "at": "steps/?id=2/type",
+            "value": "CONDITION"
+          },
+          {
+            "at": "steps/?id=3/fields",
+            "value": {
+              "order_id": "{\"value\":\"{{ order.id }}\",\"default_value\":\"order.id\"}",
+              "tags": "[\"fbe-b-saw-a\"]"
+            }
+          },
+          {
+            "at": "links",
+            "value": [
+              {
+                "from_step_id": "1",
+                "from_port_id": "output",
+                "to_step_id": "2",
+                "to_port_id": "input"
+              },
+              {
+                "from_step_id": "2",
+                "from_port_id": "true",
+                "to_step_id": "3",
+                "to_port_id": "input"
+              },
+              {
+                "from_step_id": "2",
+                "from_port_id": "false",
+                "to_step_id": "4",
+                "to_port_id": "input"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "fbe-B-api",
+      "about": "The API's automationFlowFileParse of the same export: the same steps and links; the condition comes in the readable form.",
+      "tags": [
+        "fbe"
+      ],
+      "request": {
+        "workflow": {
+          "$file": "fixtures/parse-fbe-B.json"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "name",
+            "value": "fbe-B"
+          },
+          {
+            "at": "trigger",
+            "value": "1"
+          },
+          {
+            "at": "steps/#",
+            "value": 4
+          },
+          {
+            "at": "steps/?id=2/fields/condition",
+            "value": "(order.tags any? |tags_item| (tags_item == 'fbe-a'))"
+          },
+          {
+            "at": "steps/?id=3/fields",
+            "value": {
+              "order_id": "{\"value\":\"{{ order.id }}\",\"default_value\":\"order.id\"}",
+              "tags": "[\"fbe-b-saw-a\"]"
+            }
+          },
+          {
+            "at": "links",
+            "value": [
+              {
+                "from_step_id": "1",
+                "from_port_id": "output",
+                "to_step_id": "2",
+                "to_port_id": "input"
+              },
+              {
+                "from_step_id": "2",
+                "from_port_id": "true",
+                "to_step_id": "3",
+                "to_port_id": "input"
+              },
+              {
+                "from_step_id": "2",
+                "from_port_id": "false",
+                "to_step_id": "4",
+                "to_port_id": "input"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "version-0.2-refused",
+      "about": "Only configuration version 0.1 is read; anything else is refused, not guessed.",
+      "tags": [
+        "fbe"
+      ],
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.2},\"root\":{\"steps\":[]}}"
+      },
+      "expect": {
+        "error": {
+          "kind": "error"
+        }
+      }
+    },
+    {
+      "id": "two-triggers-refused",
+      "tags": [
+        "fbe"
+      ],
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::order_created\",\"task_type\":\"TRIGGER\"},{\"step_id\":\"2\",\"task_id\":\"shopify::admin::order_created\",\"task_type\":\"TRIGGER\"}],\"links\":[]}}"
+      },
+      "expect": {
+        "error": {
+          "kind": "error"
+        }
+      }
+    }
+  ]
+}

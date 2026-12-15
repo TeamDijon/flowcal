@@ -1,0 +1,65 @@
+{
+  "about": "Phase 3 of stout-fjord-q4m1, group store: the fixture store's orderCreate and customerCreate answer Shopify's derived fields (lsf 0.3.0 on the same input as the model, the l3-orders and l4-customers lanes' tables), a line's product and an order's customer read from the records the store holds, tags compared without case, shop fields loaded, causes of triggers. Scenarios from the lanes, fixtures/stress/.",
+  "kind": "scenario",
+  "tags": [
+    "stress-store"
+  ],
+  "cases": [
+    {
+      "id": "inline-event-completed-from-store",
+      "tags": [
+        "fixture-only"
+      ],
+      "kind": "run",
+      "about": "An Order fulfilled event that carries `fulfillment { id, order { id } }` and no `order`: the related key is derived from the root, and the order and its customer are completed from the store with the fields the workflow reads (l8-templates N1); shop.name from the store's shop.",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/conformance/data/stress-store/order-fulfilled-log.json"
+        },
+        "store": {
+          "now": "2026-12-04T09:00:00Z",
+          "shop": {
+            "id": "gid://shopify/Shop/1",
+            "name": "kit-shop",
+            "myshopifyDomain": "kit-shop.myshopify.com"
+          },
+          "customers": [
+            {
+              "id": "gid://shopify/Customer/301",
+              "email": "returning@example.com",
+              "tags": [
+                "vip"
+              ]
+            }
+          ],
+          "orders": [
+            {
+              "id": "gid://shopify/Order/9301",
+              "name": "#L9301",
+              "customer": {
+                "id": "gid://shopify/Customer/301"
+              }
+            }
+          ]
+        },
+        "event": {
+          "fulfillment": {
+            "id": "gid://shopify/Fulfillment/1",
+            "order": {
+              "id": "gid://shopify/Order/9301"
+            }
+          },
+          "at": "2026-12-04T09:00:00Z"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "trace/1/output/message",
+            "value": "order=#L9301|customer=returning@example.com|tags=vip|legacy=9301|shop=kit-shop"
+          }
+        ]
+      }
+    }
+  ]
+}

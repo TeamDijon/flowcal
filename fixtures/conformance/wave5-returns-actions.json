@@ -1,0 +1,119 @@
+{
+  "about": "Wave 5: the return actions (crates/flowcal/src/tasks/returns.rs): close, reopen, cancel, each a generic mutation on the return id. The fixture store models no return: test runs (stubbed) on both stores; a production run fails \"not covered\" on the fixture store. Rows: notes/fidelity/wave5-returns-actions.md.",
+  "kind": "scenario",
+  "tags": [
+    "returns-actions",
+    "wave5"
+  ],
+  "cases": [
+    {
+      "id": "wave5-returns-test-run-inputs",
+      "about": "close_return, reopen_return, cancel_return in a test run: stubbed (SUCCEEDED, output null [V oracle day, the envelope]), the generic returnClose / returnReopen / returnCancel {return_id: id} (Admin 2026-10: returnClose(id), returnReopen(id), returnCancel(id) [doc]; the envelope [I]).",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z"
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/wave5-returns.json"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "mutation": "orderCreate",
+              "variables": {
+                "order": {
+                  "id": "gid://shopify/Order/501",
+                  "name": "#5001",
+                  "email": "buyer@flowcal.test",
+                  "lineItems": [
+                    {
+                      "title": "Bundle",
+                      "quantity": 1,
+                      "priceSet": {
+                        "shopMoney": {
+                          "amount": "1.00",
+                          "currencyCode": "USD"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "mode": "test"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/input",
+            "value": {
+              "mutation_name": "returnClose",
+              "argument_paths_by_id": {
+                "return_id": "id"
+              },
+              "api_version": "2026-10",
+              "error_on_empty_args": [
+                "return_id"
+              ],
+              "gid_properties": [
+                "return_id"
+              ],
+              "return_id": "gid://shopify/Return/71"
+            }
+          },
+          {
+            "at": "runs/0/trace/2/input",
+            "value": {
+              "mutation_name": "returnReopen",
+              "argument_paths_by_id": {
+                "return_id": "id"
+              },
+              "api_version": "2026-10",
+              "error_on_empty_args": [
+                "return_id"
+              ],
+              "gid_properties": [
+                "return_id"
+              ],
+              "return_id": "gid://shopify/Return/71"
+            }
+          },
+          {
+            "at": "runs/0/trace/3/input",
+            "value": {
+              "mutation_name": "returnCancel",
+              "argument_paths_by_id": {
+                "return_id": "id"
+              },
+              "api_version": "2026-10",
+              "error_on_empty_args": [
+                "return_id"
+              ],
+              "gid_properties": [
+                "return_id"
+              ],
+              "return_id": "gid://shopify/Return/71"
+            }
+          },
+          {
+            "at": "runs/0/trace/3/status",
+            "value": "SUCCEEDED"
+          },
+          {
+            "at": "runs/0/trace/3/output",
+            "value": null
+          }
+        ]
+      }
+    }
+  ]
+}

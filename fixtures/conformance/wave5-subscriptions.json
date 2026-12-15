@@ -1,0 +1,368 @@
+{
+  "about": "Wave 5 selling plan and subscription triggers (crates/flowcal/src/tasks/triggers/subscriptions.rs). Rows: notes/fidelity/wave5-subscriptions.md.",
+  "tags": [
+    "wave5-subscriptions"
+  ],
+  "cases": [
+    {
+      "id": "wave5-selling-plan-group-updated-event",
+      "kind": "run",
+      "about": "selling_plan_group_updated: env sellingPlanGroup [V tasks.json 2026-11-22]; caused by sellingPlanGroupUpdate (answers sellingPlanGroup [doc: shopify.dev/docs/api/admin-graphql/2026-10/mutations/sellingPlanGroupUpdate]); on an event; the trigger input is its params, the return fields in snake case with a resource as <name>_id [V wave 2 rule, engine::trigger_trace].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-selling-plan-group-updated.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "sellingPlanGroup": {
+            "id": "gid://shopify/SellingPlanGroup/5",
+            "name": "Monthly box"
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "selling_plan_group_id": "gid://shopify/SellingPlanGroup/5"
+            }
+          },
+          {
+            "at": "trace/0/output/sellingPlanGroupId",
+            "value": "gid://shopify/SellingPlanGroup/5"
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "Monthly box"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-selling-plan-group-updated-by-mutation",
+      "kind": "scenario",
+      "tags": [
+        "lsf-only"
+      ],
+      "about": "selling_plan_group_updated caused by sellingPlanGroupUpdate, whose payload answers sellingPlanGroup [doc: shopify.dev/docs/api/admin-graphql/2026-10/mutations/sellingPlanGroupUpdate]: one run, on the group as updated (its new name). The group is created first (sellingPlanGroupCreate, its id kept across stores). lsf-only: the fixture store models neither mutation.",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z"
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/wave5-selling-plan-group-updated.json"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "mutation": "sellingPlanGroupCreate",
+              "variables": {
+                "input": {
+                  "id": "gid://shopify/SellingPlanGroup/7",
+                  "name": "Monthly box",
+                  "merchantCode": "monthly",
+                  "options": [
+                    "Delivery every"
+                  ],
+                  "sellingPlansToCreate": [
+                    {
+                      "name": "Every month",
+                      "options": [
+                        "1 month"
+                      ],
+                      "category": "SUBSCRIPTION",
+                      "billingPolicy": {
+                        "recurring": {
+                          "interval": "MONTH",
+                          "intervalCount": 1
+                        }
+                      },
+                      "deliveryPolicy": {
+                        "recurring": {
+                          "interval": "MONTH",
+                          "intervalCount": 1
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "at": "2026-11-22T12:02:00Z",
+              "mutation": "sellingPlanGroupUpdate",
+              "variables": {
+                "id": "gid://shopify/SellingPlanGroup/7",
+                "input": {
+                  "name": "Monthly crate"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/#",
+            "value": 1
+          },
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": {
+              "message": "Monthly crate"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-selling-plan-group-deleted-direct",
+      "kind": "scenario",
+      "about": "selling_plan_group_deleted: env sellingPlanGroupId (ID!, the only return field) [V tasks.json 2026-11-22] from the deleted id, no store read; fired directly (sellingPlanGroupDelete answers deletedSellingPlanGroupId [doc]). Both stores.",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z"
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/wave5-selling-plan-group-deleted.json"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "trigger": "shopify::admin::selling_plan_group_deleted",
+              "id": "gid://shopify/SellingPlanGroup/6"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/#",
+            "value": 1
+          },
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": {
+              "message": "gid://shopify/SellingPlanGroup/6"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-subscription-billing-attempt-success-event",
+      "kind": "run",
+      "about": "subscription_billing_attempt_success: env subscriptionBillingAttempt, order, subscriptionContract [V tasks.json 2026-11-22]; a successful attempt is ready and has created its order (SubscriptionBillingAttempt.ready, .order [doc]); by id the order and contract are read from the attempt; the trigger input is its params, the return fields in snake case with a resource as <name>_id [V wave 2 rule, engine::trigger_trace] [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers/subscription-billing-attempt-success].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-subscription-billing-attempt-success.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "subscriptionBillingAttempt": {
+            "id": "gid://shopify/SubscriptionBillingAttempt/81",
+            "ready": true
+          },
+          "order": {
+            "id": "gid://shopify/Order/601",
+            "name": "#1601"
+          },
+          "subscriptionContract": {
+            "id": "gid://shopify/SubscriptionContract/71",
+            "status": "ACTIVE"
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "subscription_billing_attempt_id": "gid://shopify/SubscriptionBillingAttempt/81",
+              "order_id": "gid://shopify/Order/601",
+              "subscription_contract_id": "gid://shopify/SubscriptionContract/71"
+            }
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "#1601 ACTIVE true"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-subscription-billing-attempt-failure-event",
+      "kind": "run",
+      "about": "subscription_billing_attempt_failure: env subscriptionBillingAttempt, subscriptionContract [V tasks.json 2026-11-22]; a failed attempt carries errorCode (SubscriptionBillingAttemptErrorCode, e.g. INSUFFICIENT_FUNDS [doc]); the trigger input is its params, the return fields in snake case with a resource as <name>_id [V wave 2 rule, engine::trigger_trace].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-subscription-billing-attempt-failure.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "subscriptionBillingAttempt": {
+            "id": "gid://shopify/SubscriptionBillingAttempt/82",
+            "errorCode": "INSUFFICIENT_FUNDS",
+            "errorMessage": "Insufficient funds"
+          },
+          "subscriptionContract": {
+            "id": "gid://shopify/SubscriptionContract/72",
+            "status": "ACTIVE"
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "subscription_billing_attempt_id": "gid://shopify/SubscriptionBillingAttempt/82",
+              "subscription_contract_id": "gid://shopify/SubscriptionContract/72"
+            }
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "INSUFFICIENT_FUNDS gid://shopify/SubscriptionContract/72"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-subscription-billing-attempt-challenged-event",
+      "kind": "run",
+      "about": "subscription_billing_attempt_challenged: env subscriptionBillingAttempt, subscriptionContract [V tasks.json 2026-11-22]; a challenged attempt (3-D Secure) carries nextActionUrl, the URL the customer goes to [doc: SubscriptionBillingAttempt.nextActionUrl]; the trigger input is its params, the return fields in snake case with a resource as <name>_id [V wave 2 rule, engine::trigger_trace].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-subscription-billing-attempt-challenged.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "subscriptionBillingAttempt": {
+            "id": "gid://shopify/SubscriptionBillingAttempt/83",
+            "nextActionUrl": "https://shop.test/3ds/83"
+          },
+          "subscriptionContract": {
+            "id": "gid://shopify/SubscriptionContract/73",
+            "status": "ACTIVE"
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "subscription_billing_attempt_id": "gid://shopify/SubscriptionBillingAttempt/83",
+              "subscription_contract_id": "gid://shopify/SubscriptionContract/73"
+            }
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "https://shop.test/3ds/83"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-subscription-contract-updated-event",
+      "kind": "run",
+      "about": "subscription_contract_updated: env subscriptionContract, customer [V tasks.json 2026-11-22]; caused by subscriptionDraftCommit and the status mutations, which answer the contract under contract [doc: shopify.dev/docs/api/admin-graphql/2026-10/mutations/subscriptionContractPause]; by id the customer is read from the contract; the trigger input is its params, the return fields in snake case with a resource as <name>_id [V wave 2 rule, engine::trigger_trace].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-subscription-contract-updated.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "subscriptionContract": {
+            "id": "gid://shopify/SubscriptionContract/74",
+            "status": "PAUSED"
+          },
+          "customer": {
+            "id": "gid://shopify/Customer/111",
+            "email": "sub@b.c"
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "subscription_contract_id": "gid://shopify/SubscriptionContract/74",
+              "customer_id": "gid://shopify/Customer/111"
+            }
+          },
+          {
+            "at": "trace/0/output/subscriptionContractId",
+            "value": "gid://shopify/SubscriptionContract/74"
+          },
+          {
+            "at": "trace/0/output/customerId",
+            "value": "gid://shopify/Customer/111"
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "PAUSED sub@b.c"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

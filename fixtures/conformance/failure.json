@@ -1,0 +1,243 @@
+{
+ "about": "What happens when a run goes wrong, as Flow's docs describe it: Send HTTP request's error settings (retry, fail, ignore), a run failed part-way. Rows and probe lines: notes/fidelity/failure.md.",
+ "kind": "validate",
+ "tags": [
+  "failure"
+ ],
+ "cases": [
+  {
+   "id": "http-retry-then-ok",
+   "kind": "run",
+   "about": "on_server_error \"retry\": a 503, then a 200 for the same request: the step succeeds on the second attempt [doc https://help.shopify.com/en/manual/shopify-flow/reference/actions/send-http-request: \"Retry for up to 24 hours until receiving a different response code\"]; the attempts are counted, the delays (increasing [doc troubleshoot]) not modelled [I].",
+   "request": {
+    "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::order_created\",\"task_type\":\"TRIGGER\",\"task_version\":\"0.1\",\"name\":null,\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::send_http\",\"task_type\":\"ACTION\",\"task_version\":\"2.0\",\"name\":null,\"config_field_values\":[{\"config_field_id\":\"method\",\"value\":\"POST\"},{\"config_field_id\":\"url\",\"value\":\"https://hooks.flowcal.test/order\"},{\"config_field_id\":\"headers\",\"value\":\"[]\"},{\"config_field_id\":\"body\",\"value\":\"{{ order.name }}\"},{\"config_field_id\":\"on_client_error\",\"value\":\"fail\"},{\"config_field_id\":\"on_server_error\",\"value\":\"retry\"}]},{\"step_id\":\"3\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"task_version\":\"0.1\",\"name\":null,\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"after {{ sendHttpRequest.status }}\"}]},{\"step_id\":\"4\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"task_version\":\"0.1\",\"name\":null,\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"other branch {{ order.name }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"},{\"from_step_id\":\"2\",\"from_port_id\":\"output\",\"to_step_id\":\"3\",\"to_port_id\":\"input\"},{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"4\",\"to_port_id\":\"input\"}]}}",
+    "store": {
+     "now": "2026-11-23T00:00:00Z",
+     "orders": [
+      {
+       "id": "gid://shopify/Order/1",
+       "name": "#1001",
+       "tags": []
+      }
+     ]
+    },
+    "event": {
+     "id": "gid://shopify/Order/1",
+     "at": "2026-11-23T00:00:00Z",
+     "http": [
+      {
+       "match": "hooks.flowcal.test",
+       "status": 503
+      },
+      {
+       "match": "hooks.flowcal.test",
+       "status": 200,
+       "body": "ok"
+      }
+     ]
+    },
+    "mode": "production"
+   },
+   "expect": {
+    "equals": [
+     {
+      "at": "status",
+      "value": "COMPLETED"
+     },
+     {
+      "at": "outbox/0/attempts",
+      "value": 2
+     },
+     {
+      "at": "trace/2/output",
+      "value": {
+       "message": "after 200"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "http-retry-timeout",
+   "kind": "run",
+   "about": "on_server_error \"retry\", and only 503s: the retries time out after 24 hours and the run fails, its later actions not taken [doc https://help.shopify.com/en/manual/shopify-flow/reference/actions/send-http-request: \"fails the workflow run, and doesn't take subsequent workflow actions\"]; the other branch still runs [I: Flow's troubleshooting advises parallel branches so one failing step does not block another].",
+   "request": {
+    "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::order_created\",\"task_type\":\"TRIGGER\",\"task_version\":\"0.1\",\"name\":null,\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::send_http\",\"task_type\":\"ACTION\",\"task_version\":\"2.0\",\"name\":null,\"config_field_values\":[{\"config_field_id\":\"method\",\"value\":\"POST\"},{\"config_field_id\":\"url\",\"value\":\"https://hooks.flowcal.test/order\"},{\"config_field_id\":\"headers\",\"value\":\"[]\"},{\"config_field_id\":\"body\",\"value\":\"{{ order.name }}\"},{\"config_field_id\":\"on_client_error\",\"value\":\"fail\"},{\"config_field_id\":\"on_server_error\",\"value\":\"retry\"}]},{\"step_id\":\"3\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"task_version\":\"0.1\",\"name\":null,\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"after {{ sendHttpRequest.status }}\"}]},{\"step_id\":\"4\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"task_version\":\"0.1\",\"name\":null,\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"other branch {{ order.name }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"},{\"from_step_id\":\"2\",\"from_port_id\":\"output\",\"to_step_id\":\"3\",\"to_port_id\":\"input\"},{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"4\",\"to_port_id\":\"input\"}]}}",
+    "store": {
+     "now": "2026-11-23T00:00:00Z",
+     "orders": [
+      {
+       "id": "gid://shopify/Order/1",
+       "name": "#1001",
+       "tags": []
+      }
+     ]
+    },
+    "event": {
+     "id": "gid://shopify/Order/1",
+     "at": "2026-11-23T00:00:00Z",
+     "http": [
+      {
+       "match": "hooks.flowcal.test",
+       "status": 503
+      }
+     ]
+    },
+    "mode": "production"
+   },
+   "expect": {
+    "equals": [
+     {
+      "at": "status",
+      "value": "FAILED"
+     },
+     {
+      "at": "trace/1/status",
+      "value": "FAILED"
+     },
+     {
+      "at": "trace/#",
+      "value": 3
+     },
+     {
+      "at": "trace/2/output",
+      "value": {
+       "message": "other branch #1001"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "http-ignore-goes-on",
+   "kind": "run",
+   "about": "on_client_error \"ignore\": a 404 does not stop the run; the next step reads the answer [doc https://help.shopify.com/en/manual/shopify-flow/reference/actions/send-http-request: \"Ignore the error and continue the workflow run\"].",
+   "request": {
+    "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::order_created\",\"task_type\":\"TRIGGER\",\"task_version\":\"0.1\",\"name\":null,\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::send_http\",\"task_type\":\"ACTION\",\"task_version\":\"2.0\",\"name\":null,\"config_field_values\":[{\"config_field_id\":\"method\",\"value\":\"POST\"},{\"config_field_id\":\"url\",\"value\":\"https://hooks.flowcal.test/order\"},{\"config_field_id\":\"headers\",\"value\":\"[]\"},{\"config_field_id\":\"body\",\"value\":\"{{ order.name }}\"},{\"config_field_id\":\"on_client_error\",\"value\":\"ignore\"},{\"config_field_id\":\"on_server_error\",\"value\":\"fail\"}]},{\"step_id\":\"3\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"task_version\":\"0.1\",\"name\":null,\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"after {{ sendHttpRequest.status }}\"}]},{\"step_id\":\"4\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"task_version\":\"0.1\",\"name\":null,\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"other branch {{ order.name }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"},{\"from_step_id\":\"2\",\"from_port_id\":\"output\",\"to_step_id\":\"3\",\"to_port_id\":\"input\"},{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"4\",\"to_port_id\":\"input\"}]}}",
+    "store": {
+     "now": "2026-11-23T00:00:00Z",
+     "orders": [
+      {
+       "id": "gid://shopify/Order/1",
+       "name": "#1001",
+       "tags": []
+      }
+     ]
+    },
+    "event": {
+     "id": "gid://shopify/Order/1",
+     "at": "2026-11-23T00:00:00Z",
+     "http": [
+      {
+       "match": "hooks.flowcal.test",
+       "status": 404
+      }
+     ]
+    },
+    "mode": "production"
+   },
+   "expect": {
+    "equals": [
+     {
+      "at": "status",
+      "value": "COMPLETED"
+     },
+     {
+      "at": "trace/2/output",
+      "value": {
+       "message": "after 404"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "http-429-is-server-class",
+   "kind": "run",
+   "about": "A 429 is judged by on_server_error, not on_client_error [doc https://help.shopify.com/en/manual/shopify-flow/reference/actions/send-http-request: the setting \"5XX or 429\"].",
+   "request": {
+    "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::order_created\",\"task_type\":\"TRIGGER\",\"task_version\":\"0.1\",\"name\":null,\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::send_http\",\"task_type\":\"ACTION\",\"task_version\":\"2.0\",\"name\":null,\"config_field_values\":[{\"config_field_id\":\"method\",\"value\":\"POST\"},{\"config_field_id\":\"url\",\"value\":\"https://hooks.flowcal.test/order\"},{\"config_field_id\":\"headers\",\"value\":\"[]\"},{\"config_field_id\":\"body\",\"value\":\"{{ order.name }}\"},{\"config_field_id\":\"on_client_error\",\"value\":\"fail\"},{\"config_field_id\":\"on_server_error\",\"value\":\"ignore\"}]},{\"step_id\":\"3\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"task_version\":\"0.1\",\"name\":null,\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"after {{ sendHttpRequest.status }}\"}]},{\"step_id\":\"4\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"task_version\":\"0.1\",\"name\":null,\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"other branch {{ order.name }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"},{\"from_step_id\":\"2\",\"from_port_id\":\"output\",\"to_step_id\":\"3\",\"to_port_id\":\"input\"},{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"4\",\"to_port_id\":\"input\"}]}}",
+    "store": {
+     "now": "2026-11-23T00:00:00Z",
+     "orders": [
+      {
+       "id": "gid://shopify/Order/1",
+       "name": "#1001",
+       "tags": []
+      }
+     ]
+    },
+    "event": {
+     "id": "gid://shopify/Order/1",
+     "at": "2026-11-23T00:00:00Z",
+     "http": [
+      {
+       "match": "hooks.flowcal.test",
+       "status": 429
+      }
+     ]
+    },
+    "mode": "production"
+   },
+   "expect": {
+    "equals": [
+     {
+      "at": "status",
+      "value": "COMPLETED"
+     },
+     {
+      "at": "trace/2/output",
+      "value": {
+       "message": "after 429"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "http-fail-midway",
+   "kind": "run",
+   "about": "on_client_error \"fail\": a 400 fails the step and the run (FAILED); the step after it on its branch is not taken, the parallel branch runs [doc https://help.shopify.com/en/manual/shopify-flow/reference/actions/send-http-request; I for the branch].",
+   "request": {
+    "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::order_created\",\"task_type\":\"TRIGGER\",\"task_version\":\"0.1\",\"name\":null,\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::send_http\",\"task_type\":\"ACTION\",\"task_version\":\"2.0\",\"name\":null,\"config_field_values\":[{\"config_field_id\":\"method\",\"value\":\"POST\"},{\"config_field_id\":\"url\",\"value\":\"https://hooks.flowcal.test/order\"},{\"config_field_id\":\"headers\",\"value\":\"[]\"},{\"config_field_id\":\"body\",\"value\":\"{{ order.name }}\"},{\"config_field_id\":\"on_client_error\",\"value\":\"fail\"},{\"config_field_id\":\"on_server_error\",\"value\":\"fail\"}]},{\"step_id\":\"3\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"task_version\":\"0.1\",\"name\":null,\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"after {{ sendHttpRequest.status }}\"}]},{\"step_id\":\"4\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"task_version\":\"0.1\",\"name\":null,\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"other branch {{ order.name }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"},{\"from_step_id\":\"2\",\"from_port_id\":\"output\",\"to_step_id\":\"3\",\"to_port_id\":\"input\"},{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"4\",\"to_port_id\":\"input\"}]}}",
+    "store": {
+     "now": "2026-11-23T00:00:00Z",
+     "orders": [
+      {
+       "id": "gid://shopify/Order/1",
+       "name": "#1001",
+       "tags": []
+      }
+     ]
+    },
+    "event": {
+     "id": "gid://shopify/Order/1",
+     "at": "2026-11-23T00:00:00Z",
+     "http": [
+      {
+       "match": "hooks.flowcal.test",
+       "status": 400
+      }
+     ]
+    },
+    "mode": "production"
+   },
+   "expect": {
+    "equals": [
+     {
+      "at": "status",
+      "value": "FAILED"
+     },
+     {
+      "at": "trace/#",
+      "value": 3
+     },
+     {
+      "at": "trace/2/stepId",
+      "value": "4"
+     }
+    ]
+   }
+  }
+ ]
+}

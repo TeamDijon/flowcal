@@ -1,0 +1,64 @@
+{
+  "about": "Phase 3 of stout-fjord-q4m1, group engine: the engine's faults the stress lanes found (l6-time, l7-runcode, l4-customers, l8-templates), each against the store's step runs or Flow's docs as its `about` says.",
+  "tags": [
+    "stress",
+    "engine"
+  ],
+  "cases": [
+    {
+      "id": "stress-runcode-globals",
+      "kind": "runcode",
+      "tags": [
+        "runcode"
+      ],
+      "about": "Globals as on the store: String.prototype.normalize, btoa, atob, WeakRef, queueMicrotask, FinalizationRegistry undefined; TextEncoder and TextDecoder functions [V stress 11-23, fixtures/stress/l7-runcode/runs/c02-engine, c02b-engine-more] (L7 M3).",
+      "request": {
+        "code": "export default function main(input) { const n = ['btoa', 'atob', 'WeakRef', 'queueMicrotask', 'FinalizationRegistry', 'TextEncoder', 'TextDecoder'].map((k) => typeof globalThis[k]); n.push(typeof String.prototype.normalize); n.push(new TextDecoder().decode(new TextEncoder().encode('é'))); return { message: n.join(',') }; }",
+        "inputQuery": "query { a }",
+        "outputSchema": "type Output { message: String }",
+        "env": {
+          "a": 1
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output/message",
+            "value": "undefined,undefined,undefined,undefined,undefined,function,function,undefined,é"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stress-runcode-input-numbers-stay-numbers",
+      "kind": "runcode",
+      "tags": [
+        "runcode"
+      ],
+      "about": "Run code's input takes the env's values as they are: a number stays a number (the typing of loaded Decimal/Money fields is the conditions group's) [V stress 11-23, l7 c06-input-order: amount 600, a number] (L7 H1, Run code's part).",
+      "request": {
+        "code": "export default function main(input) { return { message: typeof input.order.total + ':' + (input.order.total + 5) + ':' + typeof input.order.count }; }",
+        "inputQuery": "query { order { total count } }",
+        "outputSchema": "type Output { message: String }",
+        "env": {
+          "order": {
+            "total": 600,
+            "count": 2
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "input/order/total",
+            "value": 600
+          },
+          {
+            "at": "output/message",
+            "value": "number:605:number"
+          }
+        ]
+      }
+    }
+  ]
+}

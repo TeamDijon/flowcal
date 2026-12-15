@@ -1,0 +1,13 @@
+{
+  "about": "stress-store: Order risk analyzed fired by a timeline entry that carries the trigger's own field orderRiskLevel (l3-orders H3): Flow's library template \"Cancel high-risk orders\" reads it [V wave 6 trig-order_risk_analyzed: orderRiskLevel HIGH from the event]. Made-up data.",
+  "workflows": ["../../../stress/l3-orders/templates/t-cancel-risk.json"],
+  "store": {
+    "now": "2026-12-04T09:00:00Z",
+    "shop": { "id": "gid://shopify/Shop/1", "name": "kit-shop", "myshopifyDomain": "kit-shop.myshopify.com" },
+    "customers": [ { "id": "gid://shopify/Customer/332", "email": "risky@example.com", "tags": [] } ],
+    "orders": [ { "id": "gid://shopify/Order/9332", "name": "#L9332", "email": "risky@example.com", "tags": [], "customer": { "id": "gid://shopify/Customer/332" }, "displayFulfillmentStatus": "UNFULFILLED", "fulfillmentOrders": [ { "id": "gid://shopify/FulfillmentOrder/9332", "status": "OPEN" } ] } ]
+  },
+  "timeline": [
+    { "at": "2026-12-04T09:02:00Z", "trigger": "shopify::admin::order_risk_analyzed", "id": "gid://shopify/Order/9332", "orderRiskLevel": "HIGH" }
+  ]
+}

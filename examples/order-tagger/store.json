@@ -1,0 +1,14 @@
+{
+  "now": "2026-12-01T09:00:00Z",
+  "shop": { "id": "gid://shopify/Shop/1", "name": "Sample Shop", "currencyCode": "EUR" },
+  "orders": [
+    {
+      "id": "gid://shopify/Order/1001", "name": "#1001", "tags": [], "createdAt": "2026-12-01T09:05:00Z",
+      "currentSubtotalLineItemsQuantity": 4
+    },
+    {
+      "id": "gid://shopify/Order/1002", "name": "#1002", "tags": [], "createdAt": "2026-12-01T09:20:00Z",
+      "currentSubtotalLineItemsQuantity": 1
+    }
+  ]
+}

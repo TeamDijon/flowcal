@@ -1,0 +1,69 @@
+{
+  "about": "The fixture store on its own: { store, semantics?, now?, ops: [{ op, args }] } -> { results, endState, writes }. Ops: metafieldsSet (args: the list), tagsAdd (args: [id, tags]), customerUpdate (args: { id, email }), orderCreate (args: the order). endState is { customers, orders }, each { id, email, name, tags (sorted), metafields ({\"ns.key\": { value, type }}), updatedAt }.",
+  "kind": "store",
+  "cases": [
+    {
+      "id": "metafield-regex-refused",
+      "about": "The definition's regex refuses a non-hash, as the store and lsf do.",
+      "tags": ["fbe"],
+      "request": {
+        "store": { "metafieldDefinitions": [{ "namespace": "crm", "key": "email_sha256", "regex": "^[0-9a-f]{64}$" }], "customers": [{ "id": "c1", "email": "a@b.c" }] },
+        "ops": [{ "op": "metafieldsSet", "args": [{ "ownerId": "c1", "namespace": "crm", "key": "email_sha256", "value": "NOT-A-HASH" }] }]
+      },
+      "expect": { "equals": [{ "at": "results/0/userErrors/0/code", "value": "INVALID_VALUE" }, { "at": "endState/customers/0/metafields", "value": {} }, { "at": "writes", "value": [] }] }
+    },
+    {
+      "id": "store-semantics",
+      "about": "a development store 19/11 (the 19/11 probe): a metafield write moves updatedAt; a case-only email change is ignored.",
+      "tags": ["fbe", "lsf-differs"],
+      "request": {
+        "store": { "customers": [{ "id": "c1", "email": "a@b.c", "updatedAt": "2026-11-19T12:00:00Z" }, { "id": "c2", "email": "x@y.z", "updatedAt": "2026-11-19T12:00:00Z" }] },
+        "semantics": "store",
+        "now": "2026-11-19T12:30:00Z",
+        "ops": [
+          { "op": "metafieldsSet", "args": [{ "ownerId": "c1", "namespace": "crm", "key": "k", "value": "v" }] },
+          { "op": "customerUpdate", "args": { "id": "c2", "email": "X@Y.Z" } }
+        ]
+      },
+      "expect": { "equals": [
+        { "at": "endState/customers/?id=c1/updatedAt", "value": "2026-11-19T12:30:00Z" },
+        { "at": "endState/customers/?id=c2/email", "value": "x@y.z" },
+        { "at": "endState/customers/?id=c2/updatedAt", "value": "2026-11-19T12:00:00Z" }
+      ] }
+    },
+    {
+      "id": "lsf-rc9-semantics",
+      "about": "lsf 0.3.0-rc.9 (the replay note): a metafield write leaves updatedAt; a case-only change is stored and moves it.",
+      "tags": ["fbe"],
+      "request": {
+        "store": { "customers": [{ "id": "c1", "email": "a@b.c", "updatedAt": "2026-11-19T12:00:00Z" }, { "id": "c2", "email": "x@y.z", "updatedAt": "2026-11-19T12:00:00Z" }] },
+        "semantics": "lsf-rc9",
+        "now": "2026-11-19T12:30:00Z",
+        "ops": [
+          { "op": "metafieldsSet", "args": [{ "ownerId": "c1", "namespace": "crm", "key": "k", "value": "v" }] },
+          { "op": "customerUpdate", "args": { "id": "c2", "email": "X@Y.Z" } }
+        ]
+      },
+      "expect": { "equals": [
+        { "at": "endState/customers/?id=c1/updatedAt", "value": "2026-11-19T12:00:00Z" },
+        { "at": "endState/customers/?id=c2/email", "value": "X@Y.Z" },
+        { "at": "endState/customers/?id=c2/updatedAt", "value": "2026-11-19T12:30:00Z" }
+      ] }
+    },
+    {
+      "id": "tags-add-idempotent",
+      "about": "tagsAdd adds what is missing (Admin docs: tagsAdd). That updatedAt moves only when a tag was added is [I]: Flowcal's model, not yet read on the store.",
+      "tags": ["fbe"],
+      "request": {
+        "store": { "orders": [{ "id": "o1", "name": "#1", "tags": ["a"], "updatedAt": "2026-11-08T16:00:00Z" }] },
+        "now": "2026-11-08T16:11:43Z",
+        "ops": [{ "op": "tagsAdd", "args": ["o1", ["a"]] }, { "op": "tagsAdd", "args": ["o1", ["b", "a"]] }]
+      },
+      "expect": { "equals": [
+        { "at": "endState/orders/0/tags", "value": ["a", "b"] },
+        { "at": "endState/orders/0/updatedAt", "value": "2026-11-08T16:11:43Z" },
+        { "at": "writes/#", "value": 2 }
+      ] }
+    }
+  ]
+}

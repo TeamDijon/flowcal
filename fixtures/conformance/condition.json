@@ -1,0 +1,36 @@
+{
+  "about": "Conditions in the readable form: { expression, env } -> { value, ... } (other fields are the implementation's conditionalOutput and are not judged). Strings compare case-insensitively. condition-source: { field } (a .flow condition tree, as its JSON text) -> { expression }, the API's readable form.",
+  "kind": "condition",
+  "cases": [
+    { "id": "fbe-B-false", "tags": ["fbe"], "request": { "expression": "(order.tags any? |tags_item| (tags_item == 'fbe-a'))", "env": { "order": { "tags": ["fbe-test"] } } }, "expect": { "equals": [{ "at": "value", "value": false }] } },
+    { "id": "fbe-B-true-case-insensitive", "tags": ["fbe"], "request": { "expression": "(order.tags any? |tags_item| (tags_item == 'fbe-a'))", "env": { "order": { "tags": ["FBE-A"] } } }, "expect": { "equals": [{ "at": "value", "value": true }] } },
+    { "id": "any-empty-false", "tags": ["fbe"], "request": { "expression": "(l any? |i| (i == 'a'))", "env": { "l": [] } }, "expect": { "equals": [{ "at": "value", "value": false }] } },
+    { "id": "none-empty-true", "tags": ["fbe"], "request": { "expression": "(l none? |i| (i == 'a'))", "env": { "l": [] } }, "expect": { "equals": [{ "at": "value", "value": true }] } },
+    { "id": "all-empty-true", "about": "True, as the store on the oracle day, 2026-11-22 (domains shopify/flowcal-fidelity.md: a match).", "tags": ["fbe"], "request": { "expression": "(l all? |i| (i == 'a'))", "env": { "l": [] } }, "expect": { "equals": [{ "at": "value", "value": true }] } },
+    { "id": "and-or-empty", "tags": ["fbe"], "request": { "expression": "((a == 1) && (b == 'x')) || (c == empty)", "env": { "a": 1, "b": "X", "c": "z" } }, "expect": { "equals": [{ "at": "value", "value": true }] } },
+    { "id": "ge-and-nil", "tags": ["fbe"], "request": { "expression": "(n >= 3) && (m != nil)", "env": { "n": 2, "m": 1 } }, "expect": { "equals": [{ "at": "value", "value": false }] } },
+    { "id": "empty-list-is-empty", "tags": ["fbe"], "request": { "expression": "(c == empty)", "env": { "c": [] } }, "expect": { "equals": [{ "at": "value", "value": true }] } },
+    { "id": "include", "about": "The store's string operators (oracle day).", "request": { "expression": "(c.email include? 'EXAMPLE')", "env": { "c": { "email": "Russel.Winfield@example.com" } } }, "expect": { "equals": [{ "at": "value", "value": true }] } },
+    { "id": "end_with", "request": { "expression": "(c.email end_with? '.COM')", "env": { "c": { "email": "Russel.Winfield@example.com" } } }, "expect": { "equals": [{ "at": "value", "value": true }] } },
+    { "id": "not_start_with", "request": { "expression": "(c.email not_start_with? 'russel')", "env": { "c": { "email": "Russel.Winfield@example.com" } } }, "expect": { "equals": [{ "at": "value", "value": false }] } },
+    { "id": "in", "request": { "expression": "(c.email in? '[\"x\",\"russel.winfield@example.com\"]')", "env": { "c": { "email": "Russel.Winfield@example.com" } } }, "expect": { "equals": [{ "at": "value", "value": true }] } },
+    { "id": "includes-refused", "about": "includes? is not an operator: the store refuses it (INVALID_CONDITION_VALUE, 2026-11-22).", "request": { "expression": "(c.email includes? 'x')", "env": { "c": { "email": "a@b.c" } } }, "expect": { "error": {} } },
+    {
+      "id": "fbe-B-tree",
+      "about": "fbe-B.flow's condition tree converts to exactly the API's readable expression (parse-fbe-B.json).",
+      "kind": "condition-source",
+      "tags": ["fbe"],
+      "request": { "field": { "$json": "fixtures/conformance/data/fbe-B.condition-tree.json", "at": "field" } },
+      "expect": { "equals": [{ "at": "expression", "value": "(order.tags any? |tags_item| (tags_item == 'fbe-a'))" }] }
+    },
+    {"id":"tpl-op-all-nonempty-empty","tags":["template"],"about":"all_and_list_not_empty? is false on an empty list [V the operator in Flow's templates, fixtures/templates; its meaning I]","request":{"expression":"(order.lineItems all_and_list_not_empty? |l| (l.quantity > 0))","env":{"order":{"lineItems":[]}}},"expect":{"equals":[{"at":"value","value":false}]}},
+    {"id":"tpl-op-all-nonempty","tags":["template"],"about":"all_and_list_not_empty? is all? on a list with items [V the operator in Flow's templates, fixtures/templates; its meaning I]","request":{"expression":"(order.lineItems all_and_list_not_empty? |l| (l.quantity > 0))","env":{"order":{"lineItems":[{"quantity":1},{"quantity":2}]}}},"expect":{"equals":[{"at":"value","value":true}]}},
+    {"id":"tpl-op-nil","tags":["template"],"about":"nil? [V the operator in Flow's templates, fixtures/templates; its meaning I]","request":{"expression":"(order.cancelledAt nil?)","env":{"order":{"cancelledAt":null}}},"expect":{"equals":[{"at":"value","value":true}]}},
+    {"id":"tpl-op-empty-or-nil","tags":["template"],"about":"empty_or_nil? and not_empty_and_not_nil? [V the operator in Flow's templates, fixtures/templates; its meaning I]","request":{"expression":"((order.note empty_or_nil?) && (order.tags not_empty_and_not_nil?))","env":{"order":{"note":"","tags":["a"]}}},"expect":{"equals":[{"at":"value","value":true}]}},
+    {"id":"tpl-op-in-commas","tags":["template"],"about":"in? on a comma-separated text, as templates write it [V the operator in Flow's templates, fixtures/templates; its meaning I]","request":{"expression":"(order.shippingAddress.provinceCode in? 'CA, NV, OR, WA')","env":{"order":{"shippingAddress":{"provinceCode":"NV"}}}},"expect":{"equals":[{"at":"value","value":true}]}},
+    {"id":"tpl-op-in-number","tags":["template"],"about":"in?: a number matches its text [I]","request":{"expression":"(rating in? '4,5')","env":{"rating":5}},"expect":{"equals":[{"at":"value","value":true}]}},
+    {"id":"decimal-text-gt-number","about":"A MoneyV2 amount is Decimal text (\"249.00\") from the Admin; compared with a number it compares as a number, never as text against a number (false) [doc: Flow help, conditions; the text form I]. Found by happy-moth-tw9m.","request":{"expression":"(order.totalPriceSet.shopMoney.amount > 100)","env":{"order":{"totalPriceSet":{"shopMoney":{"amount":"249.00"}}}}},"expect":{"equals":[{"at":"value","value":true}]}},
+    {"id":"decimal-text-eq-number","about":"\"249.00\" == 249 as numbers [doc; I].","request":{"expression":"(order.totalPriceSet.shopMoney.amount == 249)","env":{"order":{"totalPriceSet":{"shopMoney":{"amount":"249.00"}}}}},"expect":{"equals":[{"at":"value","value":true}]}},
+    {"id":"decimal-text-lt-number","about":"\"99.5\" < 100 and not >= 100 [doc; I].","request":{"expression":"((order.totalPriceSet.shopMoney.amount < 100) && !(order.totalPriceSet.shopMoney.amount >= 100))","env":{"order":{"totalPriceSet":{"shopMoney":{"amount":"99.5"}}}}},"expect":{"equals":[{"at":"value","value":true}]}}
+  ]
+}

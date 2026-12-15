@@ -1,0 +1,520 @@
+{
+  "about": "Phase 3 fixes of the stress test's Liquid lane (stout-fjord-q4m1, l2-liquid), each case against the store's own text in fixtures/stress/l2-liquid/runs/ (2026-11-23): Ruby strftime's flags and codes, date_plus/date_minus, comparisons in if, the tags and filters the store runs, a list printed directly, unknown filters. { template, env, now? } -> { output } or the step's error.",
+  "kind": "liquid",
+  "tags": [
+    "stress",
+    "stress-liquid"
+  ],
+  "cases": [
+    {
+      "id": "stress-liq-strftime-zone-flags",
+      "about": "date_in_timezone takes the same flags, %P and %:z [V stress 11-23, runs/s2.stepruns.json step 3].",
+      "request": {
+        "template": "A {{ \"2026-11-05T09:07:03Z\" | date_in_timezone: \"%-d %B %Y %-I:%M %P %:z %Z\", \"Europe/Paris\" }}\nB {{ \"2026-07-05T23:30:00Z\" | date_in_timezone: \"%a %-d %b %Z %z\", \"Europe/Paris\" }}\nC {{ \"2026-11-05T09:07:03Z\" | date_in_timezone: \"%-I:%M %p %Z\", shop.ianaTimezone }}",
+        "env": {
+          "shop": {
+            "ianaTimezone": "America/New_York"
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": "A 5 November 2026 10:07 am +01:00 CET\nB Mon 6 Jul CEST +0200\nC 4:07 AM EST"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stress-liq-strftime-flag-and-week",
+      "about": "%-d and %U side by side [V stress 11-23, runs/s1c.stepruns.json step 13].",
+      "request": {
+        "template": "{{ \"2026-11-05T09:07:03Z\" | date: \"%-d %U\" }}",
+        "env": {}
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": "5 44"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stress-liq-date-math",
+      "about": "date_plus: a decimal amount (1 h 30), Jan 31 + 1 month clamped to Feb 28, a date-only input printed with +00:00 [V stress 11-23, runs/s2.stepruns.json step 7].",
+      "request": {
+        "template": "{{ \"2026-11-05T09:07:03Z\" | date_plus: \"1.5 hours\" }}|{{ \"2026-01-31T10:00:00Z\" | date_plus: \"1 month\" }}|{{ \"2026-11-05\" | date_plus: \"1 day\" }}|{{ \"now\" | date_plus: \"0 days\" | date: \"%Y\" }}",
+        "env": {},
+        "now": "2026-11-22T00:00:00Z"
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": "2026-11-05T10:37:03Z|2026-02-28T10:00:00Z|2026-11-06T00:00:00+00:00|2026"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stress-liq-date-math-good-durations",
+      "about": "The good durations as the store gave them: 1 day, P1DT2H, 2 weeks, 1 month back, Jan 31 + 1 month, 1.5 hours [V stress 11-23, runs/s1d.stepruns.json step 2].",
+      "request": {
+        "template": "{{ \"2026-11-05T09:07:03Z\" | date_minus: \"1 day\" }}|{{ \"2026-11-05T09:07:03Z\" | date_plus: \"P1DT2H\" }}|{{ \"2026-11-05T09:07:03Z\" | date_plus: \"2 weeks\" }}|{{ \"2026-11-05T09:07:03Z\" | date_minus: \"1 month\" }}|{{ \"2026-01-31T10:00:00Z\" | date_plus: \"1 month\" }}|{{ \"2026-11-05T09:07:03Z\" | date_plus: \"1.5 hours\" }}",
+        "env": {}
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": "2026-11-04T09:07:03Z|2026-11-06T11:07:03Z|2026-11-19T09:07:03Z|2026-10-05T09:07:03Z|2026-02-28T10:00:00Z|2026-11-05T10:37:03Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stress-liq-date-unit-misspelt",
+      "about": "date_plus: \"3 dayz\" adds 3 days [V stress 11-23, runs/s2.stepruns.json step 9].",
+      "request": {
+        "template": "B{{ \"2026-11-05T09:07:03Z\" | date_plus: \"3 dayz\" }}",
+        "env": {}
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": "B2026-11-08T09:07:03Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stress-liq-bad-duration",
+      "about": "date_minus: \"one day\" fails the step with Flow's text [V stress 11-23, runs/s1d.stepruns.json step 3].",
+      "request": {
+        "template": "{{ \"2026-11-05T09:07:03Z\" | date_minus: \"one day\" }}",
+        "env": {}
+      },
+      "expect": {
+        "error": {
+          "kind": "error",
+          "includes": "Liquid error: invalid duration provided to date_minus"
+        }
+      }
+    },
+    {
+      "id": "stress-liq-compare-text-text",
+      "about": "\"1\" == 1 is false; \"5\" < \"10\" compares texts [V stress 11-23, runs/s1c.stepruns.json step 15].",
+      "request": {
+        "template": "{% if \"1\" == 1 %}eq{% else %}ne{% endif %}|{% if \"5\" < \"10\" %}lt{% else %}ge{% endif %}",
+        "env": {}
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": "ne|ge"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stress-liq-compare-string-number-fails",
+      "about": "A text against a number fails the step [V stress 11-23, runs/s1c.stepruns.json step 16].",
+      "request": {
+        "template": "{% if \"120.0\" > 100 %}gt{% else %}le{% endif %}",
+        "env": {}
+      },
+      "expect": {
+        "error": {
+          "kind": "error",
+          "includes": "Liquid error: comparison of String with 100 failed"
+        }
+      }
+    },
+    {
+      "id": "stress-liq-compare-float-string-fails",
+      "about": "A Float (a Money amount) against a text fails the step [V stress 11-23, runs/s6.stepruns.json step 3]. The Float is a literal here: the kit's runner carries 0.0 as 0.",
+      "request": {
+        "template": "{% assign amount = 0.0 %}{% if amount > \"5\" %}gt{% else %}le{% endif %}",
+        "env": {}
+      },
+      "expect": {
+        "error": {
+          "kind": "error",
+          "includes": "Liquid error: comparison of Float with String failed"
+        }
+      }
+    },
+    {
+      "id": "stress-liq-compare-numbers",
+      "about": "Counts, ids and amounts compare numerically, Integer with Float too [V stress 11-23, runs/s6.stepruns.json step 2, runs/s3.stepruns.json step 10].",
+      "request": {
+        "template": "{% assign amount = 0.0 %}{% assign total = 600.0 %}{{ customer.numberOfOrders }}|{{ amount }}|{{ customer.legacyResourceId }}|{% if customer.numberOfOrders >= 0 %}n>=0{% else %}n<0{% endif %}|{% if amount >= 0 %}a>=0{% else %}a<0{% endif %}|{% if customer.legacyResourceId > 5 %}id>5{% else %}id<=5{% endif %}|{% if customer.numberOfOrders == 0 %}eq0{% else %}ne0{% endif %}|{{ customer.numberOfOrders | plus: 1 }}|{% if total > 1 %}gt1{% else %}le1{% endif %}",
+        "env": {
+          "customer": {
+            "numberOfOrders": 0,
+            "legacyResourceId": 7969090994211
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": "0|0.0|7969090994211|n>=0|a>=0|id>5|eq0|1|gt1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stress-liq-tag-cycle",
+      "about": "cycle, plain and grouped [V stress 11-23, runs/s1c.stepruns.json step 10].",
+      "request": {
+        "template": "{% for i in (1..5) %}{% cycle \"odd\", \"even\" %},{% endfor %}|{% for i in (1..4) %}{% cycle \"g\": \"a\", \"b\", \"c\" %}{% endfor %}",
+        "env": {}
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": "odd,even,odd,even,odd,|abca"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stress-liq-tag-increment",
+      "about": "increment/decrement, counters apart from assign [V stress 11-23, runs/s1c.stepruns.json step 11].",
+      "request": {
+        "template": "{% increment n %}{% increment n %}{% increment n %}|{% decrement m %}{% decrement m %}|{% assign k = 10 %}{{ k }}-{% increment k %}-{{ k }}",
+        "env": {}
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": "012|-1-2|10-0-10"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stress-liq-tag-liquid-echo",
+      "about": "{% liquid %} with if/echo; echo with a filter [V stress 11-23, runs/s1c.stepruns.json step 12].",
+      "request": {
+        "template": "{% liquid\nassign x = 3\nif x > 2\n  echo \"big\"\nendif\n%}|{% echo \"e\" | upcase %}",
+        "env": {}
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": "big|E"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stress-liq-tag-inline-comment",
+      "about": "{% # %} is a comment [V stress 11-23, runs/s1c.stepruns.json step 9].",
+      "request": {
+        "template": "a{% # inline comment %}b",
+        "env": {}
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": "ab"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stress-liq-parentloop",
+      "about": "forloop.parentloop in nested loops; nil prints nothing; append: nil adds nothing [V stress 11-23, runs/s2.stepruns.json step 6].",
+      "request": {
+        "template": "{% for i in (1..4) %}{{ forloop.index }}{% for j in (1..2) %}{{ forloop.parentloop.index }}{{ j }},{% endfor %};{% endfor %}|{{ nil }}[{{ nil | default: \"n\" }}]|{{ \"x\" | append: nil }}",
+        "env": {}
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": "111,12,;221,22,;331,32,;441,42,;|[n]|x"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stress-liq-render-fails-at-run",
+      "about": "render saves, then the run fails with this text [V stress 11-23, runs/s1e.stepruns.json step 2].",
+      "request": {
+        "template": "C[{% render \"x\" %}]",
+        "env": {}
+      },
+      "expect": {
+        "error": {
+          "kind": "error",
+          "includes": "Liquid error: This liquid context does not allow includes."
+        }
+      }
+    },
+    {
+      "id": "stress-liq-tablerow-render",
+      "about": "tablerow without its variable (the form Flow saves [V stress 11-23, l2-liquid s4c save]): Ruby's TableRow markup, rows of cols cells [doc github.com/Shopify/liquid lib/liquid/tags/table_row.rb]; the store's run of it was not read.",
+      "request": {
+        "template": "{% tablerow i in (1..3) cols: 2 %}x{% endtablerow %}",
+        "env": {}
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": "<tr class=\"row1\">\n<td class=\"col1\">x</td><td class=\"col2\">x</td></tr>\n<tr class=\"row2\"><td class=\"col1\">x</td></tr>\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stress-liq-filters-last",
+      "about": "remove_last, replace_last [V stress 11-23, runs/s1c.stepruns.json step 2].",
+      "request": {
+        "template": "{{ \"a-b-a\" | remove_last: \"a\" }}|{{ \"a-b-a\" | replace_last: \"a\", \"z\" }}",
+        "env": {}
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": "a-b-|a-b-z"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stress-liq-filter-sum",
+      "about": "split | sum [V stress 11-23, runs/s1c.stepruns.json step 3].",
+      "request": {
+        "template": "{{ \"1,2,3\" | split: \",\" | sum }}",
+        "env": {}
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": "6"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stress-liq-default-allow-false",
+      "about": "default with allow_false: true keeps false [V stress 11-23, runs/s1c.stepruns.json step 4].",
+      "request": {
+        "template": "{{ false | default: \"d\" }}|{{ false | default: \"d\", allow_false: true }}|{{ nil | default: \"d\", allow_false: true }}",
+        "env": {}
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": "d|false|d"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stress-liq-find-reject-has-on-texts",
+      "about": "find, reject, has on a list of texts (Ruby's String#[]) [V stress 11-23, runs/s1c.stepruns.json steps 5, 6, 14].",
+      "request": {
+        "template": "[{{ \"a,b\" | split: \",\" | find: \"x\", \"y\" }}]|[{{ \"a,b\" | split: \",\" | reject: \"x\", \"y\" | join: \",\" }}]|[{{ \"a,b\" | split: \",\" | has: \"b\" }}]",
+        "env": {}
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": "[]|[a,b]|[true]"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stress-liq-base64-url-safe",
+      "about": "base64_url_safe_encode keeps the padding [V stress 11-23, runs/s1c.stepruns.json step 7].",
+      "request": {
+        "template": "{{ \"x\" | base64_encode }}|{{ \"x\" | base64_url_safe_encode }}",
+        "env": {}
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": "eA==|eA=="
+          }
+        ]
+      }
+    },
+    {
+      "id": "stress-liq-order-sum-find-reject",
+      "about": "sum: \"quantity\", find, reject, first | map on the store's order #1065 line [V stress 11-23, runs/s3.stepruns.json steps 1, 7].",
+      "request": {
+        "template": "{{ order.lineItems | sum: \"quantity\" }}|{% assign hit = order.lineItems | find: \"requiresShipping\", true %}{{ hit.sku }}|{{ order.lineItems | reject: \"requiresShipping\", true | map: \"sku\" | join: \",\" }}|{{ order.lineItems | first | map: \"title\" }}",
+        "env": {
+          "order": {
+            "lineItems": [
+              {
+                "quantity": 1,
+                "sku": null,
+                "requiresShipping": false,
+                "title": "The Collection Snowboard: Hydrogen"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": "1|||The Collection Snowboard: Hydrogen"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stress-liq-list-of-texts-printed",
+      "about": "{{ order.tags }} prints the tags glued [V stress 11-23, runs/s3.stepruns.json step 9].",
+      "request": {
+        "template": "[{{ order.tags }}]",
+        "env": {
+          "order": {
+            "tags": [
+              "agent-test",
+              "stable-cove-k0xg"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": "[agent-teststable-cove-k0xg]"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stress-liq-object-printed-refused",
+      "about": "An object in an output is refused (the store refuses it at save, CONFIG_FIELD_NON_PRIMITIVE_ERROR [V stress 11-23, l2 s4 save]); was [object Object].",
+      "request": {
+        "template": "{{ order.totalPriceSet.shopMoney }}",
+        "env": {
+          "order": {
+            "totalPriceSet": {
+              "shopMoney": {
+                "amount": "1.0"
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "kind": "error",
+          "includes": "an object in an output"
+        }
+      }
+    },
+    {
+      "id": "stress-liq-dot-first-refused",
+      "about": "order.tags.first is refused at save on the store (\"order.tags.first\" is invalid [V stress 11-23, l2 s4 save]); was an empty text at run.",
+      "request": {
+        "template": "{{ order.tags.first }}",
+        "env": {
+          "order": {
+            "tags": [
+              "a"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "kind": "error",
+          "includes": "\"first\" is invalid"
+        }
+      }
+    },
+    {
+      "id": "stress-liq-unknown-filter-pluralize",
+      "about": "pluralize is not a Flow filter: Liquid error: unknown filter 'pluralize' (the store's save text [V stress 11-23, l2 s1b save step 3]).",
+      "request": {
+        "template": "{{ fulfillment.totalQuantity | pluralize: 'item', 'items' }}",
+        "env": {
+          "fulfillment": {
+            "totalQuantity": 2
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "kind": "error",
+          "includes": "Liquid error: unknown filter 'pluralize'"
+        }
+      }
+    },
+    {
+      "id": "stress-liq-unknown-filter-handleize",
+      "about": "handleize, money, camelize: unknown filter [V stress 11-23, l2 s1b save steps 6, 13, 16].",
+      "request": {
+        "template": "{{ \"A b\" | handleize }}",
+        "env": {}
+      },
+      "expect": {
+        "error": {
+          "kind": "error",
+          "includes": "Liquid error: unknown filter 'handleize'"
+        }
+      }
+    },
+    {
+      "id": "stress-liq-blake3",
+      "about": "blake3 as the store gives it, beside sha256 [V stress 11-23, runs/s1c.stepruns.json step 8]; a hand-written single-chunk BLAKE3 (inputs up to 1024 bytes; longer is not covered).",
+      "request": {
+        "template": "{{ \"x\" | sha256 }}|{{ \"x\" | blake3 }}",
+        "env": {}
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881|3ae7d805f6789a6402acb70ad4096a85a56bf6804eaf25c0493ac697548d30b5"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stress-liq-compare-short-circuit",
+      "about": "and/or stop at the first deciding comparison (Ruby's Condition#evaluate), so a comparison that would fail is not reached [doc github.com/Shopify/liquid lib/liquid/condition.rb].",
+      "request": {
+        "template": "{% if false and \"a\" > 1 %}y{% else %}n{% endif %}",
+        "env": {}
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": "n"
+          }
+        ]
+      }
+    }
+  ]
+}

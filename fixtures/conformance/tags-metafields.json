@@ -1,0 +1,1789 @@
+{
+  "about": "The tags, metafields and notes families (crates/flowcal/src/tasks/tags.rs, metafields.rs, notes.rs): each task in production on the fixture store and on lsf, the step input as the store renders it, a userError failing the step. Rows: notes/fidelity/tags-metafields.md.",
+  "kind": "run",
+  "tags": [
+    "tags-metafields"
+  ],
+  "cases": [
+    {
+      "id": "tags-order-add-remove",
+      "about": "add_order_tags then remove_order_tags in production: step input { order_id, tags } as the store renders it ([V] oracle day for add order/customer tags; the others [doc], wave 2), one tagsAdd and one tagsRemove; removing a tag the order lacks (\"absent\") is no error (Admin reference, tagsRemove; lsf the same) and the tags end sorted.",
+      "tags": [
+        "tags"
+      ],
+      "request": {
+        "mode": "production",
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::order_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::admin::add_order_tags\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"order_id\",\"value\":\"gid://shopify/Order/1\"},{\"config_field_id\":\"tags\",\"value\":\"[\\\"c\\\",\\\"{{ order.name }}\\\"]\"}]},{\"step_id\":\"3\",\"task_id\":\"shopify::admin::remove_order_tags\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"order_id\",\"value\":\"gid://shopify/Order/1\"},{\"config_field_id\":\"tags\",\"value\":\"[\\\"a\\\",\\\"absent\\\"]\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"},{\"from_step_id\":\"2\",\"from_port_id\":\"output\",\"to_step_id\":\"3\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z",
+          "orders": [
+            {
+              "id": "gid://shopify/Order/1",
+              "name": "#1",
+              "tags": [
+                "a",
+                "b"
+              ]
+            }
+          ]
+        },
+        "event": {
+          "order": {
+            "id": "gid://shopify/Order/1",
+            "name": "#1"
+          },
+          "at": "2026-11-22T12:00:00Z"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/?stepId=2/input",
+            "value": {
+              "order_id": "gid://shopify/Order/1",
+              "tags": [
+                "c",
+                "#1"
+              ]
+            }
+          },
+          {
+            "at": "trace/?stepId=3/input",
+            "value": {
+              "order_id": "gid://shopify/Order/1",
+              "tags": [
+                "a",
+                "absent"
+              ]
+            }
+          },
+          {
+            "at": "trace/?stepId=2/output",
+            "value": null
+          },
+          {
+            "at": "endState/orders/0/tags",
+            "value": [
+              "#1",
+              "b",
+              "c"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "tags-customer-add-remove",
+      "about": "add_customer_tags then remove_customer_tags in production: step input { customer_id, tags } as the store renders it ([V] oracle day for add order/customer tags; the others [doc], wave 2), one tagsAdd and one tagsRemove; removing a tag the customer lacks (\"absent\") is no error (Admin reference, tagsRemove; lsf the same) and the tags end sorted.",
+      "tags": [
+        "tags"
+      ],
+      "request": {
+        "mode": "production",
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::order_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::admin::add_customer_tags\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"customer_id\",\"value\":\"gid://shopify/Customer/1\"},{\"config_field_id\":\"tags\",\"value\":\"[\\\"c\\\",\\\"{{ order.name }}\\\"]\"}]},{\"step_id\":\"3\",\"task_id\":\"shopify::admin::remove_customer_tags\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"customer_id\",\"value\":\"gid://shopify/Customer/1\"},{\"config_field_id\":\"tags\",\"value\":\"[\\\"a\\\",\\\"absent\\\"]\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"},{\"from_step_id\":\"2\",\"from_port_id\":\"output\",\"to_step_id\":\"3\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z",
+          "orders": [
+            {
+              "id": "gid://shopify/Order/1",
+              "name": "#1",
+              "tags": []
+            }
+          ],
+          "customers": [
+            {
+              "id": "gid://shopify/Customer/1",
+              "email": "a@b.c",
+              "tags": [
+                "a",
+                "b"
+              ]
+            }
+          ]
+        },
+        "event": {
+          "order": {
+            "id": "gid://shopify/Order/1",
+            "name": "#1"
+          },
+          "at": "2026-11-22T12:00:00Z"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/?stepId=2/input",
+            "value": {
+              "customer_id": "gid://shopify/Customer/1",
+              "tags": [
+                "c",
+                "#1"
+              ]
+            }
+          },
+          {
+            "at": "trace/?stepId=3/input",
+            "value": {
+              "customer_id": "gid://shopify/Customer/1",
+              "tags": [
+                "a",
+                "absent"
+              ]
+            }
+          },
+          {
+            "at": "trace/?stepId=2/output",
+            "value": null
+          },
+          {
+            "at": "endState/customers/?id=gid:~1~1shopify~1Customer~11/tags",
+            "value": [
+              "#1",
+              "b",
+              "c"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "tags-product-add-remove",
+      "about": "add_product_tags then remove_product_tags in production: step input { product_id, tags } as the store renders it ([V] oracle day for add order/customer tags; the others [doc], wave 2), one tagsAdd and one tagsRemove; removing a tag the product lacks (\"absent\") is no error (Admin reference, tagsRemove; lsf the same) and the tags end sorted.",
+      "tags": [
+        "tags"
+      ],
+      "request": {
+        "mode": "production",
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::order_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::admin::add_product_tags\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"product_id\",\"value\":\"gid://shopify/Product/1\"},{\"config_field_id\":\"tags\",\"value\":\"[\\\"c\\\",\\\"{{ order.name }}\\\"]\"}]},{\"step_id\":\"3\",\"task_id\":\"shopify::admin::remove_product_tags\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"product_id\",\"value\":\"gid://shopify/Product/1\"},{\"config_field_id\":\"tags\",\"value\":\"[\\\"a\\\",\\\"absent\\\"]\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"},{\"from_step_id\":\"2\",\"from_port_id\":\"output\",\"to_step_id\":\"3\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z",
+          "orders": [
+            {
+              "id": "gid://shopify/Order/1",
+              "name": "#1",
+              "tags": []
+            }
+          ],
+          "products": [
+            {
+              "id": "gid://shopify/Product/1",
+              "title": "Cap",
+              "status": "ACTIVE",
+              "tags": [
+                "a",
+                "b"
+              ]
+            }
+          ]
+        },
+        "event": {
+          "order": {
+            "id": "gid://shopify/Order/1",
+            "name": "#1"
+          },
+          "at": "2026-11-22T12:00:00Z"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/?stepId=2/input",
+            "value": {
+              "product_id": "gid://shopify/Product/1",
+              "tags": [
+                "c",
+                "#1"
+              ]
+            }
+          },
+          {
+            "at": "trace/?stepId=3/input",
+            "value": {
+              "product_id": "gid://shopify/Product/1",
+              "tags": [
+                "a",
+                "absent"
+              ]
+            }
+          },
+          {
+            "at": "trace/?stepId=2/output",
+            "value": null
+          },
+          {
+            "at": "endState/others/?id=gid:~1~1shopify~1Product~11/tags",
+            "value": [
+              "#1",
+              "b",
+              "c"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "tags-draft-order-add-remove",
+      "about": "add_draft_order_tags then remove_draft_order_tags in production: step input { draft_order_id, tags } as the store renders it ([V] oracle day for add order/customer tags; the others [doc], wave 2), one tagsAdd and one tagsRemove; removing a tag the draft order lacks (\"absent\") is no error (Admin reference, tagsRemove; lsf the same) and the tags end sorted.",
+      "tags": [
+        "tags"
+      ],
+      "request": {
+        "mode": "production",
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::order_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::admin::add_draft_order_tags\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"draft_order_id\",\"value\":\"gid://shopify/DraftOrder/1\"},{\"config_field_id\":\"tags\",\"value\":\"[\\\"c\\\",\\\"{{ order.name }}\\\"]\"}]},{\"step_id\":\"3\",\"task_id\":\"shopify::admin::remove_draft_order_tags\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"draft_order_id\",\"value\":\"gid://shopify/DraftOrder/1\"},{\"config_field_id\":\"tags\",\"value\":\"[\\\"a\\\",\\\"absent\\\"]\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"},{\"from_step_id\":\"2\",\"from_port_id\":\"output\",\"to_step_id\":\"3\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z",
+          "orders": [
+            {
+              "id": "gid://shopify/Order/1",
+              "name": "#1",
+              "tags": []
+            }
+          ],
+          "draftOrders": [
+            {
+              "id": "gid://shopify/DraftOrder/1",
+              "tags": [
+                "a",
+                "b"
+              ]
+            }
+          ]
+        },
+        "event": {
+          "order": {
+            "id": "gid://shopify/Order/1",
+            "name": "#1"
+          },
+          "at": "2026-11-22T12:00:00Z"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/?stepId=2/input",
+            "value": {
+              "draft_order_id": "gid://shopify/DraftOrder/1",
+              "tags": [
+                "c",
+                "#1"
+              ]
+            }
+          },
+          {
+            "at": "trace/?stepId=3/input",
+            "value": {
+              "draft_order_id": "gid://shopify/DraftOrder/1",
+              "tags": [
+                "a",
+                "absent"
+              ]
+            }
+          },
+          {
+            "at": "trace/?stepId=2/output",
+            "value": null
+          },
+          {
+            "at": "endState/others/?id=gid:~1~1shopify~1DraftOrder~11/tags",
+            "value": [
+              "#1",
+              "b",
+              "c"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "tags-test-run-stubbed",
+      "about": "In a test run a tag write is stubbed: SUCCEEDED, its input rendered, no call (the oracle's envelope, [V] oracle day).",
+      "tags": [
+        "tags"
+      ],
+      "request": {
+        "mode": "test",
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::order_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::admin::remove_order_tags\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"order_id\",\"value\":\"{{ order.id }}\"},{\"config_field_id\":\"tags\",\"value\":\"[\\\"a\\\"]\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z",
+          "orders": [
+            {
+              "id": "gid://shopify/Order/1",
+              "name": "#1",
+              "tags": [
+                "a"
+              ]
+            }
+          ]
+        },
+        "event": {
+          "order": {
+            "id": "gid://shopify/Order/1",
+            "name": "#1"
+          },
+          "at": "2026-11-22T12:00:00Z"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/?stepId=2/status",
+            "value": "SUCCEEDED"
+          },
+          {
+            "at": "trace/?stepId=2/input",
+            "value": {
+              "order_id": "gid://shopify/Order/1",
+              "tags": [
+                "a"
+              ]
+            }
+          },
+          {
+            "at": "endState/orders/0/tags",
+            "value": [
+              "a"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "metafield-order-set-remove",
+      "about": "add_order_metafield (metafieldsSet) then remove_order_metafield (metafieldsDelete) in production: step input { order_id, metafield, value } with metafield the field's JSON parsed ([doc], wave 2); the new metafield stays, the old one goes. The end state lists no order metafields (lsf reads none): metafield-order-store-readback reads them back.",
+      "tags": [
+        "metafields"
+      ],
+      "request": {
+        "mode": "production",
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::order_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::admin::add_order_metafield\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"order_id\",\"value\":\"gid://shopify/Order/1\"},{\"config_field_id\":\"metafield\",\"value\":\"{\\\"namespace\\\":\\\"custom\\\",\\\"key\\\":\\\"eta\\\",\\\"type\\\":\\\"single_line_text_field\\\"}\"},{\"config_field_id\":\"value\",\"value\":\"{{ order.name }}\"}]},{\"step_id\":\"3\",\"task_id\":\"shopify::admin::remove_order_metafield\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"order_id\",\"value\":\"gid://shopify/Order/1\"},{\"config_field_id\":\"metafield\",\"value\":\"{\\\"namespace\\\":\\\"custom\\\",\\\"key\\\":\\\"old\\\",\\\"type\\\":\\\"single_line_text_field\\\"}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"},{\"from_step_id\":\"2\",\"from_port_id\":\"output\",\"to_step_id\":\"3\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z",
+          "orders": [
+            {
+              "id": "gid://shopify/Order/1",
+              "name": "#1",
+              "tags": [],
+              "metafields": {
+                "custom.old": {
+                  "value": "x",
+                  "type": "single_line_text_field"
+                }
+              }
+            }
+          ]
+        },
+        "event": {
+          "order": {
+            "id": "gid://shopify/Order/1",
+            "name": "#1"
+          },
+          "at": "2026-11-22T12:00:00Z"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/?stepId=2/input",
+            "value": {
+              "order_id": "gid://shopify/Order/1",
+              "metafield": {
+                "namespace": "custom",
+                "key": "eta",
+                "type": "single_line_text_field"
+              },
+              "value": "#1"
+            }
+          },
+          {
+            "at": "trace/?stepId=3/input",
+            "value": {
+              "order_id": "gid://shopify/Order/1",
+              "metafield": {
+                "namespace": "custom",
+                "key": "old",
+                "type": "single_line_text_field"
+              }
+            }
+          },
+          {
+            "at": "trace/?stepId=3/output",
+            "value": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "metafield-customer-set-remove",
+      "about": "add_customer_metafield (metafieldsSet) then remove_customer_metafield (metafieldsDelete) in production: step input { customer_id, metafield, value } with metafield the field's JSON parsed ([V] oracle day); the new metafield stays, the old one goes.",
+      "tags": [
+        "metafields"
+      ],
+      "request": {
+        "mode": "production",
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::order_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::admin::add_customer_metafield\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"customer_id\",\"value\":\"gid://shopify/Customer/1\"},{\"config_field_id\":\"metafield\",\"value\":\"{\\\"namespace\\\":\\\"custom\\\",\\\"key\\\":\\\"eta\\\",\\\"type\\\":\\\"single_line_text_field\\\"}\"},{\"config_field_id\":\"value\",\"value\":\"{{ order.name }}\"}]},{\"step_id\":\"3\",\"task_id\":\"shopify::admin::remove_customer_metafield\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"customer_id\",\"value\":\"gid://shopify/Customer/1\"},{\"config_field_id\":\"metafield\",\"value\":\"{\\\"namespace\\\":\\\"custom\\\",\\\"key\\\":\\\"old\\\",\\\"type\\\":\\\"single_line_text_field\\\"}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"},{\"from_step_id\":\"2\",\"from_port_id\":\"output\",\"to_step_id\":\"3\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z",
+          "orders": [
+            {
+              "id": "gid://shopify/Order/1",
+              "name": "#1",
+              "tags": []
+            }
+          ],
+          "customers": [
+            {
+              "id": "gid://shopify/Customer/1",
+              "email": "a@b.c",
+              "metafields": {
+                "custom.old": {
+                  "value": "x",
+                  "type": "single_line_text_field"
+                }
+              }
+            }
+          ]
+        },
+        "event": {
+          "order": {
+            "id": "gid://shopify/Order/1",
+            "name": "#1"
+          },
+          "at": "2026-11-22T12:00:00Z"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/?stepId=2/input",
+            "value": {
+              "customer_id": "gid://shopify/Customer/1",
+              "metafield": {
+                "namespace": "custom",
+                "key": "eta",
+                "type": "single_line_text_field"
+              },
+              "value": "#1"
+            }
+          },
+          {
+            "at": "trace/?stepId=3/input",
+            "value": {
+              "customer_id": "gid://shopify/Customer/1",
+              "metafield": {
+                "namespace": "custom",
+                "key": "old",
+                "type": "single_line_text_field"
+              }
+            }
+          },
+          {
+            "at": "trace/?stepId=3/output",
+            "value": null
+          },
+          {
+            "at": "endState/customers/?id=gid:~1~1shopify~1Customer~11/metafields",
+            "value": {
+              "custom.eta": {
+                "value": "#1",
+                "type": "single_line_text_field"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "metafield-product-set-remove",
+      "about": "add_product_metafield (metafieldsSet) then remove_product_metafield (metafieldsDelete) in production: step input { product_id, metafield, value } with metafield the field's JSON parsed ([doc], wave 2); the new metafield stays, the old one goes.",
+      "tags": [
+        "metafields"
+      ],
+      "request": {
+        "mode": "production",
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::order_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::admin::add_product_metafield\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"product_id\",\"value\":\"gid://shopify/Product/1\"},{\"config_field_id\":\"metafield\",\"value\":\"{\\\"namespace\\\":\\\"custom\\\",\\\"key\\\":\\\"eta\\\",\\\"type\\\":\\\"single_line_text_field\\\"}\"},{\"config_field_id\":\"value\",\"value\":\"{{ order.name }}\"}]},{\"step_id\":\"3\",\"task_id\":\"shopify::admin::remove_product_metafield\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"product_id\",\"value\":\"gid://shopify/Product/1\"},{\"config_field_id\":\"metafield\",\"value\":\"{\\\"namespace\\\":\\\"custom\\\",\\\"key\\\":\\\"old\\\",\\\"type\\\":\\\"single_line_text_field\\\"}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"},{\"from_step_id\":\"2\",\"from_port_id\":\"output\",\"to_step_id\":\"3\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z",
+          "orders": [
+            {
+              "id": "gid://shopify/Order/1",
+              "name": "#1",
+              "tags": []
+            }
+          ],
+          "products": [
+            {
+              "id": "gid://shopify/Product/1",
+              "title": "Cap",
+              "status": "ACTIVE",
+              "metafields": {
+                "custom.old": {
+                  "value": "x",
+                  "type": "single_line_text_field"
+                }
+              }
+            }
+          ]
+        },
+        "event": {
+          "order": {
+            "id": "gid://shopify/Order/1",
+            "name": "#1"
+          },
+          "at": "2026-11-22T12:00:00Z"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/?stepId=2/input",
+            "value": {
+              "product_id": "gid://shopify/Product/1",
+              "metafield": {
+                "namespace": "custom",
+                "key": "eta",
+                "type": "single_line_text_field"
+              },
+              "value": "#1"
+            }
+          },
+          {
+            "at": "trace/?stepId=3/input",
+            "value": {
+              "product_id": "gid://shopify/Product/1",
+              "metafield": {
+                "namespace": "custom",
+                "key": "old",
+                "type": "single_line_text_field"
+              }
+            }
+          },
+          {
+            "at": "trace/?stepId=3/output",
+            "value": null
+          },
+          {
+            "at": "endState/others/?id=gid:~1~1shopify~1Product~11/metafields",
+            "value": {
+              "custom.eta": {
+                "value": "#1",
+                "type": "single_line_text_field"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "metafield-product-variant-set-remove",
+      "about": "add_product_variant_metafield (metafieldsSet) then remove_product_variant_metafield (metafieldsDelete) in production: step input { variant_id, metafield, value } with metafield the field's JSON parsed ([doc], wave 2); the new metafield stays, the old one goes.",
+      "tags": [
+        "metafields"
+      ],
+      "request": {
+        "mode": "production",
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::order_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::admin::add_product_variant_metafield\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"variant_id\",\"value\":\"gid://shopify/ProductVariant/1\"},{\"config_field_id\":\"metafield\",\"value\":\"{\\\"namespace\\\":\\\"custom\\\",\\\"key\\\":\\\"eta\\\",\\\"type\\\":\\\"single_line_text_field\\\"}\"},{\"config_field_id\":\"value\",\"value\":\"{{ order.name }}\"}]},{\"step_id\":\"3\",\"task_id\":\"shopify::admin::remove_product_variant_metafield\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"variant_id\",\"value\":\"gid://shopify/ProductVariant/1\"},{\"config_field_id\":\"metafield\",\"value\":\"{\\\"namespace\\\":\\\"custom\\\",\\\"key\\\":\\\"old\\\",\\\"type\\\":\\\"single_line_text_field\\\"}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"},{\"from_step_id\":\"2\",\"from_port_id\":\"output\",\"to_step_id\":\"3\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z",
+          "orders": [
+            {
+              "id": "gid://shopify/Order/1",
+              "name": "#1",
+              "tags": []
+            }
+          ],
+          "products": [
+            {
+              "id": "gid://shopify/Product/1",
+              "title": "Cap",
+              "status": "ACTIVE"
+            }
+          ],
+          "productVariants": [
+            {
+              "id": "gid://shopify/ProductVariant/1",
+              "productId": "gid://shopify/Product/1",
+              "metafields": {
+                "custom.old": {
+                  "value": "x",
+                  "type": "single_line_text_field"
+                }
+              }
+            }
+          ]
+        },
+        "event": {
+          "order": {
+            "id": "gid://shopify/Order/1",
+            "name": "#1"
+          },
+          "at": "2026-11-22T12:00:00Z"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/?stepId=2/input",
+            "value": {
+              "variant_id": "gid://shopify/ProductVariant/1",
+              "metafield": {
+                "namespace": "custom",
+                "key": "eta",
+                "type": "single_line_text_field"
+              },
+              "value": "#1"
+            }
+          },
+          {
+            "at": "trace/?stepId=3/input",
+            "value": {
+              "variant_id": "gid://shopify/ProductVariant/1",
+              "metafield": {
+                "namespace": "custom",
+                "key": "old",
+                "type": "single_line_text_field"
+              }
+            }
+          },
+          {
+            "at": "trace/?stepId=3/output",
+            "value": null
+          },
+          {
+            "at": "endState/others/?id=gid:~1~1shopify~1ProductVariant~11/metafields",
+            "value": {
+              "custom.eta": {
+                "value": "#1",
+                "type": "single_line_text_field"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "metafield-draft-order-set-remove",
+      "about": "add_draft_order_metafield (metafieldsSet) then remove_draft_order_metafield (metafieldsDelete) in production: step input { draft_order_id, metafield, value } with metafield the field's JSON parsed ([doc], wave 2); the new metafield stays, the old one goes.",
+      "tags": [
+        "metafields"
+      ],
+      "request": {
+        "mode": "production",
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::order_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::admin::add_draft_order_metafield\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"draft_order_id\",\"value\":\"gid://shopify/DraftOrder/1\"},{\"config_field_id\":\"metafield\",\"value\":\"{\\\"namespace\\\":\\\"custom\\\",\\\"key\\\":\\\"eta\\\",\\\"type\\\":\\\"single_line_text_field\\\"}\"},{\"config_field_id\":\"value\",\"value\":\"{{ order.name }}\"}]},{\"step_id\":\"3\",\"task_id\":\"shopify::admin::remove_draft_order_metafield\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"draft_order_id\",\"value\":\"gid://shopify/DraftOrder/1\"},{\"config_field_id\":\"metafield\",\"value\":\"{\\\"namespace\\\":\\\"custom\\\",\\\"key\\\":\\\"old\\\",\\\"type\\\":\\\"single_line_text_field\\\"}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"},{\"from_step_id\":\"2\",\"from_port_id\":\"output\",\"to_step_id\":\"3\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z",
+          "orders": [
+            {
+              "id": "gid://shopify/Order/1",
+              "name": "#1",
+              "tags": []
+            }
+          ],
+          "draftOrders": [
+            {
+              "id": "gid://shopify/DraftOrder/1",
+              "metafields": {
+                "custom.old": {
+                  "value": "x",
+                  "type": "single_line_text_field"
+                }
+              }
+            }
+          ]
+        },
+        "event": {
+          "order": {
+            "id": "gid://shopify/Order/1",
+            "name": "#1"
+          },
+          "at": "2026-11-22T12:00:00Z"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/?stepId=2/input",
+            "value": {
+              "draft_order_id": "gid://shopify/DraftOrder/1",
+              "metafield": {
+                "namespace": "custom",
+                "key": "eta",
+                "type": "single_line_text_field"
+              },
+              "value": "#1"
+            }
+          },
+          {
+            "at": "trace/?stepId=3/input",
+            "value": {
+              "draft_order_id": "gid://shopify/DraftOrder/1",
+              "metafield": {
+                "namespace": "custom",
+                "key": "old",
+                "type": "single_line_text_field"
+              }
+            }
+          },
+          {
+            "at": "trace/?stepId=3/output",
+            "value": null
+          },
+          {
+            "at": "endState/others/?id=gid:~1~1shopify~1DraftOrder~11/metafields",
+            "value": {
+              "custom.eta": {
+                "value": "#1",
+                "type": "single_line_text_field"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "metafield-collection-set-remove",
+      "about": "add_collection_metafield (metafieldsSet) then remove_collection_metafield (metafieldsDelete) in production: step input { collection_id, metafield, value } with metafield the field's JSON parsed ([doc], wave 2); the new metafield stays, the old one goes.",
+      "tags": [
+        "metafields"
+      ],
+      "request": {
+        "mode": "production",
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::order_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::admin::add_collection_metafield\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"collection_id\",\"value\":\"gid://shopify/Collection/1\"},{\"config_field_id\":\"metafield\",\"value\":\"{\\\"namespace\\\":\\\"custom\\\",\\\"key\\\":\\\"eta\\\",\\\"type\\\":\\\"single_line_text_field\\\"}\"},{\"config_field_id\":\"value\",\"value\":\"{{ order.name }}\"}]},{\"step_id\":\"3\",\"task_id\":\"shopify::admin::remove_collection_metafield\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"collection_id\",\"value\":\"gid://shopify/Collection/1\"},{\"config_field_id\":\"metafield\",\"value\":\"{\\\"namespace\\\":\\\"custom\\\",\\\"key\\\":\\\"old\\\",\\\"type\\\":\\\"single_line_text_field\\\"}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"},{\"from_step_id\":\"2\",\"from_port_id\":\"output\",\"to_step_id\":\"3\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z",
+          "orders": [
+            {
+              "id": "gid://shopify/Order/1",
+              "name": "#1",
+              "tags": []
+            }
+          ],
+          "collections": [
+            {
+              "id": "gid://shopify/Collection/1",
+              "title": "Summer",
+              "metafields": {
+                "custom.old": {
+                  "value": "x",
+                  "type": "single_line_text_field"
+                }
+              }
+            }
+          ]
+        },
+        "event": {
+          "order": {
+            "id": "gid://shopify/Order/1",
+            "name": "#1"
+          },
+          "at": "2026-11-22T12:00:00Z"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/?stepId=2/input",
+            "value": {
+              "collection_id": "gid://shopify/Collection/1",
+              "metafield": {
+                "namespace": "custom",
+                "key": "eta",
+                "type": "single_line_text_field"
+              },
+              "value": "#1"
+            }
+          },
+          {
+            "at": "trace/?stepId=3/input",
+            "value": {
+              "collection_id": "gid://shopify/Collection/1",
+              "metafield": {
+                "namespace": "custom",
+                "key": "old",
+                "type": "single_line_text_field"
+              }
+            }
+          },
+          {
+            "at": "trace/?stepId=3/output",
+            "value": null
+          },
+          {
+            "at": "endState/others/?id=gid:~1~1shopify~1Collection~11/metafields",
+            "value": {
+              "custom.eta": {
+                "value": "#1",
+                "type": "single_line_text_field"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "metafield-company-set-remove",
+      "about": "add_company_metafield (metafieldsSet) then remove_company_metafield (metafieldsDelete) in production: step input { company_id, metafield, value } with metafield the field's JSON parsed ([doc], wave 2); the new metafield stays, the old one goes.",
+      "tags": [
+        "metafields"
+      ],
+      "request": {
+        "mode": "production",
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::order_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::admin::add_company_metafield\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"company_id\",\"value\":\"gid://shopify/Company/1\"},{\"config_field_id\":\"metafield\",\"value\":\"{\\\"namespace\\\":\\\"custom\\\",\\\"key\\\":\\\"eta\\\",\\\"type\\\":\\\"single_line_text_field\\\"}\"},{\"config_field_id\":\"value\",\"value\":\"{{ order.name }}\"}]},{\"step_id\":\"3\",\"task_id\":\"shopify::admin::remove_company_metafield\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"company_id\",\"value\":\"gid://shopify/Company/1\"},{\"config_field_id\":\"metafield\",\"value\":\"{\\\"namespace\\\":\\\"custom\\\",\\\"key\\\":\\\"old\\\",\\\"type\\\":\\\"single_line_text_field\\\"}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"},{\"from_step_id\":\"2\",\"from_port_id\":\"output\",\"to_step_id\":\"3\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z",
+          "orders": [
+            {
+              "id": "gid://shopify/Order/1",
+              "name": "#1",
+              "tags": []
+            }
+          ],
+          "companies": [
+            {
+              "id": "gid://shopify/Company/1",
+              "name": "Acme",
+              "metafields": {
+                "custom.old": {
+                  "value": "x",
+                  "type": "single_line_text_field"
+                }
+              }
+            }
+          ]
+        },
+        "event": {
+          "order": {
+            "id": "gid://shopify/Order/1",
+            "name": "#1"
+          },
+          "at": "2026-11-22T12:00:00Z"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/?stepId=2/input",
+            "value": {
+              "company_id": "gid://shopify/Company/1",
+              "metafield": {
+                "namespace": "custom",
+                "key": "eta",
+                "type": "single_line_text_field"
+              },
+              "value": "#1"
+            }
+          },
+          {
+            "at": "trace/?stepId=3/input",
+            "value": {
+              "company_id": "gid://shopify/Company/1",
+              "metafield": {
+                "namespace": "custom",
+                "key": "old",
+                "type": "single_line_text_field"
+              }
+            }
+          },
+          {
+            "at": "trace/?stepId=3/output",
+            "value": null
+          },
+          {
+            "at": "endState/others/?id=gid:~1~1shopify~1Company~11/metafields",
+            "value": {
+              "custom.eta": {
+                "value": "#1",
+                "type": "single_line_text_field"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "metafield-company-location-set-remove",
+      "about": "add_company_location_metafield (metafieldsSet) then remove_company_location_metafield (metafieldsDelete) in production: step input { company_location_id, metafield, value } with metafield the field's JSON parsed ([doc], wave 2); the new metafield stays, the old one goes.",
+      "tags": [
+        "metafields"
+      ],
+      "request": {
+        "mode": "production",
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::order_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::admin::add_company_location_metafield\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"company_location_id\",\"value\":\"gid://shopify/CompanyLocation/1\"},{\"config_field_id\":\"metafield\",\"value\":\"{\\\"namespace\\\":\\\"custom\\\",\\\"key\\\":\\\"eta\\\",\\\"type\\\":\\\"single_line_text_field\\\"}\"},{\"config_field_id\":\"value\",\"value\":\"{{ order.name }}\"}]},{\"step_id\":\"3\",\"task_id\":\"shopify::admin::remove_company_location_metafield\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"company_location_id\",\"value\":\"gid://shopify/CompanyLocation/1\"},{\"config_field_id\":\"metafield\",\"value\":\"{\\\"namespace\\\":\\\"custom\\\",\\\"key\\\":\\\"old\\\",\\\"type\\\":\\\"single_line_text_field\\\"}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"},{\"from_step_id\":\"2\",\"from_port_id\":\"output\",\"to_step_id\":\"3\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z",
+          "orders": [
+            {
+              "id": "gid://shopify/Order/1",
+              "name": "#1",
+              "tags": []
+            }
+          ],
+          "companies": [
+            {
+              "id": "gid://shopify/Company/1",
+              "name": "Acme"
+            }
+          ],
+          "companyLocations": [
+            {
+              "id": "gid://shopify/CompanyLocation/1",
+              "companyId": "gid://shopify/Company/1",
+              "metafields": {
+                "custom.old": {
+                  "value": "x",
+                  "type": "single_line_text_field"
+                }
+              }
+            }
+          ]
+        },
+        "event": {
+          "order": {
+            "id": "gid://shopify/Order/1",
+            "name": "#1"
+          },
+          "at": "2026-11-22T12:00:00Z"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/?stepId=2/input",
+            "value": {
+              "company_location_id": "gid://shopify/CompanyLocation/1",
+              "metafield": {
+                "namespace": "custom",
+                "key": "eta",
+                "type": "single_line_text_field"
+              },
+              "value": "#1"
+            }
+          },
+          {
+            "at": "trace/?stepId=3/input",
+            "value": {
+              "company_location_id": "gid://shopify/CompanyLocation/1",
+              "metafield": {
+                "namespace": "custom",
+                "key": "old",
+                "type": "single_line_text_field"
+              }
+            }
+          },
+          {
+            "at": "trace/?stepId=3/output",
+            "value": null
+          },
+          {
+            "at": "endState/others/?id=gid:~1~1shopify~1CompanyLocation~11/metafields",
+            "value": {
+              "custom.eta": {
+                "value": "#1",
+                "type": "single_line_text_field"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "metafield-shop-set-remove",
+      "about": "add_shop_metafield (metafieldsSet) then remove_shop_metafield (metafieldsDelete) in production: step input { metafield, value } (no id field: the shop's id is read first) with metafield the field's JSON parsed ([doc], wave 2); the new metafield stays, the old one goes.",
+      "tags": [
+        "metafields"
+      ],
+      "request": {
+        "mode": "production",
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::order_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::admin::add_shop_metafield\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"metafield\",\"value\":\"{\\\"namespace\\\":\\\"custom\\\",\\\"key\\\":\\\"eta\\\",\\\"type\\\":\\\"single_line_text_field\\\"}\"},{\"config_field_id\":\"value\",\"value\":\"{{ order.name }}\"}]},{\"step_id\":\"3\",\"task_id\":\"shopify::admin::remove_shop_metafield\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"metafield\",\"value\":\"{\\\"namespace\\\":\\\"custom\\\",\\\"key\\\":\\\"old\\\",\\\"type\\\":\\\"single_line_text_field\\\"}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"},{\"from_step_id\":\"2\",\"from_port_id\":\"output\",\"to_step_id\":\"3\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z",
+          "orders": [
+            {
+              "id": "gid://shopify/Order/1",
+              "name": "#1",
+              "tags": []
+            }
+          ],
+          "shop": {
+            "id": "gid://shopify/Shop/1",
+            "name": "Flowcal Kit",
+            "metafields": {
+              "custom.old": {
+                "value": "x",
+                "type": "single_line_text_field"
+              }
+            }
+          }
+        },
+        "event": {
+          "order": {
+            "id": "gid://shopify/Order/1",
+            "name": "#1"
+          },
+          "at": "2026-11-22T12:00:00Z"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/?stepId=2/input",
+            "value": {
+              "metafield": {
+                "namespace": "custom",
+                "key": "eta",
+                "type": "single_line_text_field"
+              },
+              "value": "#1"
+            }
+          },
+          {
+            "at": "trace/?stepId=3/input",
+            "value": {
+              "metafield": {
+                "namespace": "custom",
+                "key": "old",
+                "type": "single_line_text_field"
+              }
+            }
+          },
+          {
+            "at": "trace/?stepId=3/output",
+            "value": null
+          },
+          {
+            "at": "endState/others/?id=gid:~1~1shopify~1Shop~11/metafields",
+            "value": {
+              "custom.eta": {
+                "value": "#1",
+                "type": "single_line_text_field"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "metafield-remove-absent",
+      "about": "remove_customer_metafield of a metafield the customer lacks: metafieldsDelete answers deletedMetafields [null] and no userError [doc; lsf the same], so the step succeeds.",
+      "tags": [
+        "metafields"
+      ],
+      "request": {
+        "mode": "production",
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::order_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::admin::remove_customer_metafield\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"customer_id\",\"value\":\"gid://shopify/Customer/1\"},{\"config_field_id\":\"metafield\",\"value\":\"{\\\"namespace\\\":\\\"custom\\\",\\\"key\\\":\\\"none\\\",\\\"type\\\":\\\"single_line_text_field\\\"}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z",
+          "orders": [
+            {
+              "id": "gid://shopify/Order/1",
+              "name": "#1",
+              "tags": []
+            }
+          ],
+          "customers": [
+            {
+              "id": "gid://shopify/Customer/1",
+              "email": "a@b.c"
+            }
+          ]
+        },
+        "event": {
+          "order": {
+            "id": "gid://shopify/Order/1",
+            "name": "#1"
+          },
+          "at": "2026-11-22T12:00:00Z"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/?stepId=2/status",
+            "value": "SUCCEEDED"
+          }
+        ]
+      }
+    },
+    {
+      "id": "metafield-wrong-type",
+      "about": "A metafield whose type is not its definition's: metafieldsSet answers the userError INVALID_TYPE (the Admin's text, seen on lsf 0.3.0 2026-11-22), which fails the step with it; the customer keeps no metafield.",
+      "tags": [
+        "metafields"
+      ],
+      "request": {
+        "mode": "production",
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::order_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::admin::add_customer_metafield\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"customer_id\",\"value\":\"gid://shopify/Customer/1\"},{\"config_field_id\":\"metafield\",\"value\":\"{\\\"namespace\\\":\\\"crm\\\",\\\"key\\\":\\\"score\\\",\\\"type\\\":\\\"single_line_text_field\\\"}\"},{\"config_field_id\":\"value\",\"value\":\"5\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z",
+          "orders": [
+            {
+              "id": "gid://shopify/Order/1",
+              "name": "#1",
+              "tags": []
+            }
+          ],
+          "customers": [
+            {
+              "id": "gid://shopify/Customer/1",
+              "email": "a@b.c"
+            }
+          ],
+          "metafieldDefinitions": [
+            {
+              "namespace": "crm",
+              "key": "score",
+              "type": "number_integer",
+              "ownerType": "CUSTOMER"
+            }
+          ]
+        },
+        "event": {
+          "order": {
+            "id": "gid://shopify/Order/1",
+            "name": "#1"
+          },
+          "at": "2026-11-22T12:00:00Z"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "FAILED"
+          },
+          {
+            "at": "trace/?stepId=2/status",
+            "value": "FAILED"
+          },
+          {
+            "at": "trace/?stepId=2/error",
+            "value": "metafieldsSet: Type 'single_line_text_field' must be consistent with the definition's type: 'number_integer'."
+          },
+          {
+            "at": "endState/customers/0/metafields",
+            "value": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "metafield-wrong-value",
+      "about": "A number_integer metafield given \"abc\": metafieldsSet answers INVALID_VALUE \"Value must be an integer.\" (lsf 0.3.0, 2026-11-22), the step fails with it.",
+      "tags": [
+        "metafields"
+      ],
+      "request": {
+        "mode": "production",
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::order_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::admin::add_customer_metafield\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"customer_id\",\"value\":\"gid://shopify/Customer/1\"},{\"config_field_id\":\"metafield\",\"value\":\"{\\\"namespace\\\":\\\"crm\\\",\\\"key\\\":\\\"score\\\",\\\"type\\\":\\\"number_integer\\\"}\"},{\"config_field_id\":\"value\",\"value\":\"abc\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z",
+          "orders": [
+            {
+              "id": "gid://shopify/Order/1",
+              "name": "#1",
+              "tags": []
+            }
+          ],
+          "customers": [
+            {
+              "id": "gid://shopify/Customer/1",
+              "email": "a@b.c"
+            }
+          ],
+          "metafieldDefinitions": [
+            {
+              "namespace": "crm",
+              "key": "score",
+              "type": "number_integer",
+              "ownerType": "CUSTOMER"
+            }
+          ]
+        },
+        "event": {
+          "order": {
+            "id": "gid://shopify/Order/1",
+            "name": "#1"
+          },
+          "at": "2026-11-22T12:00:00Z"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "FAILED"
+          },
+          {
+            "at": "trace/?stepId=2/error",
+            "value": "metafieldsSet: Value must be an integer."
+          }
+        ]
+      }
+    },
+    {
+      "id": "metafield-definition-create",
+      "about": "create_metafield_definition: step input the six fields rendered; one metafieldDefinitionCreate. The definition then holds: a product metafield of another type is refused (INVALID_TYPE); a second create of the same key is TAKEN with the Admin's text (lsf 0.3.0, 2026-11-22), which fails the step. Wave 2 [V]: the store runs this action as a generic mutation, its step input {mutation_name, argument_paths_by_id, api_version, error_on_empty_args, gid_properties, ...fields} (the wave-1 expectation, the plain fields, updated).",
+      "tags": [
+        "metafields"
+      ],
+      "request": {
+        "mode": "production",
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::order_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::admin::create_metafield_definition\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"name\",\"value\":\"ETA\"},{\"config_field_id\":\"description\",\"value\":\"For {{ order.name }}\"},{\"config_field_id\":\"namespace\",\"value\":\"custom\"},{\"config_field_id\":\"key\",\"value\":\"eta\"},{\"config_field_id\":\"owner_type\",\"value\":\"PRODUCT\"},{\"config_field_id\":\"type\",\"value\":\"number_integer\"}]},{\"step_id\":\"3\",\"task_id\":\"shopify::admin::add_product_metafield\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"product_id\",\"value\":\"gid://shopify/Product/1\"},{\"config_field_id\":\"metafield\",\"value\":\"{\\\"namespace\\\":\\\"custom\\\",\\\"key\\\":\\\"eta\\\",\\\"type\\\":\\\"number_integer\\\"}\"},{\"config_field_id\":\"value\",\"value\":\"12\"}]},{\"step_id\":\"4\",\"task_id\":\"shopify::admin::create_metafield_definition\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"name\",\"value\":\"ETA again\"},{\"config_field_id\":\"namespace\",\"value\":\"custom\"},{\"config_field_id\":\"key\",\"value\":\"eta\"},{\"config_field_id\":\"owner_type\",\"value\":\"PRODUCT\"},{\"config_field_id\":\"type\",\"value\":\"number_integer\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"},{\"from_step_id\":\"2\",\"from_port_id\":\"output\",\"to_step_id\":\"3\",\"to_port_id\":\"input\"},{\"from_step_id\":\"3\",\"from_port_id\":\"output\",\"to_step_id\":\"4\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z",
+          "orders": [
+            {
+              "id": "gid://shopify/Order/1",
+              "name": "#1",
+              "tags": []
+            }
+          ],
+          "products": [
+            {
+              "id": "gid://shopify/Product/1",
+              "title": "Cap",
+              "status": "ACTIVE"
+            }
+          ]
+        },
+        "event": {
+          "order": {
+            "id": "gid://shopify/Order/1",
+            "name": "#1"
+          },
+          "at": "2026-11-22T12:00:00Z"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "FAILED"
+          },
+          {
+            "at": "trace/?stepId=2/input",
+            "value": {
+              "mutation_name": "metafieldDefinitionCreate",
+              "argument_paths_by_id": {
+                "name": "definition.name",
+                "description": "definition.description",
+                "namespace": "definition.namespace",
+                "key": "definition.key",
+                "owner_type": "definition.ownerType",
+                "type": "definition.type"
+              },
+              "api_version": "2026-10",
+              "error_on_empty_args": [],
+              "gid_properties": [],
+              "name": "ETA",
+              "description": "For #1",
+              "namespace": "custom",
+              "key": "eta",
+              "owner_type": "PRODUCT",
+              "type": "number_integer"
+            }
+          },
+          {
+            "at": "trace/?stepId=2/status",
+            "value": "SUCCEEDED"
+          },
+          {
+            "at": "trace/?stepId=3/status",
+            "value": "SUCCEEDED"
+          },
+          {
+            "at": "trace/?stepId=4/error",
+            "value": "metafieldDefinitionCreate: Key is in use for Product metafields on the 'custom' namespace."
+          },
+          {
+            "at": "endState/others/?id=gid:~1~1shopify~1Product~11/metafields/custom.eta",
+            "value": {
+              "value": "12",
+              "type": "number_integer"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "metafield-definition-then-wrong-type",
+      "about": "A definition created by create_metafield_definition refuses a metafield of another type on its owner type (INVALID_TYPE).",
+      "tags": [
+        "metafields"
+      ],
+      "request": {
+        "mode": "production",
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::order_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::admin::create_metafield_definition\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"name\",\"value\":\"ETA\"},{\"config_field_id\":\"namespace\",\"value\":\"custom\"},{\"config_field_id\":\"key\",\"value\":\"eta\"},{\"config_field_id\":\"owner_type\",\"value\":\"PRODUCT\"},{\"config_field_id\":\"type\",\"value\":\"number_integer\"}]},{\"step_id\":\"3\",\"task_id\":\"shopify::admin::add_product_metafield\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"product_id\",\"value\":\"gid://shopify/Product/1\"},{\"config_field_id\":\"metafield\",\"value\":\"{\\\"namespace\\\":\\\"custom\\\",\\\"key\\\":\\\"eta\\\",\\\"type\\\":\\\"single_line_text_field\\\"}\"},{\"config_field_id\":\"value\",\"value\":\"May\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"},{\"from_step_id\":\"2\",\"from_port_id\":\"output\",\"to_step_id\":\"3\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z",
+          "orders": [
+            {
+              "id": "gid://shopify/Order/1",
+              "name": "#1",
+              "tags": []
+            }
+          ],
+          "products": [
+            {
+              "id": "gid://shopify/Product/1",
+              "title": "Cap",
+              "status": "ACTIVE"
+            }
+          ]
+        },
+        "event": {
+          "order": {
+            "id": "gid://shopify/Order/1",
+            "name": "#1"
+          },
+          "at": "2026-11-22T12:00:00Z"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "FAILED"
+          },
+          {
+            "at": "trace/?stepId=3/error",
+            "value": "metafieldsSet: Type 'single_line_text_field' must be consistent with the definition's type: 'number_integer'."
+          }
+        ]
+      }
+    },
+    {
+      "id": "note-company",
+      "about": "update_company_note: step input { company_id, note } [doc]; one companyUpdate(companyId, input: { note }); the note is replaced. Wave 2 [V]: the store runs this action as a generic mutation, its step input {mutation_name, argument_paths_by_id, api_version, error_on_empty_args, gid_properties, ...fields} (the wave-1 expectation, the plain fields, updated).",
+      "tags": [
+        "notes"
+      ],
+      "request": {
+        "mode": "production",
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::order_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::admin::update_company_note\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"company_id\",\"value\":\"gid://shopify/Company/1\"},{\"config_field_id\":\"note\",\"value\":\"Ordered {{ order.name }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z",
+          "orders": [
+            {
+              "id": "gid://shopify/Order/1",
+              "name": "#1",
+              "tags": []
+            }
+          ],
+          "companies": [
+            {
+              "id": "gid://shopify/Company/1",
+              "name": "Acme",
+              "note": "old"
+            }
+          ]
+        },
+        "event": {
+          "order": {
+            "id": "gid://shopify/Order/1",
+            "name": "#1"
+          },
+          "at": "2026-11-22T12:00:00Z"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/?stepId=2/input",
+            "value": {
+              "mutation_name": "companyUpdate",
+              "argument_paths_by_id": {
+                "company_id": "companyId",
+                "note": "input.note"
+              },
+              "api_version": "2026-10",
+              "error_on_empty_args": [
+                "company_id"
+              ],
+              "gid_properties": [
+                "company_id"
+              ],
+              "company_id": "gid://shopify/Company/1",
+              "note": "Ordered #1"
+            }
+          },
+          {
+            "at": "endState/others/?id=gid:~1~1shopify~1Company~11/note",
+            "value": "Ordered #1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "note-order",
+      "about": "update_order_note: step input { order_id, note } [doc]; one orderUpdate(input: { id, note }). The end state lists no order note: note-order-customer-readback reads it back. Wave 2 [V]: the store runs this action as a generic mutation, its step input {mutation_name, argument_paths_by_id, api_version, error_on_empty_args, gid_properties, ...fields} (the wave-1 expectation, the plain fields, updated).",
+      "tags": [
+        "notes"
+      ],
+      "request": {
+        "mode": "production",
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::order_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::admin::update_order_note\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"order_id\",\"value\":\"gid://shopify/Order/1\"},{\"config_field_id\":\"note\",\"value\":\"Seen {{ order.name }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z",
+          "orders": [
+            {
+              "id": "gid://shopify/Order/1",
+              "name": "#1",
+              "tags": []
+            }
+          ]
+        },
+        "event": {
+          "order": {
+            "id": "gid://shopify/Order/1",
+            "name": "#1"
+          },
+          "at": "2026-11-22T12:00:00Z"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/?stepId=2/input",
+            "value": {
+              "mutation_name": "orderUpdate",
+              "argument_paths_by_id": {
+                "order_id": "input.id",
+                "note": "input.note"
+              },
+              "api_version": "2026-10",
+              "error_on_empty_args": [
+                "order_id"
+              ],
+              "gid_properties": [
+                "order_id"
+              ],
+              "order_id": "gid://shopify/Order/1",
+              "note": "Seen #1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "note-customer",
+      "about": "update_customer_note: step input { customer_id, note } [doc]; one customerUpdate(input: { id, note }). The end state lists no customer note: note-order-customer-readback reads it back.",
+      "tags": [
+        "notes"
+      ],
+      "request": {
+        "mode": "production",
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::order_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::admin::update_customer_note\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"customer_id\",\"value\":\"gid://shopify/Customer/1\"},{\"config_field_id\":\"note\",\"value\":\"Seen {{ order.name }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z",
+          "orders": [
+            {
+              "id": "gid://shopify/Order/1",
+              "name": "#1",
+              "tags": []
+            }
+          ],
+          "customers": [
+            {
+              "id": "gid://shopify/Customer/1",
+              "email": "a@b.c"
+            }
+          ]
+        },
+        "event": {
+          "order": {
+            "id": "gid://shopify/Order/1",
+            "name": "#1"
+          },
+          "at": "2026-11-22T12:00:00Z"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/?stepId=2/input",
+            "value": {
+              "customer_id": "gid://shopify/Customer/1",
+              "note": "Seen #1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "note-order-readback",
+      "kind": "scenario",
+      "about": "update_order_note run by a customer_created workflow; a later order_created workflow loads the order from the store and logs {{ order.note }}: the note written.",
+      "tags": [
+        "notes"
+      ],
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z",
+            "orders": [
+              {
+                "id": "gid://shopify/Order/1",
+                "name": "#1",
+                "tags": []
+              }
+            ],
+            "customers": [
+              {
+                "id": "gid://shopify/Customer/1",
+                "email": "a@b.c"
+              }
+            ]
+          },
+          "workflows": [
+            "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::customer_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::admin::update_order_note\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"order_id\",\"value\":\"gid://shopify/Order/1\"},{\"config_field_id\":\"note\",\"value\":\"Seen {{ customer.email }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+            "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::order_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"note={{ order.note }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "trigger": "shopify::admin::customer_created",
+              "id": "gid://shopify/Customer/1"
+            },
+            {
+              "at": "2026-11-22T12:02:00Z",
+              "trigger": "shopify::admin::order_created",
+              "id": "gid://shopify/Order/1"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/#",
+            "value": 2
+          },
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/1/trace/1/output/message",
+            "value": "note=Seen a@b.c"
+          }
+        ]
+      }
+    },
+    {
+      "id": "note-customer-readback",
+      "kind": "scenario",
+      "about": "update_customer_note run by an order_created workflow; a later customer_created workflow loads the customer and logs {{ customer.note }}: the note written.",
+      "tags": [
+        "notes"
+      ],
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z",
+            "orders": [
+              {
+                "id": "gid://shopify/Order/1",
+                "name": "#1",
+                "tags": []
+              }
+            ],
+            "customers": [
+              {
+                "id": "gid://shopify/Customer/1",
+                "email": "a@b.c"
+              }
+            ]
+          },
+          "workflows": [
+            "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::order_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::admin::update_customer_note\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"customer_id\",\"value\":\"gid://shopify/Customer/1\"},{\"config_field_id\":\"note\",\"value\":\"Bought {{ order.name }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+            "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::customer_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"note={{ customer.note }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "trigger": "shopify::admin::order_created",
+              "id": "gid://shopify/Order/1"
+            },
+            {
+              "at": "2026-11-22T12:02:00Z",
+              "trigger": "shopify::admin::customer_created",
+              "id": "gid://shopify/Customer/1"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/#",
+            "value": 2
+          },
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/1/trace/1/output/message",
+            "value": "note=Bought #1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "metafield-order-store-readback",
+      "kind": "store",
+      "about": "The order's metafields through the calls add_order_metafield and remove_order_metafield make (metafieldsSet, metafieldsDelete), read back by a query: the same on the fixture store and on lsf.",
+      "tags": [
+        "metafields"
+      ],
+      "request": {
+        "store": {
+          "now": "2026-11-22T12:00:00Z",
+          "orders": [
+            {
+              "id": "gid://shopify/Order/1",
+              "name": "#1",
+              "tags": [],
+              "metafields": {
+                "custom.old": {
+                  "value": "x",
+                  "type": "single_line_text_field"
+                }
+              }
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "metafieldsSet",
+            "args": [
+              {
+                "ownerId": "gid://shopify/Order/1",
+                "namespace": "custom",
+                "key": "eta",
+                "type": "single_line_text_field",
+                "value": "#1"
+              }
+            ]
+          },
+          {
+            "op": "metafieldsDelete",
+            "args": {
+              "metafields": [
+                {
+                  "ownerId": "gid://shopify/Order/1",
+                  "namespace": "custom",
+                  "key": "old"
+                }
+              ]
+            }
+          },
+          {
+            "op": "query",
+            "args": {
+              "query": "query($id: ID!) { order(id: $id) { metafields(first: 10) { nodes { namespace key value type } } } }",
+              "variables": {
+                "id": "gid://shopify/Order/1"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "results/0/userErrors",
+            "value": []
+          },
+          {
+            "at": "results/1/userErrors",
+            "value": []
+          },
+          {
+            "at": "results/2/order/metafields/nodes",
+            "value": [
+              {
+                "namespace": "custom",
+                "key": "eta",
+                "value": "#1",
+                "type": "single_line_text_field"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

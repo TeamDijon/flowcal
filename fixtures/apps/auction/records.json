@@ -1,0 +1,5 @@
+{
+  "now": "2026-12-01T09:00:00Z",
+  "shop": { "id": "gid://shopify/Shop/1", "name": "Flowcal", "myshopifyDomain": "flowcal.myshopify.com" },
+  "customers": [{ "id": "gid://shopify/Customer/1234567", "email": "ada@example.com", "tags": [] }]
+}

@@ -1,0 +1,2399 @@
+{
+  "about": "The resources family (wave 1c): resource triggers (crates/flowcal/src/tasks/triggers/resources.rs), product and customer actions (tasks/products.rs), company location actions (tasks/companies.rs), Get data on every resource (tasks/fetch.rs). Rows: notes/fidelity/resources.md.",
+  "kind": "scenario",
+  "tags": [
+    "resources"
+  ],
+  "cases": [
+    {
+      "id": "product-added-update-status",
+      "about": "product_added fired on a product in the store; its env holds what the workflow reads (id); update_product_status renders {product_id, status} and productUpdate sets the status [doc: Flow help, Update product status; Admin productUpdate]. Same on lsf (the product seeded through productCreate). Wave 2 [V]: the store runs this action as a generic mutation, its step input {mutation_name, argument_paths_by_id, api_version, error_on_empty_args, gid_properties, ...fields} (the wave-1 expectation, the plain fields, updated). The trigger output adds productId [V wave 2: <name>Id beside the env, every stepruns file].",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z",
+            "shop": {
+              "id": "gid://shopify/Shop/1",
+              "myshopifyDomain": "kit-shop.myshopify.com"
+            },
+            "products": [
+              {
+                "id": "gid://shopify/Product/201",
+                "title": "Mug",
+                "status": "DRAFT",
+                "tags": [
+                  "mug"
+                ]
+              }
+            ]
+          },
+          "workflows": [
+            "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::product_added\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::admin::update_product_status\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"product_id\",\"value\":\"{{ product.id }}\"},{\"config_field_id\":\"status\",\"value\":\"ACTIVE\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "trigger": "shopify::admin::product_added",
+              "id": "gid://shopify/Product/201"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/#",
+            "value": 1
+          },
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/0/output",
+            "value": {
+              "product": {
+                "id": "gid://shopify/Product/201"
+              },
+              "productId": "gid://shopify/Product/201",
+              "shop": {
+                "myshopifyDomain": "kit-shop.myshopify.com"
+              },
+              "shopDomain": "kit-shop.myshopify.com"
+            }
+          },
+          {
+            "at": "runs/0/trace/1/input",
+            "value": {
+              "mutation_name": "productUpdate",
+              "argument_paths_by_id": {
+                "product_id": "input.id",
+                "status": "input.status"
+              },
+              "api_version": "2026-10",
+              "error_on_empty_args": [
+                "product_id"
+              ],
+              "gid_properties": [
+                "product_id"
+              ],
+              "product_id": "gid://shopify/Product/201",
+              "status": "ACTIVE"
+            }
+          },
+          {
+            "at": "endState/others/?id=gid:~1~1shopify~1Product~1201/status",
+            "value": "ACTIVE"
+          }
+        ]
+      }
+    },
+    {
+      "id": "collection-created-direct",
+      "about": "collection_created fired on a collection in the store: env `collection` (the catalogue's return field), loaded with the fields read; Log output prints collection.title. Same on lsf.",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z",
+            "collections": [
+              {
+                "id": "gid://shopify/Collection/301",
+                "title": "Summer"
+              }
+            ]
+          },
+          "workflows": [
+            "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::collection_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ collection.title }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "trigger": "shopify::admin::collection_created",
+              "id": "gid://shopify/Collection/301"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": {
+              "message": "Summer"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "draft-order-created-direct",
+      "about": "draft_order_created fired on a draftOrder in the store: env `draftOrder` (the catalogue's return field), loaded with the fields read; Log output prints draftOrder.id. Same on lsf.",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z",
+            "draftOrders": [
+              {
+                "id": "gid://shopify/DraftOrder/401",
+                "tags": [
+                  "vip"
+                ]
+              }
+            ]
+          },
+          "workflows": [
+            "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::draft_order_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ draftOrder.id }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "trigger": "shopify::admin::draft_order_created",
+              "id": "gid://shopify/DraftOrder/401"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": {
+              "message": "gid://shopify/DraftOrder/401"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "company-created-direct",
+      "about": "company_created fired on a company in the store: env `company` (the catalogue's return field), loaded with the fields read; Log output prints company.name. Same on lsf.",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z",
+            "companies": [
+              {
+                "id": "gid://shopify/Company/501",
+                "name": "Acme"
+              }
+            ]
+          },
+          "workflows": [
+            "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::company_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ company.name }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "trigger": "shopify::admin::company_created",
+              "id": "gid://shopify/Company/501"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": {
+              "message": "Acme"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "product-added-by-mutation",
+      "tags": [
+        "lsf-only"
+      ],
+      "about": "productCreate in the timeline fires product_added on the record it answers [doc: the trigger's Admin event]; lsf only (the fixture store does not model productCreate).",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z"
+          },
+          "workflows": [
+            "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::product_added\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ product.title }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "mutation": "productCreate",
+              "variables": {
+                "product": {
+                  "id": "gid://shopify/Product/601",
+                  "title": "Lamp",
+                  "status": "ACTIVE"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/#",
+            "value": 1
+          },
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": {
+              "message": "Lamp"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "collection-created-by-mutation",
+      "tags": [
+        "lsf-only"
+      ],
+      "about": "collectionCreate in the timeline fires collection_created on the record it answers [doc: the trigger's Admin event]; lsf only (the fixture store does not model collectionCreate).",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z"
+          },
+          "workflows": [
+            "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::collection_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ collection.title }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "mutation": "collectionCreate",
+              "variables": {
+                "collection": {
+                  "id": "gid://shopify/Collection/602",
+                  "title": "Autumn"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/#",
+            "value": 1
+          },
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": {
+              "message": "Autumn"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "draft-order-created-by-mutation",
+      "tags": [
+        "lsf-only"
+      ],
+      "about": "draftOrderCreate in the timeline fires draft_order_created on the record it answers [doc: the trigger's Admin event]; lsf only (the fixture store does not model draftOrderCreate).",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z"
+          },
+          "workflows": [
+            "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::draft_order_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ draftOrder.email }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "mutation": "draftOrderCreate",
+              "variables": {
+                "input": {
+                  "id": "gid://shopify/DraftOrder/603",
+                  "email": "d@b.c",
+                  "lineItems": [
+                    {
+                      "title": "Line",
+                      "quantity": 1,
+                      "originalUnitPrice": "2.00"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/#",
+            "value": 1
+          },
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": {
+              "message": "d@b.c"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "company-created-by-mutation",
+      "tags": [
+        "lsf-only"
+      ],
+      "about": "companyCreate in the timeline fires company_created on the record it answers [doc: the trigger's Admin event]; lsf only (the fixture store does not model companyCreate).",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z"
+          },
+          "workflows": [
+            "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::company_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ company.name }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "mutation": "companyCreate",
+              "variables": {
+                "input": {
+                  "id": "gid://shopify/Company/604",
+                  "company": {
+                    "name": "Globex"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/#",
+            "value": 1
+          },
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": {
+              "message": "Globex"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "inventory-item-created-event",
+      "kind": "run",
+      "about": "inventory_item_created: env keys from the catalogue's return fields (inventoryItem) [V tasks.json 2026-11-22]; an event carrying the resource is taken as given; the trigger's step input is its params, the return fields in snake case with a resource as <name>_id [V wave 2 runs/trig-*.stepruns.json] (wave 1 guessed null).",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::inventory_item_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ inventoryItem.sku }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "inventoryItem": {
+            "id": "gid://shopify/InventoryItem/1",
+            "sku": "MUG-1"
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "inventory_item_id": "gid://shopify/InventoryItem/1"
+            }
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "MUG-1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "customer-payment-method-create-event",
+      "kind": "run",
+      "about": "customer_payment_method_create: env keys from the catalogue's return fields (customerPaymentMethod) [V tasks.json 2026-11-22]; an event carrying the resource is taken as given; the trigger's step input is its params, the return fields in snake case with a resource as <name>_id [V wave 2 runs/trig-*.stepruns.json] (wave 1 guessed null).",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::customer_payment_method_create\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ customerPaymentMethod.customer.email }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "customerPaymentMethod": {
+            "id": "gid://shopify/CustomerPaymentMethod/abc",
+            "revokedAt": null,
+            "customer": {
+              "email": "p@b.c"
+            }
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "customer_payment_method_id": "gid://shopify/CustomerPaymentMethod/abc"
+            }
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "p@b.c"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "automatic-discount-created-event",
+      "kind": "run",
+      "about": "automatic_discount_created: env keys from the catalogue's return fields (discount) [V tasks.json 2026-11-22]; an event carrying the resource is taken as given; the trigger's step input is its params, the return fields in snake case with a resource as <name>_id [V wave 2 runs/trig-*.stepruns.json] (wave 1 guessed null).",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::automatic_discount_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ discount.automaticDiscount.title }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "discount": {
+            "id": "gid://shopify/DiscountAutomaticNode/1",
+            "automaticDiscount": {
+              "title": "Ten off"
+            }
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "discount_id": "gid://shopify/DiscountAutomaticNode/1"
+            }
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "Ten off"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "discount-code-created-event",
+      "kind": "run",
+      "about": "discount_code_created: env keys from the catalogue's return fields (discount) [V tasks.json 2026-11-22]; an event carrying the resource is taken as given; the trigger's step input is its params, the return fields in snake case with a resource as <name>_id [V wave 2 runs/trig-*.stepruns.json] (wave 1 guessed null).",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::discount_code_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ discount.codeDiscount.title }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "discount": {
+            "id": "gid://shopify/DiscountCodeNode/1",
+            "codeDiscount": {
+              "title": "WELCOME"
+            }
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "discount_id": "gid://shopify/DiscountCodeNode/1"
+            }
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "WELCOME"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "company-contact-created-event",
+      "kind": "run",
+      "about": "company_contact_created: env keys from the catalogue's return fields (companyContact) [V tasks.json 2026-11-22]; an event carrying the resource is taken as given; the trigger's step input is its params, the return fields in snake case with a resource as <name>_id [V wave 2 runs/trig-*.stepruns.json] (wave 1 guessed null).",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::company_contact_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ companyContact.customer.email }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "companyContact": {
+            "id": "gid://shopify/CompanyContact/1",
+            "customer": {
+              "email": "b2b@b.c"
+            }
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "company_contact_id": "gid://shopify/CompanyContact/1"
+            }
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "b2b@b.c"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "company-location-created-event",
+      "kind": "run",
+      "about": "company_location_created: env keys from the catalogue's return fields (companyLocation) [V tasks.json 2026-11-22]; an event carrying the resource is taken as given; the trigger's step input is its params, the return fields in snake case with a resource as <name>_id [V wave 2 runs/trig-*.stepruns.json] (wave 1 guessed null).",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::company_location_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ companyLocation.name }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "companyLocation": {
+            "id": "gid://shopify/CompanyLocation/1",
+            "name": "HQ"
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "company_location_id": "gid://shopify/CompanyLocation/1"
+            }
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "HQ"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "selling-plan-group-created-event",
+      "kind": "run",
+      "about": "selling_plan_group_created: env keys from the catalogue's return fields (sellingPlanGroup) [V tasks.json 2026-11-22]; an event carrying the resource is taken as given; the trigger's step input is its params, the return fields in snake case with a resource as <name>_id [V wave 2 runs/trig-*.stepruns.json] (wave 1 guessed null).",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::selling_plan_group_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ sellingPlanGroup.name }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "sellingPlanGroup": {
+            "id": "gid://shopify/SellingPlanGroup/1",
+            "name": "Preorder"
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "selling_plan_group_id": "gid://shopify/SellingPlanGroup/1"
+            }
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "Preorder"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "subscription-contract-created-event",
+      "kind": "run",
+      "about": "subscription_contract_created: env keys from the catalogue's return fields (subscriptionContract, customer) [V tasks.json 2026-11-22]; an event carrying the resource is taken as given; the trigger's step input is its params, the return fields in snake case with a resource as <name>_id [V wave 2 runs/trig-*.stepruns.json] (wave 1 guessed null).",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::subscription_contract_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ subscriptionContract.status }} {{ customer.email }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "subscriptionContract": {
+            "id": "gid://shopify/SubscriptionContract/1",
+            "status": "ACTIVE"
+          },
+          "customer": {
+            "email": "s@b.c"
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "subscription_contract_id": "gid://shopify/SubscriptionContract/1"
+            }
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "ACTIVE s@b.c"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "dispute-created-event",
+      "kind": "run",
+      "about": "dispute_created: env keys from the catalogue's return fields (dispute) [V tasks.json 2026-11-22]; an event carrying the resource is taken as given; the trigger's step input is its params, the return fields in snake case with a resource as <name>_id [V wave 2 runs/trig-*.stepruns.json] (wave 1 guessed null).",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::dispute_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ dispute.reasonDetails.reason }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "dispute": {
+            "id": "gid://shopify/ShopifyPaymentsDispute/1",
+            "reasonDetails": {
+              "reason": "FRAUDULENT"
+            }
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "dispute_id": "gid://shopify/ShopifyPaymentsDispute/1"
+            }
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "FRAUDULENT"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "payment-schedule-due-event",
+      "kind": "run",
+      "about": "payment_schedule_due: env keys from the catalogue's return fields (paymentSchedule) [V tasks.json 2026-11-22]; an event carrying the resource is taken as given; the trigger's step input is its params, the return fields in snake case with a resource as <name>_id [V wave 2 runs/trig-*.stepruns.json] (wave 1 guessed null).",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::payment_schedule_due\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ paymentSchedule.dueAt }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "paymentSchedule": {
+            "id": "gid://shopify/PaymentSchedule/1",
+            "dueAt": "2026-12-01T00:00:00Z"
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "payment_schedule_id": "gid://shopify/PaymentSchedule/1"
+            }
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "2026-12-01T00:00:00Z"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "collection-created-event-published-at",
+      "kind": "run",
+      "about": "collection_created: env keys from the catalogue's return fields (collection, publishedAt) [V tasks.json 2026-11-22]; an event carrying the resource is taken as given; the trigger's step input is its params, the return fields in snake case with a resource as <name>_id [V wave 2 runs/trig-*.stepruns.json] (wave 1 guessed null).",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::collection_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ collection.title }} {{ publishedAt }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "collection": {
+            "id": "gid://shopify/Collection/9",
+            "title": "Winter"
+          },
+          "publishedAt": "2026-11-22T11:00:00Z"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "collection_id": "gid://shopify/Collection/9",
+              "published_at": "2026-11-22T11:00:00Z"
+            }
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "Winter 2026-11-22T11:00:00Z"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "customer-tags-added-mem",
+      "kind": "run",
+      "tags": [],
+      "about": "customer_tags_added: catalogued since wave 2's refresh (return fields Customer, Tags) [V tasks.json 2026-11-22]; env customer and tags; fired directly. (Id kept from wave 1's [mem] case.)",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::customer_tags_added\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ customer.email }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "customer": {
+            "id": "gid://shopify/Customer/1",
+            "email": "t@b.c"
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "t@b.c"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "order-tags-added-not-native",
+      "kind": "run",
+      "tags": [],
+      "about": "order_tags_added is not a Flow task: the refreshed catalogue (205 tasks, 2026-11-22) lists none; only an uninstalled app (Workflow Companion) has a task with that label under a uuid id. Not covered, never a pass (wave 1 registered it from memory).",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::order_tags_added\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ order.name }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "order": {
+            "id": "gid://shopify/Order/1",
+            "name": "#1001"
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "kind": "not_covered",
+          "includes": "order_tags_added"
+        }
+      }
+    },
+    {
+      "id": "product-tags-added-not-native",
+      "kind": "run",
+      "tags": [],
+      "about": "product_tags_added is not a Flow task: the refreshed catalogue (205 tasks, 2026-11-22) lists none; only an uninstalled app (Workflow Companion) has a task with that label under a uuid id. Not covered, never a pass (wave 1 registered it from memory).",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::product_tags_added\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ product.title }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "product": {
+            "id": "gid://shopify/Product/1",
+            "title": "Cap"
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "kind": "not_covered",
+          "includes": "product_tags_added"
+        }
+      }
+    },
+    {
+      "id": "product-status-updated-mem",
+      "kind": "run",
+      "tags": [],
+      "about": "product_status_updated: catalogued since wave 2's refresh (return fields Product, Old Status -> env oldStatus) [V tasks.json 2026-11-22; V wave 2 runs/trig-product-status-updated.stepruns.json]. (Id kept from wave 1's [mem] case.)",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::product_status_updated\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ product.status }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "product": {
+            "id": "gid://shopify/Product/1",
+            "status": "ARCHIVED"
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "ARCHIVED"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "inventory-quantity-changed-event",
+      "kind": "run",
+      "tags": [],
+      "about": "inventory_quantity_changed: return fields Product, Product Variant, Inventory Quantity Prior [V tasks.json 2026-11-22] -> env product, productVariant, inventoryQuantityPrior; step input {product_id, product_variant_id, inventory_quantity_prior} [V wave 2 runs/trig-inventory-quantity-changed.stepruns.json]. The event carries the resources. (Wave 1's [mem] top-level inventoryQuantity is not Flow's.)",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::inventory_quantity_changed\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ product.id }} {{ productVariant.sku }} {{ productVariant.inventoryQuantity }} {{ inventoryQuantityPrior }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "product": {
+            "id": "gid://shopify/Product/9"
+          },
+          "productVariant": {
+            "id": "gid://shopify/ProductVariant/1",
+            "sku": "CAP-1",
+            "inventoryQuantity": 0
+          },
+          "inventoryQuantityPrior": 3
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "product_id": "gid://shopify/Product/9",
+              "product_variant_id": "gid://shopify/ProductVariant/1",
+              "inventory_quantity_prior": 3
+            }
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "gid://shopify/Product/9 CAP-1 0 3"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "metaobject-created-its-type",
+      "kind": "run",
+      "about": "metaobject_created listens to one definition (config field `type`, required [V tasks.json]); an entry of that type runs the workflow; env `metaobject` [I: the catalogue lists no return field].",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::metaobject_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[{\"config_field_id\":\"type\",\"value\":\"designer\"}]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ metaobject.handle }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "metaobject": {
+            "id": "gid://shopify/Metaobject/1",
+            "type": "designer",
+            "handle": "ada"
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "ada"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "metaobject-created-other-type",
+      "kind": "run",
+      "about": "An entry of another definition does not start the workflow on Flow [doc]; Flowcal cannot skip a run from the trigger, so it says not covered (never a pass).",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::metaobject_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[{\"config_field_id\":\"type\",\"value\":\"designer\"}]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ metaobject.handle }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "metaobject": {
+            "id": "gid://shopify/Metaobject/2",
+            "type": "faq",
+            "handle": "q1"
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "kind": "not_covered",
+          "includes": "listens to designer"
+        }
+      }
+    },
+    {
+      "id": "draft-order-deleted-direct",
+      "about": "draft_order_deleted: env draftOrderId (ID!) and draftOrderLegacyResourceId (UnsignedInt64, a string in the Admin API [doc]) from the deleted id, no store read [V tasks.json for the names].",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z"
+          },
+          "workflows": [
+            "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::draft_order_deleted\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ draftOrderId }} {{ draftOrderLegacyResourceId }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "trigger": "shopify::admin::draft_order_deleted",
+              "id": "gid://shopify/DraftOrder/77"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": {
+              "message": "gid://shopify/DraftOrder/77 77"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "delete-customer",
+      "tags": [
+        "lsf-only"
+      ],
+      "about": "delete_customer renders {customer_id} and runs customerDelete(input: {id}) [doc]; the customer leaves the store. lsf only (the fixture store does not model customerDelete). Wave 2 [V]: the store runs this action as a generic mutation, its step input {mutation_name, argument_paths_by_id, api_version, error_on_empty_args, gid_properties, ...fields} (the wave-1 expectation, the plain fields, updated).",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z",
+            "customers": [
+              {
+                "id": "gid://shopify/Customer/701",
+                "email": "gone@b.c"
+              }
+            ]
+          },
+          "workflows": [
+            "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::customer_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::admin::delete_customer\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"customer_id\",\"value\":\"{{ customer.id }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "trigger": "shopify::admin::customer_created",
+              "id": "gid://shopify/Customer/701"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/input",
+            "value": {
+              "mutation_name": "customerDelete",
+              "argument_paths_by_id": {
+                "customer_id": "input.id"
+              },
+              "api_version": "2026-10",
+              "error_on_empty_args": [
+                "customer_id"
+              ],
+              "gid_properties": [
+                "customer_id"
+              ],
+              "customer_id": "gid://shopify/Customer/701"
+            }
+          },
+          {
+            "at": "endState/customers/#",
+            "value": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "add-product-to-collections-test-run",
+      "kind": "run",
+      "about": "add_product_to_collection (v1.0): `collection_id` (\"Collections\") is a list; in a test run the write is stubbed: SUCCEEDED, input rendered {product_id, collection_id: [..]} [I], output null. Production: collectionAddProducts per collection, which neither store models yet (lsf 0.3.0 lacks it). Wave 2 [V]: the store runs this action as a generic mutation, its step input {mutation_name, argument_paths_by_id, api_version, error_on_empty_args, gid_properties, ...fields} (the wave-1 expectation, the plain fields, updated). The Collections field stays its JSON text in the step input [V wave 2 runs/res-product].",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::product_added\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::admin::add_product_to_collection\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"product_id\",\"value\":\"{{ product.id }}\"},{\"config_field_id\":\"collection_id\",\"value\":\"[\\\"gid://shopify/Collection/1\\\",\\\"gid://shopify/Collection/2\\\"]\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "product": {
+            "id": "gid://shopify/Product/5"
+          }
+        },
+        "mode": "test"
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "trace/1/status",
+            "value": "SUCCEEDED"
+          },
+          {
+            "at": "trace/1/input",
+            "value": {
+              "mutation_name": "productUpdate",
+              "argument_paths_by_id": {
+                "product_id": "input.id",
+                "collection_id": "input.collectionsToJoin"
+              },
+              "api_version": "2026-10",
+              "error_on_empty_args": [
+                "product_id"
+              ],
+              "gid_properties": [
+                "product_id"
+              ],
+              "product_id": "gid://shopify/Product/5",
+              "collection_id": "[\"gid://shopify/Collection/1\",\"gid://shopify/Collection/2\"]"
+            }
+          },
+          {
+            "at": "trace/1/output",
+            "value": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "add-catalog-to-company-location-test-run",
+      "kind": "run",
+      "about": "add_catalog_to_company_location: a write; in a test run stubbed, its input the rendered config fields [I]; production runs catalogContextUpdate [doc], on lsf.",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::company_location_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::admin::add_catalog_to_company_location\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"catalog_id\",\"value\":\"gid://shopify/CompanyLocationCatalog/1\"},{\"config_field_id\":\"company_location_id\",\"value\":\"{{ companyLocation.id }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "companyLocation": {
+            "id": "gid://shopify/CompanyLocation/3"
+          }
+        },
+        "mode": "test"
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "trace/1/status",
+            "value": "SUCCEEDED"
+          },
+          {
+            "at": "trace/1/input",
+            "value": {
+              "catalog_id": "gid://shopify/CompanyLocationCatalog/1",
+              "company_location_id": "gid://shopify/CompanyLocation/3"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "update-company-location-checkout-to-draft-test-run",
+      "kind": "run",
+      "about": "update_company_location_checkout_to_draft: a write; in a test run stubbed, its input the rendered config fields [I]; production runs companyLocationUpdate (buyerExperienceConfiguration) [doc], on lsf.",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::company_location_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::admin::update_company_location_checkout_to_draft\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"company_location_id\",\"value\":\"{{ companyLocation.id }}\"},{\"config_field_id\":\"checkout_to_draft\",\"value\":\"true\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "companyLocation": {
+            "id": "gid://shopify/CompanyLocation/3"
+          }
+        },
+        "mode": "test"
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "trace/1/status",
+            "value": "SUCCEEDED"
+          },
+          {
+            "at": "trace/1/input",
+            "value": {
+              "company_location_id": "gid://shopify/CompanyLocation/3",
+              "checkout_to_draft": "true"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "update-company-location-editable-shipping-address-test-run",
+      "kind": "run",
+      "about": "update_company_location_editable_shipping_address: a write; in a test run stubbed, its input the rendered config fields [I]; production runs companyLocationUpdate (buyerExperienceConfiguration) [doc], on lsf.",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::company_location_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::admin::update_company_location_editable_shipping_address\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"company_location_id\",\"value\":\"{{ companyLocation.id }}\"},{\"config_field_id\":\"editable_shipping_address\",\"value\":\"false\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "companyLocation": {
+            "id": "gid://shopify/CompanyLocation/3"
+          }
+        },
+        "mode": "test"
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "trace/1/status",
+            "value": "SUCCEEDED"
+          },
+          {
+            "at": "trace/1/input",
+            "value": {
+              "company_location_id": "gid://shopify/CompanyLocation/3",
+              "editable_shipping_address": "false"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "update-company-location-payment-terms-test-run",
+      "kind": "run",
+      "about": "update_company_location_payment_terms: a write; in a test run stubbed, its input the rendered config fields [I]; production runs companyLocationUpdate (buyerExperienceConfiguration) [doc], on lsf.",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::company_location_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::admin::update_company_location_payment_terms\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"company_location_id\",\"value\":\"{{ companyLocation.id }}\"},{\"config_field_id\":\"payment_terms_template_id\",\"value\":\"gid://shopify/PaymentTermsTemplate/4\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "companyLocation": {
+            "id": "gid://shopify/CompanyLocation/3"
+          }
+        },
+        "mode": "test"
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "trace/1/status",
+            "value": "SUCCEEDED"
+          },
+          {
+            "at": "trace/1/input",
+            "value": {
+              "company_location_id": "gid://shopify/CompanyLocation/3",
+              "payment_terms_template_id": "gid://shopify/PaymentTermsTemplate/4"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "get-product-data-both-stores",
+      "about": "Get product data (fetch::products v1): the search `tag:summer`, sorted by TITLE, through Store::query (`products(first:, query:, sortKey:, reverse:)`); the output holds only the fields the workflow reads (status, title, in a For each) as on the store [V oracle day 2026-11-22, Get customer data]; the step input as customers' [V]. Same output on the fixture store and on lsf.",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z",
+            "products": [
+              {
+                "id": "gid://shopify/Product/801",
+                "title": "Hat",
+                "status": "DRAFT",
+                "tags": [
+                  "summer"
+                ]
+              },
+              {
+                "id": "gid://shopify/Product/802",
+                "title": "Cap",
+                "status": "ACTIVE",
+                "tags": [
+                  "summer",
+                  "sale"
+                ]
+              },
+              {
+                "id": "gid://shopify/Product/803",
+                "title": "Scarf",
+                "status": "ACTIVE",
+                "tags": [
+                  "winter"
+                ]
+              }
+            ]
+          },
+          "workflows": [
+            "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::flow::scheduled_time\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::fetch::products\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"query\",\"value\":\"tag:summer\"},{\"config_field_id\":\"sort_by\",\"value\":\"{\\\"sortKey\\\":\\\"TITLE\\\",\\\"order\\\":\\\"ASCENDING\\\"}\"},{\"config_field_id\":\"max_root_records\",\"value\":\"10\"}]},{\"step_id\":\"3\",\"task_id\":\"shopify::flow::foreach\",\"task_type\":\"FOREACH\",\"config_field_values\":[{\"config_field_id\":\"listpath\",\"value\":\"getProductData\"}]},{\"step_id\":\"4\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ getProductDataForeachitem.title }} {{ getProductDataForeachitem.status }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"},{\"from_step_id\":\"2\",\"from_port_id\":\"output\",\"to_step_id\":\"3\",\"to_port_id\":\"input\"},{\"from_step_id\":\"3\",\"from_port_id\":\"loop_body\",\"to_step_id\":\"4\",\"to_port_id\":\"input\"}]}}"
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "schedule": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/?stepId=2/input",
+            "value": {
+              "field_name": "products",
+              "api_version": "2026-10",
+              "query_args": {
+                "sortKey": "TITLE",
+                "reverse": false,
+                "query": "tag:summer"
+              },
+              "max_root_records": 10
+            }
+          },
+          {
+            "at": "runs/0/trace/?stepId=2/output",
+            "value": [
+              {
+                "status": "ACTIVE",
+                "title": "Cap"
+              },
+              {
+                "status": "DRAFT",
+                "title": "Hat"
+              }
+            ]
+          },
+          {
+            "at": "runs/0/trace/?stepId=4/output",
+            "value": {
+              "message": "Cap ACTIVE"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "get-draft-order-data-both-stores",
+      "about": "Get draft order data (fetch::draft_orders): `tag:vip`, nothing read but the list itself: the output keeps `id` only [I, as Get customer data with no field read]. Same on both stores.",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z",
+            "draftOrders": [
+              {
+                "id": "gid://shopify/DraftOrder/901",
+                "tags": [
+                  "vip"
+                ]
+              },
+              {
+                "id": "gid://shopify/DraftOrder/902",
+                "tags": []
+              }
+            ]
+          },
+          "workflows": [
+            "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::flow::scheduled_time\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::fetch::draft_orders\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"query\",\"value\":\"tag:vip\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "schedule": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": [
+              {
+                "id": "gid://shopify/DraftOrder/901"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "get-data-abandoned-checkouts-query",
+      "tags": [
+        "lsf-only"
+      ],
+      "about": "fetch::abandoned_checkouts: the Admin connection `abandonedCheckouts` searched through Store::query; on lsf's empty shop the search (nothing created after 2030) gives an empty list. Step input: field_name the root field [I], query_args [I].",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z"
+          },
+          "workflows": [
+            "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::flow::scheduled_time\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::fetch::abandoned_checkouts\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"query\",\"value\":\"created_at:>2030-01-01\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "schedule": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/input",
+            "value": {
+              "field_name": "abandonedCheckouts",
+              "api_version": "2026-10",
+              "query_args": {
+                "sortKey": "ID",
+                "reverse": false,
+                "query": "created_at:>2030-01-01"
+              },
+              "max_root_records": 10
+            }
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "get-data-articles-query",
+      "tags": [
+        "lsf-only"
+      ],
+      "about": "fetch::articles: the Admin connection `articles` searched through Store::query; on lsf's empty shop the search (nothing created after 2030) gives an empty list. Step input: field_name the root field [I], query_args [I].",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z"
+          },
+          "workflows": [
+            "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::flow::scheduled_time\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::fetch::articles\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"query\",\"value\":\"created_at:>2030-01-01\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "schedule": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/input",
+            "value": {
+              "field_name": "articles",
+              "api_version": "2026-10",
+              "query_args": {
+                "sortKey": "ID",
+                "reverse": false,
+                "query": "created_at:>2030-01-01"
+              },
+              "max_root_records": 10
+            }
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "get-data-cash-tracking-sessions-query",
+      "tags": [
+        "lsf-only"
+      ],
+      "about": "fetch::cash_tracking_sessions: the Admin connection `cashTrackingSessions` searched through Store::query; on lsf's empty shop the search (nothing created after 2030) gives an empty list. Step input: field_name the root field [I], query_args [I].",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z"
+          },
+          "workflows": [
+            "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::flow::scheduled_time\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::fetch::cash_tracking_sessions\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"query\",\"value\":\"created_at:>2030-01-01\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "schedule": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/input",
+            "value": {
+              "field_name": "cashTrackingSessions",
+              "api_version": "2026-10",
+              "query_args": {
+                "sortKey": "ID",
+                "reverse": false,
+                "query": "created_at:>2030-01-01"
+              },
+              "max_root_records": 10
+            }
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "get-data-catalogs-query",
+      "tags": [
+        "lsf-only"
+      ],
+      "about": "fetch::catalogs: the Admin connection `catalogs` searched through Store::query; on lsf's empty shop the search (nothing created after 2030) gives an empty list (lsf keeps its default catalogs and does not filter them on created_at: the output is not checked). Step input: field_name the root field [I], query_args [I].",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z"
+          },
+          "workflows": [
+            "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::flow::scheduled_time\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::fetch::catalogs\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"query\",\"value\":\"created_at:>2030-01-01\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "schedule": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/input",
+            "value": {
+              "field_name": "catalogs",
+              "api_version": "2026-10",
+              "query_args": {
+                "sortKey": "ID",
+                "reverse": false,
+                "query": "created_at:>2030-01-01"
+              },
+              "max_root_records": 10
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "get-data-collections-query",
+      "tags": [
+        "lsf-only"
+      ],
+      "about": "fetch::collections: the Admin connection `collections` searched through Store::query; on lsf's empty shop the search (nothing created after 2030) gives an empty list. Step input: field_name the root field [I], query_args [I].",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z"
+          },
+          "workflows": [
+            "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::flow::scheduled_time\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::fetch::collections\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"query\",\"value\":\"created_at:>2030-01-01\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "schedule": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/input",
+            "value": {
+              "field_name": "collections",
+              "api_version": "2026-10",
+              "query_args": {
+                "sortKey": "ID",
+                "reverse": false,
+                "query": "created_at:>2030-01-01"
+              },
+              "max_root_records": 10
+            }
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "get-data-companies-query",
+      "tags": [
+        "lsf-only"
+      ],
+      "about": "fetch::companies: the Admin connection `companies` searched through Store::query; on lsf's empty shop the search (nothing created after 2030) gives an empty list. Step input: field_name the root field [I], query_args [I].",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z"
+          },
+          "workflows": [
+            "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::flow::scheduled_time\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::fetch::companies\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"query\",\"value\":\"created_at:>2030-01-01\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "schedule": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/input",
+            "value": {
+              "field_name": "companies",
+              "api_version": "2026-10",
+              "query_args": {
+                "sortKey": "ID",
+                "reverse": false,
+                "query": "created_at:>2030-01-01"
+              },
+              "max_root_records": 10
+            }
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "get-data-company-locations-query",
+      "tags": [
+        "lsf-only"
+      ],
+      "about": "fetch::company_locations: the Admin connection `companyLocations` searched through Store::query; on lsf's empty shop the search (nothing created after 2030) gives an empty list. Step input: field_name the root field [I], query_args [I].",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z"
+          },
+          "workflows": [
+            "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::flow::scheduled_time\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::fetch::company_locations\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"query\",\"value\":\"created_at:>2030-01-01\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "schedule": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/input",
+            "value": {
+              "field_name": "companyLocations",
+              "api_version": "2026-10",
+              "query_args": {
+                "sortKey": "ID",
+                "reverse": false,
+                "query": "created_at:>2030-01-01"
+              },
+              "max_root_records": 10
+            }
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "get-data-discounts-query",
+      "tags": [
+        "lsf-only"
+      ],
+      "about": "fetch::discounts: the Admin connection `discountNodes` searched through Store::query; on lsf's empty shop the search (nothing created after 2030) gives an empty list. Step input: field_name the root field [I], query_args [I].",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z"
+          },
+          "workflows": [
+            "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::flow::scheduled_time\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::fetch::discounts\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"query\",\"value\":\"created_at:>2030-01-01\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "schedule": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/input",
+            "value": {
+              "field_name": "discountNodes",
+              "api_version": "2026-10",
+              "query_args": {
+                "sortKey": "ID",
+                "reverse": false,
+                "query": "created_at:>2030-01-01"
+              },
+              "max_root_records": 10
+            }
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "get-data-fulfillment-orders-query",
+      "tags": [
+        "lsf-only"
+      ],
+      "about": "fetch::fulfillment_orders: the Admin connection `fulfillmentOrders` searched through Store::query; on lsf's empty shop the search (nothing created after 2030) gives an empty list. Step input: field_name the root field [I], query_args [I].",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z"
+          },
+          "workflows": [
+            "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::flow::scheduled_time\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::fetch::fulfillment_orders\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"query\",\"value\":\"created_at:>2030-01-01\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "schedule": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/input",
+            "value": {
+              "field_name": "fulfillmentOrders",
+              "api_version": "2026-10",
+              "query_args": {
+                "sortKey": "ID",
+                "reverse": false,
+                "query": "created_at:>2030-01-01"
+              },
+              "max_root_records": 10
+            }
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "get-data-gift-cards-query",
+      "tags": [
+        "lsf-only"
+      ],
+      "about": "fetch::gift_cards: the Admin connection `giftCards` searched through Store::query; on lsf's empty shop the search (nothing created after 2030) gives an empty list. Step input: field_name the root field [I], query_args [I].",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z"
+          },
+          "workflows": [
+            "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::flow::scheduled_time\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::fetch::gift_cards\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"query\",\"value\":\"created_at:>2030-01-01\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "schedule": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/input",
+            "value": {
+              "field_name": "giftCards",
+              "api_version": "2026-10",
+              "query_args": {
+                "sortKey": "ID",
+                "reverse": false,
+                "query": "created_at:>2030-01-01"
+              },
+              "max_root_records": 10
+            }
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "get-data-inventory-items-query",
+      "tags": [
+        "lsf-only"
+      ],
+      "about": "fetch::inventory_items: the Admin connection `inventoryItems` searched through Store::query; on lsf's empty shop the search (nothing created after 2030) gives an empty list. Step input: field_name the root field [I], query_args without sortKey (the task has no sort_by) [I].",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z"
+          },
+          "workflows": [
+            "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::flow::scheduled_time\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::fetch::inventory_items\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"query\",\"value\":\"created_at:>2030-01-01\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "schedule": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/input",
+            "value": {
+              "field_name": "inventoryItems",
+              "api_version": "2026-10",
+              "query_args": {
+                "query": "created_at:>2030-01-01"
+              },
+              "max_root_records": 10
+            }
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "get-data-locations-query",
+      "tags": [
+        "lsf-only"
+      ],
+      "about": "fetch::locations: the Admin connection `locations` searched through Store::query; on lsf's empty shop the search (nothing created after 2030) gives an empty list. Step input: field_name the root field [I], query_args [I].",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z"
+          },
+          "workflows": [
+            "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::flow::scheduled_time\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::fetch::locations\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"query\",\"value\":\"created_at:>2030-01-01\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "schedule": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/input",
+            "value": {
+              "field_name": "locations",
+              "api_version": "2026-10",
+              "query_args": {
+                "sortKey": "ID",
+                "reverse": false,
+                "query": "created_at:>2030-01-01"
+              },
+              "max_root_records": 10
+            }
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "get-data-markets-query",
+      "tags": [
+        "lsf-only"
+      ],
+      "about": "fetch::markets: the Admin connection `markets` searched through Store::query; on lsf's empty shop the search (nothing created after 2030) gives an empty list (lsf keeps its default markets and does not filter them on created_at: the output is not checked). Step input: field_name the root field [I], query_args [I].",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z"
+          },
+          "workflows": [
+            "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::flow::scheduled_time\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::fetch::markets\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"query\",\"value\":\"created_at:>2030-01-01\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "schedule": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/input",
+            "value": {
+              "field_name": "markets",
+              "api_version": "2026-10",
+              "query_args": {
+                "sortKey": "ID",
+                "reverse": false,
+                "query": "created_at:>2030-01-01"
+              },
+              "max_root_records": 10
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "get-data-metaobjects-query",
+      "tags": [
+        "lsf-only"
+      ],
+      "about": "fetch::metaobjects: the Admin connection `metaobjects` searched through Store::query; on lsf's empty shop the search (nothing created after 2030) gives an empty list. Step input: field_name the root field [I], query_args [I].",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z"
+          },
+          "workflows": [
+            "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::flow::scheduled_time\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::fetch::metaobjects\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"query\",\"value\":\"created_at:>2030-01-01\"},{\"config_field_id\":\"type\",\"value\":\"designer\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "schedule": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/input",
+            "value": {
+              "field_name": "metaobjects",
+              "api_version": "2026-10",
+              "query_args": {
+                "sortKey": "ID",
+                "reverse": false,
+                "query": "created_at:>2030-01-01",
+                "type": "designer"
+              },
+              "max_root_records": 10
+            }
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "get-data-pages-query",
+      "tags": [
+        "lsf-only"
+      ],
+      "about": "fetch::pages: the Admin connection `pages` searched through Store::query; on lsf's empty shop the search (nothing created after 2030) gives an empty list. Step input: field_name the root field [I], query_args [I].",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z"
+          },
+          "workflows": [
+            "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::flow::scheduled_time\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::fetch::pages\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"query\",\"value\":\"created_at:>2030-01-01\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "schedule": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/input",
+            "value": {
+              "field_name": "pages",
+              "api_version": "2026-10",
+              "query_args": {
+                "sortKey": "ID",
+                "reverse": false,
+                "query": "created_at:>2030-01-01"
+              },
+              "max_root_records": 10
+            }
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "get-data-product-variants-query",
+      "tags": [
+        "lsf-only"
+      ],
+      "about": "fetch::product_variants: the Admin connection `productVariants` searched through Store::query; on lsf's empty shop the search (nothing created after 2030) gives an empty list. Step input: field_name the root field [I], query_args [I].",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z"
+          },
+          "workflows": [
+            "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::flow::scheduled_time\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::fetch::product_variants\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"query\",\"value\":\"created_at:>2030-01-01\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "schedule": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/input",
+            "value": {
+              "field_name": "productVariants",
+              "api_version": "2026-10",
+              "query_args": {
+                "sortKey": "ID",
+                "reverse": false,
+                "query": "created_at:>2030-01-01"
+              },
+              "max_root_records": 10
+            }
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "get-data-selling-plan-groups-query",
+      "tags": [
+        "lsf-only"
+      ],
+      "about": "fetch::selling_plan_groups: the Admin connection `sellingPlanGroups` searched through Store::query; on lsf's empty shop the search (nothing created after 2030) gives an empty list. Step input: field_name the root field [I], query_args [I].",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z"
+          },
+          "workflows": [
+            "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::flow::scheduled_time\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::fetch::selling_plan_groups\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"query\",\"value\":\"created_at:>2030-01-01\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "schedule": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/input",
+            "value": {
+              "field_name": "sellingPlanGroups",
+              "api_version": "2026-10",
+              "query_args": {
+                "sortKey": "ID",
+                "reverse": false,
+                "query": "created_at:>2030-01-01"
+              },
+              "max_root_records": 10
+            }
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "get-data-subscription-billing-attempts-query",
+      "tags": [
+        "lsf-only"
+      ],
+      "about": "fetch::subscription_billing_attempts: the Admin connection `subscriptionBillingAttempts` searched through Store::query; on lsf's empty shop the search (nothing created after 2030) gives an empty list. Step input: field_name the root field [I], query_args [I].",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z"
+          },
+          "workflows": [
+            "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::flow::scheduled_time\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::fetch::subscription_billing_attempts\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"query\",\"value\":\"created_at:>2030-01-01\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "schedule": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/input",
+            "value": {
+              "field_name": "subscriptionBillingAttempts",
+              "api_version": "2026-10",
+              "query_args": {
+                "sortKey": "ID",
+                "reverse": false,
+                "query": "created_at:>2030-01-01"
+              },
+              "max_root_records": 10
+            }
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "get-data-subscription-contracts-query",
+      "tags": [
+        "lsf-only"
+      ],
+      "about": "fetch::subscription_contracts: the Admin connection `subscriptionContracts` searched through Store::query; on lsf's empty shop the search (nothing created after 2030) gives an empty list. Step input: field_name the root field [I], query_args without sortKey (the task has no sort_by) [I].",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z"
+          },
+          "workflows": [
+            "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::flow::scheduled_time\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::fetch::subscription_contracts\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"query\",\"value\":\"created_at:>2030-01-01\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "schedule": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/input",
+            "value": {
+              "field_name": "subscriptionContracts",
+              "api_version": "2026-10",
+              "query_args": {
+                "query": "created_at:>2030-01-01"
+              },
+              "max_root_records": 10
+            }
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "get-metaobject-entry-none",
+      "tags": [
+        "lsf-only"
+      ],
+      "about": "Get metaobject entry (fetch::metaobject): metaobjectByHandle(handle: {type, handle}); no such entry gives null under `metaobject` [I]. lsf only.",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z"
+          },
+          "workflows": [
+            "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::flow::scheduled_time\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::fetch::metaobject\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"type\",\"value\":\"designer\"},{\"config_field_id\":\"handle\",\"value\":\"nobody\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "schedule": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/input",
+            "value": {
+              "type": "designer",
+              "handle": "nobody"
+            }
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": null
+          }
+        ]
+      }
+    }
+  ]
+}

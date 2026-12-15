@@ -1,0 +1,47 @@
+{
+  "about": "Wave 5: Send Shopify alert for errors (shopify::iris::send_shopify_alert_for_errors, crates/flowcal/src/tasks/outbox.rs), Flow's own alert to the shop's staff: recorded in the run's outbox, never sent. Row: notes/fidelity/wave5-flow.md.",
+  "kind": "run",
+  "tags": ["flow-alert", "wave5"],
+  "cases": [
+    {
+      "id": "flow-alert-recorded",
+      "about": "In production the alert is one outbox entry (kind alert) with the workflow's id, name and version, the catalogue's three required fields [V tasks.json 2026-11-22]; nothing sent, no store write. Both stores.",
+      "request": {
+        "workflow": { "$file": "fixtures/workflows/wave5-scheduled-flow-alert.json" },
+        "store": { "now": "2026-11-22T12:00:00Z" },
+        "event": { "scheduledAt": "2026-11-22T12:00:00Z" },
+        "mode": "production"
+      },
+      "expect": {
+        "equals": [
+          { "at": "status", "value": "COMPLETED" },
+          { "at": "trace/?stepId=2/status", "value": "SUCCEEDED" },
+          { "at": "trace/?stepId=2/input", "value": { "workflow_id": "wf-42", "workflow_name": "Tag VIP orders", "workflow_version": "3" } },
+          { "at": "outbox/#", "value": 1 },
+          { "at": "outbox/0/kind", "value": "alert" },
+          { "at": "outbox/0/workflowName", "value": "Tag VIP orders" },
+          { "at": "outbox/0/workflowVersion", "value": "3" },
+          { "at": "writes", "value": [] }
+        ]
+      }
+    },
+    {
+      "id": "flow-alert-test-run",
+      "about": "In a test run the alert is stubbed like Send internal email (a write: SUCCEEDED, output null, nothing in the outbox) [I: the store's test run of it not seen].",
+      "request": {
+        "workflow": { "$file": "fixtures/workflows/wave5-scheduled-flow-alert.json" },
+        "store": { "now": "2026-11-22T12:00:00Z" },
+        "event": { "scheduledAt": "2026-11-22T12:00:00Z" },
+        "mode": "test"
+      },
+      "expect": {
+        "equals": [
+          { "at": "status", "value": "COMPLETED" },
+          { "at": "trace/?stepId=2/status", "value": "SUCCEEDED" },
+          { "at": "trace/?stepId=2/output", "value": null },
+          { "at": "outbox", "value": [] }
+        ]
+      }
+    }
+  ]
+}

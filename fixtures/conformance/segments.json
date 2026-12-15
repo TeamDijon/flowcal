@@ -1,0 +1,373 @@
+{
+  "about": "Look up customer in segment (shopify::flow::look_up_customer_segment_membership v1): customerSegmentMembership through Store::query; the fixture store evaluates the segment query (crates/flowcal/src/segment.rs), lsf its own. The result is lookUpCustomerInSegment [doc: Flow's page names the variable and the API]: { segmentId, isMember } (SegmentMembership, the catalogue's return type [V tasks.json]). Store data `segments: [{ id, name, query }]` (lsf: segmentCreate at seed).",
+  "kind": "scenario",
+  "tags": [
+    "segments"
+  ],
+  "cases": [
+    {
+      "id": "segment-tag-member",
+      "about": "customer_tags CONTAINS: a customer tagged vip is a member [doc: the segment editor's customer_tags filter]; the same on lsf.",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z",
+            "customers": [
+              {
+                "id": "gid://shopify/Customer/1",
+                "email": "vip@flowcal.test",
+                "tags": [
+                  "vip"
+                ]
+              }
+            ],
+            "segments": [
+              {
+                "id": "gid://shopify/Segment/1",
+                "name": "Flowcal segment",
+                "query": "customer_tags CONTAINS 'vip'"
+              }
+            ]
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/customer-created-segment.json"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "trigger": "shopify::admin::customer_created",
+              "id": "gid://shopify/Customer/1"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": {
+              "segmentId": "gid://shopify/Segment/1",
+              "isMember": true
+            }
+          },
+          {
+            "at": "runs/0/trace/2/output",
+            "value": {
+              "message": "true gid://shopify/Segment/1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "segment-tag-not-member",
+      "about": "The same segment, a customer without the tag: not a member; isMember false, not a failure.",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z",
+            "customers": [
+              {
+                "id": "gid://shopify/Customer/2",
+                "email": "plain@flowcal.test",
+                "tags": [
+                  "pos"
+                ]
+              }
+            ],
+            "segments": [
+              {
+                "id": "gid://shopify/Segment/1",
+                "name": "Flowcal segment",
+                "query": "customer_tags CONTAINS 'vip'"
+              }
+            ]
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/customer-created-segment.json"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "trigger": "shopify::admin::customer_created",
+              "id": "gid://shopify/Customer/2"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": {
+              "segmentId": "gid://shopify/Segment/1",
+              "isMember": false
+            }
+          },
+          {
+            "at": "runs/0/trace/2/output",
+            "value": {
+              "message": "false gid://shopify/Segment/1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "segment-and-orders",
+      "about": "AND with number_of_orders: a seeded customer has no orders [doc filters]; the same on lsf.",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z",
+            "customers": [
+              {
+                "id": "gid://shopify/Customer/1",
+                "email": "vip@flowcal.test",
+                "tags": [
+                  "vip"
+                ]
+              }
+            ],
+            "segments": [
+              {
+                "id": "gid://shopify/Segment/1",
+                "name": "Flowcal segment",
+                "query": "customer_tags CONTAINS 'vip' AND number_of_orders = 0"
+              }
+            ]
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/customer-created-segment.json"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "trigger": "shopify::admin::customer_created",
+              "id": "gid://shopify/Customer/1"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": {
+              "segmentId": "gid://shopify/Segment/1",
+              "isMember": true
+            }
+          },
+          {
+            "at": "runs/0/trace/2/output",
+            "value": {
+              "message": "true gid://shopify/Segment/1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "segment-fixture-fields",
+      "about": "The fixture store's other fields: amount spent, email subscription, country, added date, email domain (Shopify's filters [doc]); fixture only: lsf's seed does not write consent or addresses.",
+      "tags": [
+        "fixture-only"
+      ],
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z",
+            "customers": [
+              {
+                "id": "gid://shopify/Customer/1",
+                "email": "vip@flowcal.test",
+                "tags": [
+                  "vip"
+                ],
+                "amountSpent": {
+                  "amount": "150.00",
+                  "currencyCode": "EUR"
+                },
+                "numberOfOrders": "3",
+                "emailMarketingConsent": {
+                  "marketingState": "SUBSCRIBED"
+                },
+                "defaultAddress": {
+                  "countryCodeV2": "FR"
+                },
+                "createdAt": "2026-11-10T09:00:00Z"
+              }
+            ],
+            "segments": [
+              {
+                "id": "gid://shopify/Segment/1",
+                "name": "Flowcal segment",
+                "query": "amount_spent >= 100 AND email_subscription_status = 'SUBSCRIBED' AND customer_countries CONTAINS 'FR' AND customer_added_date >= -30d AND customer_email_domain = 'flowcal.test'"
+              }
+            ]
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/customer-created-segment.json"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "trigger": "shopify::admin::customer_created",
+              "id": "gid://shopify/Customer/1"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": {
+              "segmentId": "gid://shopify/Segment/1",
+              "isMember": true
+            }
+          },
+          {
+            "at": "runs/0/trace/2/output",
+            "value": {
+              "message": "true gid://shopify/Segment/1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "segment-clause-not-covered",
+      "about": "A filter beyond the fixture store's subset (predicted_spend_tier, a Shopify filter [doc]) fails the step not covered: segment clause <x>, never a guess. Fixture only: lsf evaluates its own.",
+      "tags": [
+        "fixture-only"
+      ],
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z",
+            "customers": [
+              {
+                "id": "gid://shopify/Customer/1",
+                "email": "vip@flowcal.test",
+                "tags": [
+                  "vip"
+                ]
+              }
+            ],
+            "segments": [
+              {
+                "id": "gid://shopify/Segment/1",
+                "name": "Flowcal segment",
+                "query": "predicted_spend_tier = 'HIGH'"
+              }
+            ]
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/customer-created-segment.json"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "trigger": "shopify::admin::customer_created",
+              "id": "gid://shopify/Customer/1"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "FAILED"
+          },
+          {
+            "at": "runs/0/trace/1/notCovered",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "segment-blank-customer-id",
+      "about": "customer_id is optional (the catalogue [V tasks.json]): blank, the trigger's customer is looked up [I]; a condition reads isMember.",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z",
+            "customers": [
+              {
+                "id": "gid://shopify/Customer/1",
+                "email": "vip@flowcal.test",
+                "tags": [
+                  "vip"
+                ]
+              }
+            ],
+            "segments": [
+              {
+                "id": "gid://shopify/Segment/1",
+                "name": "Vip",
+                "query": "customer_tags CONTAINS 'vip'"
+              }
+            ]
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/customer-created-segment-blank-id.json"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "trigger": "shopify::admin::customer_created",
+              "id": "gid://shopify/Customer/1"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/input/customer_id",
+            "value": "gid://shopify/Customer/1"
+          },
+          {
+            "at": "runs/0/trace/2/conditionalOutput/0/result",
+            "value": true
+          }
+        ]
+      }
+    }
+  ]
+}

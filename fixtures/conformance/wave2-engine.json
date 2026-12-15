@@ -1,0 +1,168 @@
+{
+  "about": "Wave 2's engine fixes (crisp-goose-973v): the trigger's trace, Wait and the side-effect halt in a test run, Fail workflow run's envelope, Get workflow run data, the outbox ids, split, the save's new refusals. Expectations are the store's step runs (fixtures/oracle/wave2) where the kit can compare them. Rows: notes/fidelity/control.md.",
+  "tags": [
+    "wave2"
+  ],
+  "cases": [
+    {
+      "id": "wave2-save-refuses-a-link-from-fail",
+      "kind": "validate",
+      "about": "A link from a Fail workflow run's output port (the catalogue lists none) refuses the save: WORKFLOW_STRUCTURE_INVALID with the store's text [V wave 2 save-pass.json, customer-created-fail.json].",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::customer_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::fail_workflow_run\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"x\"}]},{\"step_id\":\"3\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"y\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"},{\"from_step_id\":\"2\",\"from_port_id\":\"output\",\"to_step_id\":\"3\",\"to_port_id\":\"input\"}]}}"
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "structuralError/code",
+            "value": "WORKFLOW_STRUCTURE_INVALID"
+          },
+          {
+            "at": "structuralError/message",
+            "value": "The automation configuration doesn't match the required structure. Invalid link: port 'output' does not exist. Valid ports are: "
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave2-save-refuses-workflowRun",
+      "kind": "validate",
+      "about": "Get workflow run data's env name is getWorkflowRunData: `workflowRun` is CONFIG_FIELD_NAME_RESOLUTION_ERROR with the store's text [V wave 2 save-pass.json, customer-created-run-data.json].",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::customer_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::get_workflow_run_data\",\"task_type\":\"ACTION\",\"config_field_values\":[]},{\"step_id\":\"3\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ workflowRun.startedAt }} {{ getWorkflowRunData.id }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"},{\"from_step_id\":\"2\",\"from_port_id\":\"output\",\"to_step_id\":\"3\",\"to_port_id\":\"input\"}]}}"
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "structuralError",
+            "value": null
+          },
+          {
+            "at": "validationErrors",
+            "value": [
+              {
+                "code": "CONFIG_FIELD_NAME_RESOLUTION_ERROR",
+                "stepId": "3",
+                "configFieldId": "message",
+                "message": "This configuration field references data that doesn't exist or isn't available. \"workflowRun\" is invalid. Replace this variable."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave2-save-refuses-admin-api-tagsAdd",
+      "kind": "validate",
+      "about": "Send Admin API request with tagsAdd: CONFIG_FIELD_MUTATION_NOT_FOUND with the store's text; customerUpdate is accepted [V wave 2, the save probe of 2026-11-22 (the brief's record)]; a validation error on api_call [I: the layer].",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::customer_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::admin::admin_api_operation\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"api_call\",\"value\":\"{\\\"name\\\":\\\"tagsAdd\\\",\\\"blob\\\":\\\"{\\\\\\\"id\\\\\\\": \\\\\\\"{{ customer.id }}\\\\\\\", \\\\\\\"tags\\\\\\\": [\\\\\\\"x\\\\\\\"]}\\\"}\"}]},{\"step_id\":\"3\",\"task_id\":\"shopify::admin::admin_api_operation\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"api_call\",\"value\":\"{\\\"name\\\":\\\"customerUpdate\\\",\\\"blob\\\":\\\"{\\\\\\\"input\\\\\\\": {\\\\\\\"id\\\\\\\": \\\\\\\"{{ customer.id }}\\\\\\\"}}\\\"}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"},{\"from_step_id\":\"2\",\"from_port_id\":\"output\",\"to_step_id\":\"3\",\"to_port_id\":\"input\"}]}}"
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "structuralError",
+            "value": null
+          },
+          {
+            "at": "validationErrors",
+            "value": [
+              {
+                "code": "CONFIG_FIELD_MUTATION_NOT_FOUND",
+                "stepId": "2",
+                "configFieldId": "api_call",
+                "message": "Mutation \"tagsAdd\" is not supported by the Send Admin API request action in the 2026-10 API version. Please check if there is a dedicated Flow action that can perform the operation."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave2-save-refuses-admin-api-no-mutation",
+      "kind": "validate",
+      "about": "Send Admin API request with an empty api_call: CONFIG_FIELD_MUTATION_NOT_SELECTED [V wave 2, the save probe of 2026-11-22 (the brief's record)].",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::customer_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::admin::admin_api_operation\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"api_call\",\"value\":\"\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "validationErrors",
+            "value": [
+              {
+                "code": "CONFIG_FIELD_MUTATION_NOT_SELECTED",
+                "stepId": "2",
+                "configFieldId": "api_call",
+                "message": "Select an Admin API mutation for this configuration field. You must select a mutation."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave2-http-production-records",
+      "kind": "run",
+      "about": "Production keeps Flowcal's recorded outbox: Send HTTP request (send_http 2.0) answers from the event's http and env sendHttpRequest {status, body, headers, statusText} [templates]; nothing is sent.",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/customer-created-http.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "customer": {
+            "id": "gid://shopify/Customer/1",
+            "email": "a@b.c"
+          },
+          "http": [
+            {
+              "match": "hooks.example.com",
+              "status": 200,
+              "body": "ok"
+            }
+          ]
+        },
+        "mode": "production"
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "status": 200,
+              "body": "ok",
+              "headers": {},
+              "statusText": "OK"
+            }
+          },
+          {
+            "at": "trace/2/output",
+            "value": {
+              "message": "200 ok"
+            }
+          },
+          {
+            "at": "outbox/0/headers",
+            "value": [
+              [
+                "Content-Type",
+                "application/json"
+              ],
+              [
+                "X-Id",
+                "gid://shopify/Customer/1"
+              ]
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

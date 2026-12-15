@@ -1,0 +1,56 @@
+{
+ "name": "VIP tag at 1,000 EUR lifetime spend",
+ "__metadata": {
+  "version": 0.1
+ },
+ "root": {
+  "steps": [
+   {
+    "step_id": "1",
+    "task_id": "shopify::admin::order_created",
+    "task_type": "TRIGGER",
+    "config_field_values": []
+   },
+   {
+    "step_id": "2",
+    "task_id": "shopify::flow::condition",
+    "task_type": "CONDITION",
+    "config_field_values": [
+     {
+      "config_field_id": "condition",
+      "value": "(order.customer.amountSpent.amount >= 1000.0)"
+     }
+    ]
+   },
+   {
+    "step_id": "3",
+    "task_id": "shopify::admin::add_customer_tags",
+    "task_type": "ACTION",
+    "config_field_values": [
+     {
+      "config_field_id": "customer_id",
+      "value": "{\"value\":\"{{ order.customer.id }}\",\"default_value\":\"order.customer.id\"}"
+     },
+     {
+      "config_field_id": "tags",
+      "value": "[\"VIP\"]"
+     }
+    ]
+   }
+  ],
+  "links": [
+   {
+    "from_step_id": "1",
+    "from_port_id": "output",
+    "to_step_id": "2",
+    "to_port_id": "input"
+   },
+   {
+    "from_step_id": "2",
+    "from_port_id": "true",
+    "to_step_id": "3",
+    "to_port_id": "input"
+   }
+  ]
+ }
+}

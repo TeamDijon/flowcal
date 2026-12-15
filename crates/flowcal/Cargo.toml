@@ -1,0 +1,18 @@
+[package]
+name = "flowcal"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.87"
+description = "Run Shopify Flow workflows on your machine, without a store: validate, run and test them like code"
+license = "MIT"
+repository = "https://github.com/TeamDijon/flowcal"
+publish = false
+
+[[bin]]
+name = "flowcal"
+path = "src/main.rs"
+
+[dependencies]
+rquickjs = "0.14"
+serde_json = { version = "1", features = ["preserve_order"] }
+regex = { version = "1", default-features = false, features = ["std", "unicode-perl"] }

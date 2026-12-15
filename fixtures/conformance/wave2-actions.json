@@ -1,0 +1,164 @@
+{
+  "about": "Wave 2 (2026-11-22): the action steps against the store traces of tonight (fixtures/oracle/wave2/runs/ and prod/). The generic mutations (core.rs GENERIC: archive, unarchive, order note, invoice, move, delete customer, company and company location notes, product status and collections, metafield definition), the typed inputs (cancel, add line item, hold fulfillment) and the plain ones (tags, metafields, customer note, mark as paid). Rows: notes/fidelity/{orders,resources,tags-metafields}.md.",
+  "kind": "run",
+  "tags": [
+    "wave2",
+    "oracle"
+  ],
+  "cases": [
+    {
+      "id": "wave2-company-location-note-production",
+      "about": "update_company_location_note (0.1, new): the generic companyLocationUpdate; its call follows argument_paths_by_id, companyLocationUpdate(companyLocationId, input: {note}), and the note lands. Input shape [V wave 2 runs/tm-company-location]; the call [I: the paths read as the Admin arguments].",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::company_location_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::admin::update_company_location_note\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"company_location_id\",\"value\":\"{{ companyLocation.id }}\"},{\"config_field_id\":\"note\",\"value\":\"n {{ companyLocation.name }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z",
+          "companies": [
+            {
+              "id": "gid://shopify/Company/1",
+              "name": "Acme"
+            }
+          ],
+          "companyLocations": [
+            {
+              "id": "gid://shopify/CompanyLocation/1",
+              "companyId": "gid://shopify/Company/1",
+              "name": "HQ",
+              "note": null
+            }
+          ]
+        },
+        "event": {
+          "companyLocation": {
+            "id": "gid://shopify/CompanyLocation/1",
+            "name": "HQ"
+          }
+        },
+        "mode": "production"
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/1/mutation",
+            "value": "companyLocationUpdate"
+          },
+          {
+            "at": "trace/1/input/argument_paths_by_id",
+            "value": {
+              "company_location_id": "companyLocationId",
+              "note": "input.note"
+            }
+          },
+          {
+            "at": "endState/others/?id=gid:~1~1shopify~1CompanyLocation~11/note",
+            "value": "n HQ"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave2-add-product-to-collection-lsf",
+      "tags": [
+        "lsf-only"
+      ],
+      "about": "add_product_to_collection: the generic productUpdate; its call follows argument_paths_by_id with the Collections JSON text parsed to a list, sent as productUpdate(product: {id, collectionsToJoin}) because lsf 0.3.0's 2026-10 schema has no productUpdate(input:) (Flow's path says input.collectionsToJoin) [V wave 2 runs/res-product for the input; lsf schema read 2026-11-22].",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::product_added\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::admin::add_product_to_collection\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"product_id\",\"value\":\"{{ product.id }}\"},{\"config_field_id\":\"collection_id\",\"value\":\"[\\\"gid://shopify/Collection/1\\\"]\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z",
+          "products": [
+            {
+              "id": "gid://shopify/Product/1",
+              "title": "Lamp",
+              "status": "ACTIVE"
+            }
+          ],
+          "collections": [
+            {
+              "id": "gid://shopify/Collection/1",
+              "title": "Summer"
+            }
+          ]
+        },
+        "event": {
+          "product": {
+            "id": "gid://shopify/Product/1"
+          }
+        },
+        "mode": "production"
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/1/mutation",
+            "value": "productUpdate"
+          },
+          {
+            "at": "writes/?op=productUpdate/vars/product/collectionsToJoin",
+            "value": [
+              "gid://shopify/Collection/1"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave2-remove-product-from-collection-lsf",
+      "tags": [
+        "lsf-only"
+      ],
+      "about": "remove_product_from_collection: the generic productUpdate; its call follows argument_paths_by_id with the Collections JSON text parsed to a list, sent as productUpdate(product: {id, collectionsToLeave}) because lsf 0.3.0's 2026-10 schema has no productUpdate(input:) (Flow's path says input.collectionsToLeave) [V wave 2 runs/res-product for the input; lsf schema read 2026-11-22].",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::product_added\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::admin::remove_product_from_collection\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"product_id\",\"value\":\"{{ product.id }}\"},{\"config_field_id\":\"collection_ids\",\"value\":\"[\\\"gid://shopify/Collection/1\\\"]\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z",
+          "products": [
+            {
+              "id": "gid://shopify/Product/1",
+              "title": "Lamp",
+              "status": "ACTIVE"
+            }
+          ],
+          "collections": [
+            {
+              "id": "gid://shopify/Collection/1",
+              "title": "Summer"
+            }
+          ]
+        },
+        "event": {
+          "product": {
+            "id": "gid://shopify/Product/1"
+          }
+        },
+        "mode": "production"
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/1/mutation",
+            "value": "productUpdate"
+          },
+          {
+            "at": "writes/?op=productUpdate/vars/product/collectionsToLeave",
+            "value": [
+              "gid://shopify/Collection/1"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

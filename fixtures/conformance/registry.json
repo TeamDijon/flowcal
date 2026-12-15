@@ -1,0 +1,342 @@
+{
+  "about": "The task registry (crates/flowcal/src/tasks/): the catalogue's checks before a run (an unknown field or a missing required one refuses the run with one error, as Flow's save does [V day 2026-11-22: one structural error per call]); a catalogued task without a handler fails its step 'not covered: <label>'; the Store's generic mutate/query on both stores (store ops by mutation name; `query` { query, variables }).",
+  "cases": [
+    {
+      "id": "registry-unknown-field",
+      "kind": "run",
+      "tags": [
+        "registry"
+      ],
+      "about": "A field the catalogue does not list for the task: Flow's save refuses the workflow; the run does not start.",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::order_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::admin::add_order_tags\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"order_id\",\"value\":\"{{ order.id }}\"},{\"config_field_id\":\"tags\",\"value\":\"[\\\"a\\\"]\"},{\"config_field_id\":\"colour\",\"value\":\"red\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "orders": [
+            {
+              "id": "gid://shopify/Order/1",
+              "name": "#1",
+              "tags": []
+            }
+          ]
+        },
+        "event": {
+          "order": {
+            "id": "gid://shopify/Order/1",
+            "name": "#1",
+            "tags": []
+          },
+          "at": "2026-11-22T12:00:00Z"
+        }
+      },
+      "expect": {
+        "error": {
+          "kind": "error",
+          "includes": "Could not find config field with id: colour"
+        }
+      }
+    },
+    {
+      "id": "registry-required-field",
+      "kind": "run",
+      "tags": [
+        "registry"
+      ],
+      "about": "A required field left blank (add_order_tags: tags is required in the catalogue): refused, one error.",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::order_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::admin::add_order_tags\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"order_id\",\"value\":\"{{ order.id }}\"},{\"config_field_id\":\"tags\",\"value\":\"\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "orders": [
+            {
+              "id": "gid://shopify/Order/1",
+              "name": "#1",
+              "tags": []
+            }
+          ]
+        },
+        "event": {
+          "order": {
+            "id": "gid://shopify/Order/1",
+            "name": "#1",
+            "tags": []
+          },
+          "at": "2026-11-22T12:00:00Z"
+        }
+      },
+      "expect": {
+        "error": {
+          "kind": "error",
+          "includes": "tags is required"
+        }
+      }
+    },
+    {
+      "id": "registry-not-covered-unknown-task",
+      "kind": "run",
+      "tags": [
+        "registry"
+      ],
+      "about": "A task id neither the catalogue nor a family knows: the step fails not covered, named by its id. (Since wave 4 every catalogue task has a handler or is run by the engine: `flowcal tasks --uncovered` lists none; the label path stays in the unit test.)",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::order_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::not_a_task\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"query\",\"value\":\"FROM sales SHOW total_sales\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "orders": [
+            {
+              "id": "gid://shopify/Order/1",
+              "name": "#1",
+              "tags": []
+            }
+          ]
+        },
+        "event": {
+          "order": {
+            "id": "gid://shopify/Order/1",
+            "name": "#1",
+            "tags": []
+          },
+          "at": "2026-11-22T12:00:00Z"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "FAILED"
+          },
+          {
+            "at": "trace/?stepId=2/error",
+            "value": "task shopify::flow::not_a_task"
+          },
+          {
+            "at": "trace/?stepId=2/notCovered",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "store-generic-mutations",
+      "kind": "store",
+      "tags": [
+        "registry"
+      ],
+      "about": "tagsRemove (a tag the customer lacks is no error), metafieldsDelete, a note update and a query by id, through Store::mutate and Store::query: the same answers on the fixture store and on lsf.",
+      "request": {
+        "store": {
+          "now": "2026-11-22T12:00:00Z",
+          "customers": [
+            {
+              "id": "gid://shopify/Customer/1",
+              "email": "a@b.c",
+              "tags": [
+                "vip",
+                "new"
+              ],
+              "metafields": {
+                "crm.score": {
+                  "value": "5",
+                  "type": "single_line_text_field"
+                }
+              }
+            }
+          ],
+          "orders": [
+            {
+              "id": "gid://shopify/Order/1",
+              "name": "#1",
+              "tags": []
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "tagsRemove",
+            "args": {
+              "id": "gid://shopify/Customer/1",
+              "tags": [
+                "new",
+                "absent"
+              ]
+            }
+          },
+          {
+            "op": "metafieldsDelete",
+            "args": {
+              "metafields": [
+                {
+                  "ownerId": "gid://shopify/Customer/1",
+                  "namespace": "crm",
+                  "key": "score"
+                }
+              ]
+            }
+          },
+          {
+            "op": "orderUpdate",
+            "args": {
+              "input": {
+                "id": "gid://shopify/Order/1",
+                "note": "checked"
+              }
+            }
+          },
+          {
+            "op": "query",
+            "args": {
+              "query": "query($id: ID!, $o: ID!) { c: customer(id: $id) { email tags } o: order(id: $o) { note } }",
+              "variables": {
+                "id": "gid://shopify/Customer/1",
+                "o": "gid://shopify/Order/1"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "results/0/userErrors",
+            "value": []
+          },
+          {
+            "at": "results/1/userErrors",
+            "value": []
+          },
+          {
+            "at": "results/1/deletedMetafields/0/key",
+            "value": "score"
+          },
+          {
+            "at": "results/2/userErrors",
+            "value": []
+          },
+          {
+            "at": "results/3",
+            "value": {
+              "c": {
+                "email": "a@b.c",
+                "tags": [
+                  "vip"
+                ]
+              },
+              "o": {
+                "note": "checked"
+              }
+            }
+          },
+          {
+            "at": "endState/customers/0/tags",
+            "value": [
+              "vip"
+            ]
+          },
+          {
+            "at": "endState/customers/0/metafields",
+            "value": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "store-other-resources",
+      "kind": "store",
+      "tags": [
+        "registry"
+      ],
+      "about": "A product and a draft order in the store data (seeded on lsf through productCreate/draftOrderCreate): tags added and removed, a status and a note updated, a metafield set; the end state lists them under others.",
+      "request": {
+        "store": {
+          "now": "2026-11-22T12:00:00Z",
+          "products": [
+            {
+              "id": "gid://shopify/Product/1",
+              "title": "Cap",
+              "tags": [
+                "summer"
+              ],
+              "status": "ACTIVE"
+            }
+          ],
+          "draftOrders": [
+            {
+              "id": "gid://shopify/DraftOrder/1",
+              "tags": [],
+              "note": "first"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "tagsAdd",
+            "args": [
+              "gid://shopify/Product/1",
+              [
+                "preorder"
+              ]
+            ]
+          },
+          {
+            "op": "tagsRemove",
+            "args": {
+              "id": "gid://shopify/Product/1",
+              "tags": [
+                "summer"
+              ]
+            }
+          },
+          {
+            "op": "productUpdate",
+            "args": {
+              "product": {
+                "id": "gid://shopify/Product/1",
+                "status": "DRAFT"
+              }
+            }
+          },
+          {
+            "op": "draftOrderUpdate",
+            "args": {
+              "id": "gid://shopify/DraftOrder/1",
+              "input": {
+                "note": "second"
+              }
+            }
+          },
+          {
+            "op": "metafieldsSet",
+            "args": [
+              {
+                "ownerId": "gid://shopify/Product/1",
+                "namespace": "custom",
+                "key": "eta",
+                "type": "single_line_text_field",
+                "value": "May"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "endState/others/?id=gid:~1~1shopify~1Product~11/tags",
+            "value": [
+              "preorder"
+            ]
+          },
+          {
+            "at": "endState/others/?id=gid:~1~1shopify~1Product~11/status",
+            "value": "DRAFT"
+          },
+          {
+            "at": "endState/others/?id=gid:~1~1shopify~1Product~11/metafields/custom.eta/value",
+            "value": "May"
+          },
+          {
+            "at": "endState/others/?id=gid:~1~1shopify~1DraftOrder~11/note",
+            "value": "second"
+          }
+        ]
+      }
+    }
+  ]
+}

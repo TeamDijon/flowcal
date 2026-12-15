@@ -1,0 +1,309 @@
+{
+  "about": "Get analytics data (shopify::flow::execute_shopifyql 0.1): the ShopifyQL query through Admin shopifyqlQuery (Store::query: lsf runs it, the fixture store evaluates the subset in crates/flowcal/src/shopifyql.rs). The result is getAnalyticsData.rows, each row keyed by column name [doc: Flow's page, its `{% for row in getAnalyticsData.rows %}` example]; money as \"20.00\", counts as numbers, sales on the order's processedAt [V lsf 0.3.0 probe 2026-11-22, the same four queries]. Scheduled time's recurrence: the timeline's { at, tick: true } fires every occurrence since the last tick.",
+  "kind": "scenario",
+  "tags": [
+    "analytics"
+  ],
+  "cases": [
+    {
+      "id": "analytics-sales-by-product",
+      "about": "Sales by product title in November: Mug 2 x 10.00, Tee 25.00; the October order is outside the range [V lsf probe: the same answer]. Liquid loops the rows.",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T00:00:00Z",
+            "orders": [
+              {
+                "id": "gid://shopify/Order/1",
+                "name": "#1001",
+                "email": "a@flowcal.test",
+                "processedAt": "2026-11-10T10:00:00Z",
+                "createdAt": "2026-11-10T10:00:00Z",
+                "lineItems": [
+                  {
+                    "title": "Mug",
+                    "quantity": 2,
+                    "priceSet": {
+                      "shopMoney": {
+                        "amount": "10.00",
+                        "currencyCode": "USD"
+                      }
+                    }
+                  },
+                  {
+                    "title": "Tee",
+                    "quantity": 1,
+                    "priceSet": {
+                      "shopMoney": {
+                        "amount": "25.00",
+                        "currencyCode": "USD"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "gid://shopify/Order/2",
+                "name": "#1002",
+                "email": "b@flowcal.test",
+                "processedAt": "2026-10-01T10:00:00Z",
+                "createdAt": "2026-10-01T10:00:00Z",
+                "lineItems": [
+                  {
+                    "title": "Mug",
+                    "quantity": 1,
+                    "priceSet": {
+                      "shopMoney": {
+                        "amount": "10.00",
+                        "currencyCode": "USD"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/scheduled-analytics.json"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T00:00:00Z",
+              "schedule": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": {
+              "rows": [
+                {
+                  "product_title": "Mug",
+                  "gross_sales": "20.00",
+                  "net_sales": "20.00",
+                  "total_sales": "20.00",
+                  "orders": 1
+                },
+                {
+                  "product_title": "Tee",
+                  "gross_sales": "25.00",
+                  "net_sales": "25.00",
+                  "total_sales": "25.00",
+                  "orders": 1
+                }
+              ]
+            }
+          },
+          {
+            "at": "runs/0/trace/2/output",
+            "value": {
+              "message": "Mug=20.00/1;Tee=25.00/1;"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "analytics-not-covered",
+      "tags": [
+        "fixture-only"
+      ],
+      "about": "TIMESERIES is beyond the fixture store's subset: the step fails not covered: ShopifyQL TIMESERIES, never a guess. Fixture only: lsf runs its own.",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T00:00:00Z",
+            "orders": [
+              {
+                "id": "gid://shopify/Order/1",
+                "name": "#1001",
+                "email": "a@flowcal.test",
+                "processedAt": "2026-11-10T10:00:00Z",
+                "createdAt": "2026-11-10T10:00:00Z",
+                "lineItems": [
+                  {
+                    "title": "Mug",
+                    "quantity": 2,
+                    "priceSet": {
+                      "shopMoney": {
+                        "amount": "10.00",
+                        "currencyCode": "USD"
+                      }
+                    }
+                  },
+                  {
+                    "title": "Tee",
+                    "quantity": 1,
+                    "priceSet": {
+                      "shopMoney": {
+                        "amount": "25.00",
+                        "currencyCode": "USD"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "gid://shopify/Order/2",
+                "name": "#1002",
+                "email": "b@flowcal.test",
+                "processedAt": "2026-10-01T10:00:00Z",
+                "createdAt": "2026-10-01T10:00:00Z",
+                "lineItems": [
+                  {
+                    "title": "Mug",
+                    "quantity": 1,
+                    "priceSet": {
+                      "shopMoney": {
+                        "amount": "10.00",
+                        "currencyCode": "USD"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/scheduled-analytics-bad.json"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T00:00:00Z",
+              "schedule": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "FAILED"
+          },
+          {
+            "at": "runs/0/trace/1/notCovered",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "schedule-tick-every-ten-minutes",
+      "about": "The store's own recurrence, every 10 minutes from 2026-11-22T00:00 UTC [V the export, oracle day 2026-11-22]. From 00:05 a tick to 00:30 fires 00:10, 00:20 and 00:30, each with scheduledAt = its occurrence [doc: Scheduled time]; a second tick to 00:45 fires 00:40 only.",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T00:05:00Z"
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/scheduled-every-ten-minutes.json"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T00:30:00Z",
+              "tick": true
+            },
+            {
+              "at": "2026-11-22T00:45:00Z",
+              "tick": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/#",
+            "value": 4
+          },
+          {
+            "at": "runs/0/at",
+            "value": "2026-11-22T00:10:00Z"
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": {
+              "message": "at 2026-11-22T00:10:00Z"
+            }
+          },
+          {
+            "at": "runs/2/trace/1/output",
+            "value": {
+              "message": "at 2026-11-22T00:30:00Z"
+            }
+          },
+          {
+            "at": "runs/3/trace/1/output",
+            "value": {
+              "message": "at 2026-11-22T00:40:00Z"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "schedule-tick-shop-zone-dst",
+      "about": "Every day at 09:00 in the shop's zone (the editor's default [doc .../triggers/scheduled-time]), across the spring change of 2027-03-28: 08:00Z twice, then 07:00Z; date_in_timezone prints 09:00 each day.",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2027-03-26T00:00:00Z"
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/scheduled-madrid-nine.json"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2027-03-29T00:00:00Z",
+              "tick": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/#",
+            "value": 3
+          },
+          {
+            "at": "runs/0/at",
+            "value": "2027-03-26T08:00:00Z"
+          },
+          {
+            "at": "runs/2/at",
+            "value": "2027-03-28T07:00:00Z"
+          },
+          {
+            "at": "runs/0/trace/1/output",
+            "value": {
+              "message": "09:00 +0100"
+            }
+          },
+          {
+            "at": "runs/2/trace/1/output",
+            "value": {
+              "message": "09:00 +0200"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

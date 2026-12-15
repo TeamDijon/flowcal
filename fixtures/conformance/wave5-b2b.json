@@ -1,0 +1,114 @@
+{
+  "about": "Wave 5, the B2B family (crates/flowcal/src/tasks/b2b.rs): delete company, remove catalog from company location, send B2B access email (recorded, never sent). Generic mutations (core.rs's Mutation); the fixture store models none of them: end-to-end cases are lsf-only. Rows: notes/fidelity/wave5-b2b.md.",
+  "kind": "run",
+  "tags": ["b2b", "wave5"],
+  "cases": [
+    {
+      "id": "b2b-delete-company-test-run",
+      "about": "delete_company in a test run: stubbed (SUCCEEDED, output null, no call); the step input the generic envelope of companyDelete(id) [doc: mutations/companyDelete; the envelope's shape V wave 2 for other generic actions, I for this one].",
+      "request": {
+        "workflow": { "$file": "fixtures/workflows/wave5-company-created-delete.json" },
+        "store": { "now": "2026-11-22T12:00:00Z" },
+        "event": { "company": { "id": "gid://shopify/Company/801", "name": "Globex" } },
+        "mode": "test"
+      },
+      "expect": {
+        "equals": [
+          { "at": "status", "value": "COMPLETED" },
+          { "at": "trace/?stepId=2/status", "value": "SUCCEEDED" },
+          {
+            "at": "trace/?stepId=2/input",
+            "value": { "mutation_name": "companyDelete", "argument_paths_by_id": { "company_id": "id" }, "api_version": "2026-10", "error_on_empty_args": ["company_id"], "gid_properties": ["company_id"], "company_id": "gid://shopify/Company/801" }
+          },
+          { "at": "trace/?stepId=2/output", "value": null },
+          { "at": "writes", "value": [] }
+        ]
+      }
+    },
+    {
+      "id": "b2b-delete-company-created",
+      "kind": "scenario",
+      "tags": ["lsf-only"],
+      "about": "company_created -> delete_company in production: companyDelete(id) deletes the company and answers its id as deletedCompanyId [doc: mutations/companyDelete]. lsf only (the fixture store models neither companyCreate nor companyDelete).",
+      "request": {
+        "scenario": {
+          "store": { "now": "2026-11-22T12:00:00Z" },
+          "workflows": [{ "$file": "fixtures/workflows/wave5-company-created-delete.json" }],
+          "timeline": [{ "at": "2026-11-22T12:01:00Z", "mutation": "companyCreate", "variables": { "input": { "id": "gid://shopify/Company/801", "company": { "name": "Globex" } } } }]
+        }
+      },
+      "expect": {
+        "equals": [
+          { "at": "runs/#", "value": 1 },
+          { "at": "runs/0/status", "value": "COMPLETED" },
+          { "at": "runs/0/trace/1/mutation", "value": "companyDelete" },
+          { "at": "runs/0/trace/1/result/deletedCompanyId", "value": "gid://shopify/Company/801" }
+        ]
+      }
+    },
+    {
+      "id": "b2b-remove-catalog-test-run",
+      "about": "remove_catalog_from_company_location in a test run: stubbed; only the location in error_on_empty_args and gid_properties [V wave 6, runs/wave5-company-location-created-remove-catalog step 2]; the generic envelope of catalogContextUpdate(catalogId, contextsToRemove: { companyLocationIds }) [doc: mutations/catalogContextUpdate, CatalogContextInput], the location kept as rendered in the input (sent as a list of one in a call: b2b.rs's unit test) [I].",
+      "request": {
+        "workflow": { "$file": "fixtures/workflows/wave5-company-location-created-remove-catalog.json" },
+        "store": { "now": "2026-11-22T12:00:00Z" },
+        "event": { "companyLocation": { "id": "gid://shopify/CompanyLocation/3" } },
+        "mode": "test"
+      },
+      "expect": {
+        "equals": [
+          { "at": "trace/?stepId=2/status", "value": "SUCCEEDED" },
+          {
+            "at": "trace/?stepId=2/input",
+            "value": {
+              "mutation_name": "catalogContextUpdate",
+              "argument_paths_by_id": { "catalog_id": "catalogId", "company_location_id": "contextsToRemove.companyLocationIds" },
+              "api_version": "2026-10",
+              "error_on_empty_args": ["company_location_id"],
+              "gid_properties": ["company_location_id"],
+              "catalog_id": "gid://shopify/CompanyLocationCatalog/1",
+              "company_location_id": "gid://shopify/CompanyLocation/3"
+            }
+          },
+          { "at": "trace/?stepId=2/output", "value": null }
+        ]
+      }
+    },
+    {
+      "id": "b2b-access-email-test-run",
+      "about": "send_b2b_access_email in a test run: stubbed, nothing in the outbox; the step input the generic envelope with the contact [I: the mutation Flow runs is not public; companyContactSendWelcomeEmail is gone from 2026-10].",
+      "request": {
+        "workflow": { "$file": "fixtures/workflows/wave5-company-contact-created-b2b-access.json" },
+        "store": { "now": "2026-11-22T12:00:00Z" },
+        "event": { "companyContact": { "id": "gid://shopify/CompanyContact/5" } },
+        "mode": "test"
+      },
+      "expect": {
+        "equals": [
+          { "at": "trace/?stepId=2/status", "value": "SUCCEEDED" },
+          { "at": "trace/?stepId=2/input/company_contact_id", "value": "gid://shopify/CompanyContact/5" },
+          { "at": "outbox", "value": [] }
+        ]
+      }
+    },
+    {
+      "id": "b2b-access-email-recorded",
+      "about": "send_b2b_access_email in production: Flow 'sends an access email to a company contact' [doc: actions/send-b2b-access-email]; Flowcal sends nothing: the run's outbox keeps one b2b_access_email entry naming the contact, and no store write. Both stores.",
+      "request": {
+        "workflow": { "$file": "fixtures/workflows/wave5-company-contact-created-b2b-access.json" },
+        "store": { "now": "2026-11-22T12:00:00Z" },
+        "event": { "companyContact": { "id": "gid://shopify/CompanyContact/5" } },
+        "mode": "production"
+      },
+      "expect": {
+        "equals": [
+          { "at": "status", "value": "COMPLETED" },
+          { "at": "outbox/#", "value": 1 },
+          { "at": "outbox/0/kind", "value": "b2b_access_email" },
+          { "at": "outbox/0/companyContactId", "value": "gid://shopify/CompanyContact/5" },
+          { "at": "writes", "value": [] }
+        ]
+      }
+    }
+  ]
+}

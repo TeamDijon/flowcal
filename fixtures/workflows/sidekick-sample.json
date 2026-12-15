@@ -1,0 +1,214 @@
+{
+  "__about": "A neutral sample flow for sidekick.rs's tests (public): a scheduled flow's shape (scheduled, Get customer data, Run code, two loops, a condition, metafield writes), none of its names or code.",
+  "__metadata": {
+    "version": 0.1
+  },
+  "root": {
+    "steps": [
+      {
+        "step_id": "1",
+        "config_field_values": [
+          {
+            "config_field_id": "recurrence",
+            "value": "[\"DTSTART;TZID=Etc/UTC:20261122T000000\\nRRULE:FREQ=MINUTELY;INTERVAL=10;WKST=MO\"]"
+          }
+        ],
+        "task_id": "shopify::flow::scheduled_time",
+        "task_version": "0.1",
+        "task_type": "TRIGGER",
+        "name": null
+      },
+      {
+        "step_id": "2",
+        "config_field_values": [
+          {
+            "config_field_id": "query",
+            "value": "updated_at:>'{{ scheduledAt | date_minus: \"15 minutes\" }}' AND tag:email-watch"
+          },
+          {
+            "config_field_id": "sort_by",
+            "value": "{\"sortKey\":\"UPDATED_AT\",\"order\":\"ASCENDING\"}"
+          },
+          {
+            "config_field_id": "max_root_records",
+            "value": "100"
+          }
+        ],
+        "task_id": "shopify::flow::fetch::customers",
+        "task_version": "v1",
+        "task_type": "ACTION",
+        "name": null
+      },
+      {
+        "step_id": "3",
+        "config_field_values": [
+          {
+            "config_field_id": "input",
+            "value": "query { getCustomerData { id email metafields { namespace key value } } }"
+          },
+          {
+            "config_field_id": "output_schema",
+            "value": "type Output { changed: [Change!]! baseline: [Base!]! } type Change { id: ID! newEmail: String! } type Base { id: ID! }"
+          },
+          {
+            "config_field_id": "script",
+            "value": "// Sample Run code: each customer's email against the one last stored in a metafield (crm.last_email).\n//   none stored -> `baseline` (the workflow stores it); different -> `changed` (tagged, stored again); same -> nothing.\nexport default function main(input) {\n  const changed = [];\n  const baseline = [];\n  for (const c of input.getCustomerData) {\n    if (!c.email) continue;\n    const mf = (c.metafields || []).find((m) => m.namespace === 'crm' && m.key === 'last_email');\n    const now = c.email.trim().toLowerCase();\n    if (!mf) baseline.push({ id: c.id });\n    else if (mf.value !== now) changed.push({ id: c.id, newEmail: now });\n  }\n  return { changed, baseline };\n}\n"
+          }
+        ],
+        "task_id": "shopify::flow::run_code",
+        "task_version": "0.1",
+        "task_type": "ACTION",
+        "name": null
+      },
+      {
+        "step_id": "4",
+        "config_field_values": [
+          {
+            "config_field_id": "listpath",
+            "value": "runCode.changed"
+          }
+        ],
+        "task_id": "shopify::flow::foreach",
+        "task_version": "0.1",
+        "task_type": "FOREACH",
+        "name": null
+      },
+      {
+        "step_id": "5",
+        "config_field_values": [
+          {
+            "config_field_id": "customer_id",
+            "value": "{\"value\":\"{{ changedForeachitem.id }}\",\"default_value\":\"changedForeachitem.id\"}"
+          },
+          {
+            "config_field_id": "tags",
+            "value": "[\"has_edited_email_Y\",\"edit_email_date_{{ scheduledAt | date: \\\"%d%m%y-%H%M\\\" }}\"]"
+          }
+        ],
+        "task_id": "shopify::admin::add_customer_tags",
+        "task_version": "0.1",
+        "task_type": "ACTION",
+        "name": null
+      },
+      {
+        "step_id": "6",
+        "config_field_values": [
+          {
+            "config_field_id": "customer_id",
+            "value": "{\"value\":\"{{ changedForeachitem.id }}\",\"default_value\":\"changedForeachitem.id\"}"
+          },
+          {
+            "config_field_id": "metafield",
+            "value": "{\"namespace\":\"crm\",\"key\":\"last_email\",\"type\":\"single_line_text_field\"}"
+          },
+          {
+            "config_field_id": "value",
+            "value": "{{ changedForeachitem.newEmail }}"
+          }
+        ],
+        "task_id": "shopify::admin::add_customer_metafield",
+        "task_version": "1.0",
+        "task_type": "ACTION",
+        "name": null
+      },
+      {
+        "step_id": "7",
+        "config_field_values": [
+          {
+            "config_field_id": "listpath",
+            "value": "getCustomerData"
+          }
+        ],
+        "task_id": "shopify::flow::foreach",
+        "task_version": "0.1",
+        "task_type": "FOREACH",
+        "name": null
+      },
+      {
+        "step_id": "8",
+        "config_field_values": [
+          {
+            "config_field_id": "condition",
+            "value": "(runCode.baseline any? |baseline_item| (baseline_item.id == getCustomerDataForeachitem.id))"
+          }
+        ],
+        "task_id": "shopify::flow::condition",
+        "task_version": "0.1",
+        "task_type": "CONDITION",
+        "name": null
+      },
+      {
+        "step_id": "9",
+        "config_field_values": [
+          {
+            "config_field_id": "customer_id",
+            "value": "{\"value\":\"{{ getCustomerDataForeachitem.id }}\",\"default_value\":\"getCustomerDataForeachitem.id\"}"
+          },
+          {
+            "config_field_id": "metafield",
+            "value": "{\"namespace\":\"crm\",\"key\":\"last_email\",\"type\":\"single_line_text_field\"}"
+          },
+          {
+            "config_field_id": "value",
+            "value": "{{ getCustomerDataForeachitem.email | strip | downcase }}"
+          }
+        ],
+        "task_id": "shopify::admin::add_customer_metafield",
+        "task_version": "1.0",
+        "task_type": "ACTION",
+        "name": null
+      }
+    ],
+    "links": [
+      {
+        "from_step_id": "1",
+        "from_port_id": "output",
+        "to_step_id": "2",
+        "to_port_id": "input"
+      },
+      {
+        "from_step_id": "2",
+        "from_port_id": "output",
+        "to_step_id": "3",
+        "to_port_id": "input"
+      },
+      {
+        "from_step_id": "3",
+        "from_port_id": "output",
+        "to_step_id": "4",
+        "to_port_id": "input"
+      },
+      {
+        "from_step_id": "4",
+        "from_port_id": "loop_body",
+        "to_step_id": "5",
+        "to_port_id": "input"
+      },
+      {
+        "from_step_id": "5",
+        "from_port_id": "output",
+        "to_step_id": "6",
+        "to_port_id": "input"
+      },
+      {
+        "from_step_id": "4",
+        "from_port_id": "after",
+        "to_step_id": "7",
+        "to_port_id": "input"
+      },
+      {
+        "from_step_id": "7",
+        "from_port_id": "loop_body",
+        "to_step_id": "8",
+        "to_port_id": "input"
+      },
+      {
+        "from_step_id": "8",
+        "from_port_id": "true",
+        "to_step_id": "9",
+        "to_port_id": "input"
+      }
+    ],
+    "patched_fields": []
+  }
+}

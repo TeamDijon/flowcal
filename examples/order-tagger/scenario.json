@@ -1,0 +1,79 @@
+{
+  "about": "Two orders on one morning: #1001 has 4 items and gets bulk-order, #1002 has 1 and does not.",
+  "workflows": [
+    "tagger.json"
+  ],
+  "store": {
+    "now": "2026-12-01T09:00:00Z",
+    "shop": {
+      "id": "gid://shopify/Shop/1",
+      "name": "Flowcal",
+      "myshopifyDomain": "flowcal.myshopify.com"
+    },
+    "orders": [
+      {
+        "id": "gid://shopify/Order/1001",
+        "name": "#1001",
+        "tags": [],
+        "currentSubtotalLineItemsQuantity": 4,
+        "lineItems": [
+          {
+            "title": "Linen shirt",
+            "quantity": 4,
+            "priceSet": {
+              "shopMoney": {
+                "amount": "45.00",
+                "currencyCode": "EUR"
+              }
+            }
+          }
+        ],
+        "createdAt": "2026-12-01T09:05:00Z"
+      },
+      {
+        "id": "gid://shopify/Order/1002",
+        "name": "#1002",
+        "tags": [],
+        "currentSubtotalLineItemsQuantity": 1,
+        "lineItems": [
+          {
+            "title": "Canvas tote",
+            "quantity": 1,
+            "priceSet": {
+              "shopMoney": {
+                "amount": "19.00",
+                "currencyCode": "EUR"
+              }
+            }
+          }
+        ],
+        "createdAt": "2026-12-01T09:20:00Z"
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": "2026-12-01T09:05:01Z",
+      "trigger": "shopify::admin::order_created",
+      "id": "gid://shopify/Order/1001"
+    },
+    {
+      "at": "2026-12-01T09:20:01Z",
+      "trigger": "shopify::admin::order_created",
+      "id": "gid://shopify/Order/1002"
+    },
+    {
+      "at": "2026-12-01T09:30:00Z",
+      "expect": {
+        "gid://shopify/Order/1001": {
+          "tags": [
+            "bulk-order"
+          ]
+        },
+        "gid://shopify/Order/1002": {
+          "tags": []
+        }
+      }
+    }
+  ]
+}

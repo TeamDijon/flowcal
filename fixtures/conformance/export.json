@@ -1,0 +1,27 @@
+{
+  "about": "Writing a workflow back in Flow's export shape (flowcal export; crates/flowcal/src/export.rs). Rows: notes/fidelity/export.md.",
+  "kind": "export",
+  "tags": [
+    "export"
+  ],
+  "cases": [
+    {
+      "id": "export-flow-roundtrip",
+      "about": "An unchanged export comes back as it was, its own checksum kept: Flowcal writes the body byte for byte as Flow's export holds it [V fbe-B.flow; the store's automationFlowFileParse accepts it, 2026-11-23].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/fbe-B.flow"
+        },
+        "flow": true
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "flow",
+            "value": "cffac718a63ee67e0cb0efa649646819e13bad2d23a908ccada1a12ef3e22d3f:{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"step_position\":[180,0],\"config_field_values\":[],\"task_id\":\"shopify::admin::order_created\",\"task_version\":\"0.1\",\"task_type\":\"TRIGGER\",\"description\":null,\"note\":null,\"name\":null},{\"step_id\":\"2\",\"step_position\":[180,180],\"config_field_values\":[{\"config_field_id\":\"condition\",\"value\":\"{\\\"uuid\\\":\\\"01M6XYNFZYKMD48BR2VP8VX7YP\\\",\\\"lhs\\\":{\\\"uuid\\\":\\\"01M6XYNFZXR470YP0AF5K6A55R\\\",\\\"parent_uuid\\\":\\\"01M6XYNFZYKMD48BR2VP8VX7YP\\\",\\\"array_path\\\":{\\\"uuid\\\":\\\"01M6XYNFZY2DYAT3FXMPHXDEZV\\\",\\\"parent_uuid\\\":\\\"01M6XYNFZXR470YP0AF5K6A55R\\\",\\\"value\\\":\\\"order.tags\\\",\\\"comparison_value_type\\\":\\\"EnvironmentValue\\\",\\\"full_environment_path\\\":\\\"order.tags\\\"},\\\"array_item_key\\\":{\\\"uuid\\\":\\\"01M6XYNFZY937WBX1YH1G9NVBC\\\",\\\"parent_uuid\\\":\\\"01M6XYNFZXR470YP0AF5K6A55R\\\",\\\"value\\\":\\\"tags_item\\\",\\\"comparison_value_type\\\":\\\"EnvironmentValue\\\"},\\\"operation\\\":{\\\"uuid\\\":\\\"01M6XYNFZXV4S2X386RDW0CAYA\\\",\\\"parent_uuid\\\":\\\"01M6XYNFZXR470YP0AF5K6A55R\\\",\\\"lhs\\\":{\\\"uuid\\\":\\\"01M6XYNFZY11TAJWPEPB150NBP\\\",\\\"parent_uuid\\\":\\\"01M6XYNFZXV4S2X386RDW0CAYA\\\",\\\"value\\\":\\\"tags_item\\\",\\\"comparison_value_type\\\":\\\"EnvironmentValue\\\",\\\"full_environment_path\\\":\\\"order.tags\\\"},\\\"rhs\\\":{\\\"uuid\\\":\\\"01M6XYNFZYGA3VNQ6AH06NA1VV\\\",\\\"parent_uuid\\\":\\\"01M6XYNFZXV4S2X386RDW0CAYA\\\",\\\"value\\\":\\\"fbe-a\\\",\\\"comparison_value_type\\\":\\\"LiteralValue\\\"},\\\"value_type\\\":\\\"EnvironmentScalarDefinition:String\\\",\\\"operator\\\":\\\"==\\\",\\\"operation_type\\\":\\\"Comparison\\\"},\\\"operator\\\":\\\"ANY\\\",\\\"operation_type\\\":\\\"ArrayExpression\\\"},\\\"operator\\\":\\\"AND\\\",\\\"operation_type\\\":\\\"LogicalExpression\\\"}\"}],\"task_id\":\"shopify::flow::condition\",\"task_version\":\"0.1\",\"task_type\":\"CONDITION\",\"description\":null,\"note\":null,\"name\":null},{\"step_id\":\"3\",\"step_position\":[0,340],\"config_field_values\":[{\"config_field_id\":\"order_id\",\"value\":\"{\\\"value\\\":\\\"{{ order.id }}\\\",\\\"default_value\\\":\\\"order.id\\\"}\"},{\"config_field_id\":\"tags\",\"value\":\"[\\\"fbe-b-saw-a\\\"]\"}],\"task_id\":\"shopify::admin::add_order_tags\",\"task_version\":\"0.1\",\"task_type\":\"ACTION\",\"description\":null,\"note\":null,\"name\":null},{\"step_id\":\"4\",\"step_position\":[380,340],\"config_field_values\":[{\"config_field_id\":\"order_id\",\"value\":\"{\\\"value\\\":\\\"{{ order.id }}\\\",\\\"default_value\\\":\\\"order.id\\\"}\"},{\"config_field_id\":\"tags\",\"value\":\"[\\\"fbe-b-no-a\\\"]\"}],\"task_id\":\"shopify::admin::add_order_tags\",\"task_version\":\"0.1\",\"task_type\":\"ACTION\",\"description\":null,\"note\":null,\"name\":null}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"},{\"from_step_id\":\"2\",\"from_port_id\":\"true\",\"to_step_id\":\"3\",\"to_port_id\":\"input\"},{\"from_step_id\":\"2\",\"from_port_id\":\"false\",\"to_step_id\":\"4\",\"to_port_id\":\"input\"}],\"patched_fields\":[],\"variables\":[],\"note\":null,\"vertical_layout_enabled\":true,\"workflow_name\":\"fbe-B\"}}"
+          }
+        ]
+      }
+    }
+  ]
+}

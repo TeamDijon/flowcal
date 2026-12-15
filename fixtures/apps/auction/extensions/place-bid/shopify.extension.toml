@@ -1,0 +1,21 @@
+[[extensions]]
+name = "Place Auction Bid"
+type = "flow_action"
+handle = "place-bid"
+description = "Place a bid on an auction"
+runtime_url = "/api/flow/actions/place-bid"
+schema = "./schema.graphql"
+return_type_ref = "Bid"
+
+  [settings]
+
+  [[settings.fields]]
+  type = "customer_reference"
+  required = true
+
+  [[settings.fields]]
+  type = "number_decimal"
+  key = "amount"
+  name = "Bid Amount"
+  description = "The amount of the bid"
+  required = true

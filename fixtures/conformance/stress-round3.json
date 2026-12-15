@@ -1,0 +1,107 @@
+{
+  "about": "Stress test of 2026-11-23, round 3: inline event values typed like store loads (S07), a null default path (S69), Product updated on a variant price change (S20), the risk level from the assessments (S22).",
+  "tags": [],
+  "cases": [
+    {
+      "id": "stress-risk-level-from-assessments",
+      "kind": "run",
+      "tags": [
+        "fixture-only"
+      ],
+      "note": "fixture only: lsf's seed takes no risk.assessments (made only by orderRiskAssessmentCreate); lsf's derivation is stress-risk-level-from-assessments-lsf.",
+      "about": "Order risk analyzed fired by id with no level: orderRiskLevel is the highest riskLevel of the order's risk.assessments (LOW, HIGH, MEDIUM -> HIGH) [I: Flowcal's rule, probe P16; the store's run carried HIGH, wave 6 trig-order_risk_analyzed.stepruns.json] (S22, L3 H3).",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-order-risk-analyzed-log.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z",
+          "orders": [
+            {
+              "id": "gid://shopify/Order/1",
+              "name": "#1001",
+              "email": "ada@flowcal.test",
+              "tags": [],
+              "risk": {
+                "assessments": [
+                  {
+                    "riskLevel": "LOW"
+                  },
+                  {
+                    "riskLevel": "HIGH"
+                  },
+                  {
+                    "riskLevel": "MEDIUM"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "event": {
+          "id": "gid://shopify/Order/1"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "#1001 HIGH"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "stress-risk-level-given-wins",
+      "kind": "run",
+      "about": "Order risk analyzed with a level in the event: the event's level wins over the assessments (S22).",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-order-risk-analyzed-log.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z",
+          "orders": [
+            {
+              "id": "gid://shopify/Order/1",
+              "name": "#1001",
+              "email": "ada@flowcal.test",
+              "tags": [],
+              "risk": {
+                "assessments": [
+                  {
+                    "riskLevel": "HIGH"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "event": {
+          "id": "gid://shopify/Order/1",
+          "orderRiskLevel": "LOW"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "#1001 LOW"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

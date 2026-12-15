@@ -1,0 +1,15 @@
+# Flow action: https://shopify.dev/docs/apps/build/flow/actions/create (endpoint contract: .../actions/endpoints)
+api_version = "2026-10"
+
+[[extensions]]
+name = "Export order to ERP"
+type = "flow_action"
+handle = "erp-export-order"
+description = "Writes the order as an ERP order file (one line per order line) to the exchange folder's outbox."
+runtime_url = "https://backend.example/flow/actions/erp-export-order"
+
+[settings]
+
+[[settings.fields]]
+type = "order_reference"
+required = true

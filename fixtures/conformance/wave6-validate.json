@@ -1,0 +1,303 @@
+{
+  "about": "Wave 6's saves (fit-llama-cyrk, 2026-11-22): each case a workflow the store saved as a draft and its verdict, code, step, field and message as the store gave them (fixtures/oracle/wave6/save-probes.json, save-probes-2.json, save-wave5-fixtures.json; all of them: node oracle/wave6-validate-diff.mjs). A probe re-saved corrected is given inline in its first version (commit 5c0f6ff). Kind validate: { structuralError: {code,message}|null, validationErrors: [{code,stepId,configFieldId,message}] }. Rows: notes/fidelity/validate.md.",
+  "kind": "validate",
+  "tags": [
+    "wave6",
+    "validate6"
+  ],
+  "cases": [
+    {
+      "id": "wave6-liq-json",
+      "about": "`{{ shop.billingAddress | json }}` prints an object [V wave 6, save-probes.json liq-json].",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"config_field_values\":[{\"config_field_id\":\"recurrence\",\"value\":\"[\\\"DTSTART;TZID=Etc/UTC:20261122T000000\\\\nRRULE:FREQ=DAILY;INTERVAL=1;WKST=MO\\\"]\"}],\"task_id\":\"shopify::flow::scheduled_time\",\"task_version\":\"0.1\",\"task_type\":\"TRIGGER\",\"name\":null},{\"step_id\":\"2\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ shop.name | json }}|{{ shop.billingAddress | json }}\"}],\"task_id\":\"shopify::flow::print\",\"task_version\":\"0.1\",\"task_type\":\"ACTION\",\"name\":null}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}],\"patched_fields\":[]}}"
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "structuralError",
+            "value": null
+          },
+          {
+            "at": "validationErrors",
+            "value": [
+              {
+                "code": "CONFIG_FIELD_NON_PRIMITIVE_ERROR",
+                "stepId": "2",
+                "configFieldId": "message",
+                "message": "This configuration field must reference a single value rather than an object or list. Outputting entire objects or lists directly is no longer supported. Replace them by [looping over lists or referencing specific individual fields](https://help.shopify.com/en/manual/shopify-flow/getting-started/concepts/variables#complex-data-objects) instead."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave6-liq-json-shop",
+      "about": "`{{ shop | json }}` prints an object [V wave 6, save-probes.json liq-json-shop].",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"config_field_values\":[{\"config_field_id\":\"recurrence\",\"value\":\"[\\\"DTSTART;TZID=Etc/UTC:20261122T000000\\\\nRRULE:FREQ=DAILY;INTERVAL=1;WKST=MO\\\"]\"}],\"task_id\":\"shopify::flow::scheduled_time\",\"task_version\":\"0.1\",\"task_type\":\"TRIGGER\",\"name\":null},{\"step_id\":\"2\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ shop | json }}\"}],\"task_id\":\"shopify::flow::print\",\"task_version\":\"0.1\",\"task_type\":\"ACTION\",\"name\":null}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}],\"patched_fields\":[]}}"
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "structuralError",
+            "value": null
+          },
+          {
+            "at": "validationErrors",
+            "value": [
+              {
+                "code": "CONFIG_FIELD_NON_PRIMITIVE_ERROR",
+                "stepId": "2",
+                "configFieldId": "message",
+                "message": "This configuration field must reference a single value rather than an object or list. Outputting entire objects or lists directly is no longer supported. Replace them by [looping over lists or referencing specific individual fields](https://help.shopify.com/en/manual/shopify-flow/getting-started/concepts/variables#complex-data-objects) instead."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave6-trig-customer_payment_method_revoke",
+      "about": "`{{ customerPaymentMethod }}` prints an object [V wave 6, save-probes.json trig-customer_payment_method_revoke].",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"config_field_values\":[],\"task_id\":\"shopify::admin::customer_payment_method_revoke\",\"task_version\":\"1\",\"task_type\":\"TRIGGER\",\"name\":null},{\"step_id\":\"2\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"customerPaymentMethod={{ customerPaymentMethod }}\"}],\"task_id\":\"shopify::flow::print\",\"task_version\":\"0.1\",\"task_type\":\"ACTION\",\"name\":null}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}],\"patched_fields\":[]}}"
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "structuralError",
+            "value": null
+          },
+          {
+            "at": "validationErrors",
+            "value": [
+              {
+                "code": "CONFIG_FIELD_NON_PRIMITIVE_ERROR",
+                "stepId": "2",
+                "configFieldId": "message",
+                "message": "This configuration field must reference a single value rather than an object or list. Outputting entire objects or lists directly is no longer supported. Replace them by [looping over lists or referencing specific individual fields](https://help.shopify.com/en/manual/shopify-flow/getting-started/concepts/variables#complex-data-objects) instead."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave6-trig-customer_subscribed_email",
+      "about": "`.id` on an enum (emailSubscriptionMethod): the whole path does not resolve [V wave 6, save-probes.json trig-customer_subscribed_email].",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"config_field_values\":[],\"task_id\":\"shopify::admin::customer_subscribed_email\",\"task_version\":\"0.1\",\"task_type\":\"TRIGGER\",\"name\":null},{\"step_id\":\"2\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"customer={{ customer.id }}|apiClientId={{ apiClientId }}|subscriberType={{ subscriberType }}|emailSubscriptionMethod={{ emailSubscriptionMethod.id }}\"}],\"task_id\":\"shopify::flow::print\",\"task_version\":\"0.1\",\"task_type\":\"ACTION\",\"name\":null}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}],\"patched_fields\":[]}}"
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "structuralError",
+            "value": null
+          },
+          {
+            "at": "validationErrors",
+            "value": [
+              {
+                "code": "CONFIG_FIELD_NAME_RESOLUTION_ERROR",
+                "stepId": "2",
+                "configFieldId": "message",
+                "message": "This configuration field references data that doesn't exist or isn't available. \"emailSubscriptionMethod.id\" is invalid. Replace this variable."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave6-rc-engine",
+      "about": "Run code lint: main's `input` unused, `typeof fetch` [V wave 6, save-probes.json rc-engine].",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"config_field_values\":[{\"config_field_id\":\"recurrence\",\"value\":\"[\\\"DTSTART;TZID=Etc/UTC:20261122T000000\\\\nRRULE:FREQ=DAILY;INTERVAL=1;WKST=MO\\\"]\"}],\"task_id\":\"shopify::flow::scheduled_time\",\"task_version\":\"0.1\",\"task_type\":\"TRIGGER\",\"name\":null},{\"step_id\":\"2\",\"config_field_values\":[{\"config_field_id\":\"input\",\"value\":\"query{\\n  shop{\\n    name\\n  }\\n}\"},{\"config_field_id\":\"script\",\"value\":\"export default function main(input) {\\n  const r = [typeof Intl, (1234567.891).toLocaleString(), \\\"a\\\".localeCompare(\\\"B\\\"), typeof Iterator, typeof [].toSorted, typeof Date, typeof fetch, typeof structuredClone];\\n  console.log(r.join(\\\"|\\\"));\\n  return { message: r.join(\\\"|\\\") };\\n}\"},{\"config_field_id\":\"output_schema\",\"value\":\"type Output {\\n  message: String!\\n}\"}],\"task_id\":\"shopify::flow::run_code\",\"task_version\":\"0.1\",\"task_type\":\"ACTION\",\"name\":null},{\"step_id\":\"3\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ runCode.message }}\"}],\"task_id\":\"shopify::flow::print\",\"task_version\":\"0.1\",\"task_type\":\"ACTION\",\"name\":null}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"},{\"from_step_id\":\"2\",\"from_port_id\":\"output\",\"to_step_id\":\"3\",\"to_port_id\":\"input\"}],\"patched_fields\":[]}}"
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "structuralError",
+            "value": null
+          },
+          {
+            "at": "validationErrors",
+            "value": [
+              {
+                "code": "CONFIG_FIELD_JAVASCRIPT_ERROR",
+                "stepId": "2",
+                "configFieldId": "script",
+                "message": "This configuration field contains invalid JavaScript. 'input' is defined but never used."
+              },
+              {
+                "code": "CONFIG_FIELD_JAVASCRIPT_ERROR",
+                "stepId": "2",
+                "configFieldId": "script",
+                "message": "This configuration field contains invalid JavaScript. Unexpected use of 'fetch'. \"fetch\" is not supported in the `Run code` action."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave6-rc-timeout",
+      "about": "Run code lint: `input` unused, `i` only written (`i++;`) [V wave 6, save-probes.json rc-timeout].",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"config_field_values\":[{\"config_field_id\":\"recurrence\",\"value\":\"[\\\"DTSTART;TZID=Etc/UTC:20261122T000000\\\\nRRULE:FREQ=DAILY;INTERVAL=1;WKST=MO\\\"]\"}],\"task_id\":\"shopify::flow::scheduled_time\",\"task_version\":\"0.1\",\"task_type\":\"TRIGGER\",\"name\":null},{\"step_id\":\"2\",\"config_field_values\":[{\"config_field_id\":\"input\",\"value\":\"query{\\n  shop{\\n    name\\n  }\\n}\"},{\"config_field_id\":\"script\",\"value\":\"export default function main(input) {\\n  let i = 0;\\n  while (true) { i++; }\\n}\"},{\"config_field_id\":\"output_schema\",\"value\":\"type Output {\\n  message: String!\\n}\"}],\"task_id\":\"shopify::flow::run_code\",\"task_version\":\"0.1\",\"task_type\":\"ACTION\",\"name\":null},{\"step_id\":\"3\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ runCode.message }}\"}],\"task_id\":\"shopify::flow::print\",\"task_version\":\"0.1\",\"task_type\":\"ACTION\",\"name\":null}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"},{\"from_step_id\":\"2\",\"from_port_id\":\"output\",\"to_step_id\":\"3\",\"to_port_id\":\"input\"}],\"patched_fields\":[]}}"
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "structuralError",
+            "value": null
+          },
+          {
+            "at": "validationErrors",
+            "value": [
+              {
+                "code": "CONFIG_FIELD_JAVASCRIPT_ERROR",
+                "stepId": "2",
+                "configFieldId": "script",
+                "message": "This configuration field contains invalid JavaScript. 'i' is assigned a value but never used."
+              },
+              {
+                "code": "CONFIG_FIELD_JAVASCRIPT_ERROR",
+                "stepId": "2",
+                "configFieldId": "script",
+                "message": "This configuration field contains invalid JavaScript. 'input' is defined but never used."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave6-rc-throw",
+      "about": "Run code lint: `input` unused [V wave 6, save-probes.json rc-throw].",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"config_field_values\":[{\"config_field_id\":\"recurrence\",\"value\":\"[\\\"DTSTART;TZID=Etc/UTC:20261122T000000\\\\nRRULE:FREQ=DAILY;INTERVAL=1;WKST=MO\\\"]\"}],\"task_id\":\"shopify::flow::scheduled_time\",\"task_version\":\"0.1\",\"task_type\":\"TRIGGER\",\"name\":null},{\"step_id\":\"2\",\"config_field_values\":[{\"config_field_id\":\"input\",\"value\":\"query{\\n  shop{\\n    name\\n  }\\n}\"},{\"config_field_id\":\"script\",\"value\":\"export default function main(input) {\\n  throw new Error(\\\"flowcal probe throws\\\");\\n}\"},{\"config_field_id\":\"output_schema\",\"value\":\"type Output {\\n  message: String!\\n}\"}],\"task_id\":\"shopify::flow::run_code\",\"task_version\":\"0.1\",\"task_type\":\"ACTION\",\"name\":null},{\"step_id\":\"3\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ runCode.message }}\"}],\"task_id\":\"shopify::flow::print\",\"task_version\":\"0.1\",\"task_type\":\"ACTION\",\"name\":null}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"},{\"from_step_id\":\"2\",\"from_port_id\":\"output\",\"to_step_id\":\"3\",\"to_port_id\":\"input\"}],\"patched_fields\":[]}}"
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "structuralError",
+            "value": null
+          },
+          {
+            "at": "validationErrors",
+            "value": [
+              {
+                "code": "CONFIG_FIELD_JAVASCRIPT_ERROR",
+                "stepId": "2",
+                "configFieldId": "script",
+                "message": "This configuration field contains invalid JavaScript. 'input' is defined but never used."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave6-wave5-scheduled-flow-alert",
+      "about": "Send Shopify alert with literals (they take variables), and Scheduled time with no recurrence at all [V wave 6, save-wave5-fixtures.json wave5-scheduled-flow-alert.json].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-scheduled-flow-alert.json"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "structuralError",
+            "value": null
+          },
+          {
+            "at": "validationErrors",
+            "value": [
+              {
+                "code": "CONFIG_FIELD_VALIDATION_ERROR",
+                "stepId": "1",
+                "configFieldId": "recurrence",
+                "message": "The automation configuration field is invalid. Schedule must have at least one occurrence in the future. Pick a future start time or add a repeat."
+              },
+              {
+                "code": "CONFIG_FIELD_NAME_RESOLUTION_ERROR",
+                "stepId": "2",
+                "configFieldId": "workflow_id",
+                "message": "This configuration field references data that doesn't exist or isn't available. \"wf-42\" is invalid. Replace this variable."
+              },
+              {
+                "code": "CONFIG_FIELD_NAME_RESOLUTION_ERROR",
+                "stepId": "2",
+                "configFieldId": "workflow_name",
+                "message": "This configuration field references data that doesn't exist or isn't available. \"Tag VIP orders\" is invalid. Replace this variable."
+              },
+              {
+                "code": "CONFIG_FIELD_NAME_RESOLUTION_ERROR",
+                "stepId": "2",
+                "configFieldId": "workflow_version",
+                "message": "This configuration field references data that doesn't exist or isn't available. \"3\" is invalid. Replace this variable."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave6-wave5-product-changed-title-log",
+      "about": "Trigger_fields `[\"title\"]` (the fixture before its rewrite): refused [V wave 6, save-wave5-fixtures.json wave5-product-changed-title-log.json].",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::product_changed\",\"task_type\":\"TRIGGER\",\"config_field_values\":[{\"config_field_id\":\"trigger_fields\",\"value\":\"[\\\"title\\\"]\"}]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ product.title }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "structuralError",
+            "value": null
+          },
+          {
+            "at": "validationErrors",
+            "value": [
+              {
+                "code": "CONFIG_FIELD_VALIDATION_ERROR",
+                "stepId": "1",
+                "configFieldId": "trigger_fields",
+                "message": "The automation configuration field is invalid. Select 1 to 5 fields to monitor."
+              },
+              {
+                "code": "CONFIG_FIELD_NAME_RESOLUTION_ERROR",
+                "stepId": "2",
+                "configFieldId": "message",
+                "message": "This configuration field references data that doesn't exist or isn't available. \"product\" is invalid. Replace this variable."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave6-wave5-order-risk-analyzed-log",
+      "about": "OrderRiskLevel is a name of its own, not order + RiskLevel: clean [V wave 6, save-wave5-fixtures.json wave5-order-risk-analyzed-log.json].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-order-risk-analyzed-log.json"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "structuralError",
+            "value": null
+          },
+          {
+            "at": "validationErrors",
+            "value": []
+          }
+        ]
+      }
+    }
+  ]
+}

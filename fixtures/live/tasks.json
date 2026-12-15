@@ -1,0 +1,5870 @@
+{
+  "readAt": "2026-11-22T20:43:01.860Z",
+  "store": "a development store",
+  "apiVersion": "unstable",
+  "tasks": [
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aabandoned_checkout?version=0.2",
+      "taskId": "shopify::admin::abandoned_checkout",
+      "taskType": "TRIGGER",
+      "label": "Customer abandons checkout",
+      "version": "0.2",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Abandonment",
+          "type": "Abandonment!"
+        },
+        {
+          "name": "Customer",
+          "type": "Customer!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aadd_catalog_to_company_location?version=0.1",
+      "taskId": "shopify::admin::add_catalog_to_company_location",
+      "taskType": "ACTION",
+      "label": "Add catalog to company location",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "catalog_id",
+          "label": "Catalog",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "company_location_id",
+          "label": "Company Location ID",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aadd_collection_metafield?version=1.0",
+      "taskId": "shopify::admin::add_collection_metafield",
+      "taskType": "ACTION",
+      "label": "Update collection metafield",
+      "version": "1.0",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "collection_id",
+          "label": "Collection ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "metafield",
+          "label": "Metafield",
+          "required": false,
+          "defaultValue": "{\"namespace\": \"\", \"key\":\"\", \"type\":\"\"}"
+        },
+        {
+          "id": "value",
+          "label": "Value",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aadd_company_location_metafield?version=1.0",
+      "taskId": "shopify::admin::add_company_location_metafield",
+      "taskType": "ACTION",
+      "label": "Update company location metafield",
+      "version": "1.0",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "company_location_id",
+          "label": "Company Location ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "metafield",
+          "label": "Metafield",
+          "required": false,
+          "defaultValue": "{\"namespace\": \"\", \"key\":\"\", \"type\":\"\"}"
+        },
+        {
+          "id": "value",
+          "label": "Value",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aadd_company_metafield?version=1.0",
+      "taskId": "shopify::admin::add_company_metafield",
+      "taskType": "ACTION",
+      "label": "Update company metafield",
+      "version": "1.0",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "company_id",
+          "label": "Company ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "metafield",
+          "label": "Metafield",
+          "required": false,
+          "defaultValue": "{\"namespace\": \"\", \"key\":\"\", \"type\":\"\"}"
+        },
+        {
+          "id": "value",
+          "label": "Value",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aadd_customer_metafield?version=1.0",
+      "taskId": "shopify::admin::add_customer_metafield",
+      "taskType": "ACTION",
+      "label": "Update customer metafield",
+      "version": "1.0",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "customer_id",
+          "label": "Customer ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "metafield",
+          "label": "Metafield",
+          "required": false,
+          "defaultValue": "{\"namespace\": \"\", \"key\":\"\", \"type\":\"\"}"
+        },
+        {
+          "id": "value",
+          "label": "Value",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aadd_customer_tags?version=0.1",
+      "taskId": "shopify::admin::add_customer_tags",
+      "taskType": "ACTION",
+      "label": "Add customer tags",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "customer_id",
+          "label": "Customer ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "tags",
+          "label": "Tags",
+          "required": true,
+          "defaultValue": "[]"
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aadd_draft_order_metafield?version=1.0",
+      "taskId": "shopify::admin::add_draft_order_metafield",
+      "taskType": "ACTION",
+      "label": "Update draft order metafield",
+      "version": "1.0",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "draft_order_id",
+          "label": "Draft order ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "metafield",
+          "label": "Metafield",
+          "required": false,
+          "defaultValue": "{\"namespace\": \"\", \"key\":\"\", \"type\":\"\"}"
+        },
+        {
+          "id": "value",
+          "label": "Value",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aadd_draft_order_tags?version=0.1",
+      "taskId": "shopify::admin::add_draft_order_tags",
+      "taskType": "ACTION",
+      "label": "Add draft order tags",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "draft_order_id",
+          "label": "Draft order ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "tags",
+          "label": "Tags",
+          "required": true,
+          "defaultValue": "[]"
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aadd_order_line_item?version=0.1",
+      "taskId": "shopify::admin::add_order_line_item",
+      "taskType": "ACTION",
+      "label": "Add order line item",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "order_id",
+          "label": "Order ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "variant_id",
+          "label": "Product variant",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "quantity",
+          "label": "Quantity",
+          "required": true,
+          "defaultValue": "1"
+        },
+        {
+          "id": "allow_duplicates",
+          "label": "Allow duplicate variants",
+          "required": false,
+          "defaultValue": "false"
+        },
+        {
+          "id": "add_for_free",
+          "label": "Add for free",
+          "required": false,
+          "defaultValue": "false"
+        },
+        {
+          "id": "notify_customer",
+          "label": "Email order updates to customer",
+          "required": false,
+          "defaultValue": "false"
+        },
+        {
+          "id": "staff_note",
+          "label": "Order timeline note (optional)",
+          "required": false,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aadd_order_metafield?version=1.0",
+      "taskId": "shopify::admin::add_order_metafield",
+      "taskType": "ACTION",
+      "label": "Update order metafield",
+      "version": "1.0",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "order_id",
+          "label": "Order ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "metafield",
+          "label": "Metafield",
+          "required": false,
+          "defaultValue": "{\"namespace\": \"\", \"key\":\"\", \"type\":\"\"}"
+        },
+        {
+          "id": "value",
+          "label": "Value",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aadd_order_tags?version=0.1",
+      "taskId": "shopify::admin::add_order_tags",
+      "taskType": "ACTION",
+      "label": "Add order tags",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "order_id",
+          "label": "Order ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "tags",
+          "label": "Tags",
+          "required": true,
+          "defaultValue": "[]"
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aadd_product_metafield?version=1.0",
+      "taskId": "shopify::admin::add_product_metafield",
+      "taskType": "ACTION",
+      "label": "Update product metafield",
+      "version": "1.0",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "product_id",
+          "label": "Product ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "metafield",
+          "label": "Metafield",
+          "required": false,
+          "defaultValue": "{\"namespace\": \"\", \"key\":\"\", \"type\":\"\"}"
+        },
+        {
+          "id": "value",
+          "label": "Value",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aadd_product_tags?version=0.1",
+      "taskId": "shopify::admin::add_product_tags",
+      "taskType": "ACTION",
+      "label": "Add product tags",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "product_id",
+          "label": "Product ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "tags",
+          "label": "Tags",
+          "required": true,
+          "defaultValue": "[]"
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aadd_product_to_collection?version=1.0",
+      "taskId": "shopify::admin::add_product_to_collection",
+      "taskType": "ACTION",
+      "label": "Add product to collections",
+      "version": "1.0",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "product_id",
+          "label": "Product ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "collection_id",
+          "label": "Collections",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aadd_product_variant_metafield?version=1.0",
+      "taskId": "shopify::admin::add_product_variant_metafield",
+      "taskType": "ACTION",
+      "label": "Update product variant metafield",
+      "version": "1.0",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "variant_id",
+          "label": "Product variant ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "metafield",
+          "label": "Metafield",
+          "required": false,
+          "defaultValue": "{\"namespace\": \"\", \"key\":\"\", \"type\":\"\"}"
+        },
+        {
+          "id": "value",
+          "label": "Value",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aadd_shop_metafield?version=1.0",
+      "taskId": "shopify::admin::add_shop_metafield",
+      "taskType": "ACTION",
+      "label": "Update shop metafield",
+      "version": "1.0",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "metafield",
+          "label": "Metafield",
+          "required": false,
+          "defaultValue": "{\"namespace\": \"\", \"key\":\"\", \"type\":\"\"}"
+        },
+        {
+          "id": "value",
+          "label": "Value",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aadmin_api_operation?version=0.1",
+      "taskId": "shopify::admin::admin_api_operation",
+      "taskType": "ACTION",
+      "label": "Send Admin API request",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "api_call",
+          "label": "Mutation",
+          "required": false,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aarchive_order?version=0.1",
+      "taskId": "shopify::admin::archive_order",
+      "taskType": "ACTION",
+      "label": "Archive order",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "order_id",
+          "label": "Order ID",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aautomatic_discount_created?version=0.1",
+      "taskId": "shopify::admin::automatic_discount_created",
+      "taskType": "TRIGGER",
+      "label": "Automatic discount created",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Discount",
+          "type": "DiscountAutomaticNode!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Acancel_order?version=1.0",
+      "taskId": "shopify::admin::cancel_order",
+      "taskType": "ACTION",
+      "label": "Cancel order",
+      "version": "1.0",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "order_id",
+          "label": "Order ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "reason",
+          "label": "Reason",
+          "required": false,
+          "defaultValue": "CUSTOMER"
+        },
+        {
+          "id": "notify_customer",
+          "label": "Send a notification to the customer",
+          "required": false,
+          "defaultValue": "false"
+        },
+        {
+          "id": "refund",
+          "label": "Refund",
+          "required": false,
+          "defaultValue": "false"
+        },
+        {
+          "id": "restock",
+          "label": "Restock items",
+          "required": false,
+          "defaultValue": "false"
+        },
+        {
+          "id": "staff_note",
+          "label": "Staff note",
+          "required": false,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Acancel_return?version=0.1",
+      "taskId": "shopify::admin::cancel_return",
+      "taskType": "ACTION",
+      "label": "Cancel return",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "return_id",
+          "label": "Return ID",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Acapture_payment?version=0.1",
+      "taskId": "shopify::admin::capture_payment",
+      "taskType": "ACTION",
+      "label": "Capture payment",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "order_id",
+          "label": "Order ID",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Acapture_vaulted_payment_method?version=0.1",
+      "taskId": "shopify::admin::capture_vaulted_payment_method",
+      "taskType": "ACTION",
+      "label": "Charge vaulted payment for B2B order",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "payment_schedule_id",
+          "label": "Payment Schedule ID",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aclose_return?version=0.1",
+      "taskId": "shopify::admin::close_return",
+      "taskType": "ACTION",
+      "label": "Close return",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "return_id",
+          "label": "Return",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Acollection_changed?version=0.1",
+      "taskId": "shopify::admin::collection_changed",
+      "taskType": "TRIGGER",
+      "label": "Collection updated",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "trigger_fields",
+          "label": "Fields changed",
+          "required": true,
+          "defaultValue": "[]"
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Acollection_created?version=0.1",
+      "taskId": "shopify::admin::collection_created",
+      "taskType": "TRIGGER",
+      "label": "Collection created",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Collection",
+          "type": "Collection!"
+        },
+        {
+          "name": "Published At",
+          "type": "DateTime"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Acollection_deleted?version=0.1",
+      "taskId": "shopify::admin::collection_deleted",
+      "taskType": "TRIGGER",
+      "label": "Collection deleted",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Collection Id",
+          "type": "ID!"
+        },
+        {
+          "name": "Collection Legacy Resource Id",
+          "type": "UnsignedInt64"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Acompany_contact_created?version=0.1",
+      "taskId": "shopify::admin::company_contact_created",
+      "taskType": "TRIGGER",
+      "label": "Company contact created",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "CompanyContact",
+          "type": "CompanyContact!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Acompany_contact_permission_assigned?version=0.1",
+      "taskId": "shopify::admin::company_contact_permission_assigned",
+      "taskType": "TRIGGER",
+      "label": "Company contact assigned permission",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Company Location",
+          "type": "CompanyLocation!"
+        },
+        {
+          "name": "Company Contact",
+          "type": "CompanyContact!"
+        },
+        {
+          "name": "Permission Name",
+          "type": "String!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Acompany_created?version=0.1",
+      "taskId": "shopify::admin::company_created",
+      "taskType": "TRIGGER",
+      "label": "Company created",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Company",
+          "type": "Company!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Acompany_location_created?version=0.1",
+      "taskId": "shopify::admin::company_location_created",
+      "taskType": "TRIGGER",
+      "label": "Company location created",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Company Location",
+          "type": "CompanyLocation!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Acreate_metafield_definition?version=0.1",
+      "taskId": "shopify::admin::create_metafield_definition",
+      "taskType": "ACTION",
+      "label": "Create metafield definition",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "name",
+          "label": "Name",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "description",
+          "label": "Description",
+          "required": false,
+          "defaultValue": ""
+        },
+        {
+          "id": "namespace",
+          "label": "Namespace",
+          "required": true,
+          "defaultValue": "custom"
+        },
+        {
+          "id": "key",
+          "label": "Key",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "owner_type",
+          "label": "Resource type",
+          "required": true,
+          "defaultValue": "API_PERMISSION"
+        },
+        {
+          "id": "type",
+          "label": "Data type",
+          "required": true,
+          "defaultValue": "antenna_gain"
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Acreate_order_risk_assessment?version=0.1",
+      "taskId": "shopify::admin::create_order_risk_assessment",
+      "taskType": "ACTION",
+      "label": "Create order risk assessment",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "order_id",
+          "label": "Order ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "risk_level",
+          "label": "Risk level",
+          "required": true,
+          "defaultValue": "HIGH"
+        },
+        {
+          "id": "fact_message",
+          "label": "Fact description",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "fact_sentiment",
+          "label": "Fact sentiment",
+          "required": true,
+          "defaultValue": "POSITIVE"
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Acreated_redirect_url?version=0.1",
+      "taskId": "shopify::admin::created_redirect_url",
+      "taskType": "ACTION",
+      "label": "Create redirect URL",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "path",
+          "label": "Path",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "target",
+          "label": "Target",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "overwrite_target",
+          "label": "Overwrite existing redirect",
+          "required": false,
+          "defaultValue": "false"
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Acustomer_changed?version=0.1",
+      "taskId": "shopify::admin::customer_changed",
+      "taskType": "TRIGGER",
+      "label": "Customer updated",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "trigger_fields",
+          "label": "Fields changed",
+          "required": true,
+          "defaultValue": "[]"
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Acustomer_created?version=0.1",
+      "taskId": "shopify::admin::customer_created",
+      "taskType": "TRIGGER",
+      "label": "Customer created",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Customer",
+          "type": "Customer!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Acustomer_deleted?version=0.1",
+      "taskId": "shopify::admin::customer_deleted",
+      "taskType": "TRIGGER",
+      "label": "Customer deleted",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Customer Id",
+          "type": "ID!"
+        },
+        {
+          "name": "Customer Legacy Resource Id",
+          "type": "UnsignedInt64"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Acustomer_disabled?version=0.1",
+      "taskId": "shopify::admin::customer_disabled",
+      "taskType": "TRIGGER",
+      "label": "Customer account disabled",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Customer",
+          "type": "Customer!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Acustomer_enabled?version=0.1",
+      "taskId": "shopify::admin::customer_enabled",
+      "taskType": "TRIGGER",
+      "label": "Customer account enabled",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Customer",
+          "type": "Customer!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Acustomer_joined_segment?version=0.1",
+      "taskId": "shopify::admin::customer_joined_segment",
+      "taskType": "TRIGGER",
+      "label": "Customer joined segment",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "segment_id",
+          "label": "Segment",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": [
+        {
+          "name": "Customer",
+          "type": "Customer!"
+        },
+        {
+          "name": "Segment",
+          "type": "Segment!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Acustomer_left_segment?version=0.1",
+      "taskId": "shopify::admin::customer_left_segment",
+      "taskType": "TRIGGER",
+      "label": "Customer left segment",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "segment_id",
+          "label": "Segment",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": [
+        {
+          "name": "Customer",
+          "type": "Customer!"
+        },
+        {
+          "name": "Segment",
+          "type": "Segment!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Acustomer_payment_method_create?version=1",
+      "taskId": "shopify::admin::customer_payment_method_create",
+      "taskType": "TRIGGER",
+      "label": "Customer payment method created",
+      "version": "1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Customer Payment Method",
+          "type": "CustomerPaymentMethod!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Acustomer_payment_method_revoke?version=1",
+      "taskId": "shopify::admin::customer_payment_method_revoke",
+      "taskType": "TRIGGER",
+      "label": "Customer payment method revoked",
+      "version": "1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Customer Payment Method",
+          "type": "CustomerPaymentMethod!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Acustomer_payment_method_update?version=1",
+      "taskId": "shopify::admin::customer_payment_method_update",
+      "taskType": "TRIGGER",
+      "label": "Customer payment method updated",
+      "version": "1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Customer Payment Method",
+          "type": "CustomerPaymentMethod!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Acustomer_subscribed_email?version=0.1",
+      "taskId": "shopify::admin::customer_subscribed_email",
+      "taskType": "TRIGGER",
+      "label": "Customer subscribed to email marketing",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Customer",
+          "type": "Customer!"
+        },
+        {
+          "name": "Api Client Id",
+          "type": "Int"
+        },
+        {
+          "name": "Subscriber Type",
+          "type": "CustomerSubscribedEmailSubscriberType!"
+        },
+        {
+          "name": "Email Subscription Method",
+          "type": "CustomerSubscribedEmailSourceName!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Acustomer_tags_added?version=0.1",
+      "taskId": "shopify::admin::customer_tags_added",
+      "taskType": "TRIGGER",
+      "label": "Customer tags added",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Customer",
+          "type": "Customer!"
+        },
+        {
+          "name": "Tags",
+          "type": "[String!]!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Acustomer_tags_removed?version=0.1",
+      "taskId": "shopify::admin::customer_tags_removed",
+      "taskType": "TRIGGER",
+      "label": "Customer tags removed",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Customer",
+          "type": "Customer!"
+        },
+        {
+          "name": "Tags",
+          "type": "[String!]!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Acustomer_visit?version=0.2",
+      "taskId": "shopify::admin::customer_visit",
+      "taskType": "TRIGGER",
+      "label": "Customer left online store without making a purchase",
+      "version": "0.2",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Abandonment",
+          "type": "Abandonment!"
+        },
+        {
+          "name": "Customer",
+          "type": "Customer!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Adelete_company?version=0.1",
+      "taskId": "shopify::admin::delete_company",
+      "taskType": "ACTION",
+      "label": "Delete company",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "company_id",
+          "label": "Company ID",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Adelete_customer?version=0.1",
+      "taskId": "shopify::admin::delete_customer",
+      "taskType": "ACTION",
+      "label": "Delete customer",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "customer_id",
+          "label": "Customer ID",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Adelete_product?version=0.1",
+      "taskId": "shopify::admin::delete_product",
+      "taskType": "ACTION",
+      "label": "Delete product",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "product_id",
+          "label": "Product ID",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Adelete_product_variant?version=0.1",
+      "taskId": "shopify::admin::delete_product_variant",
+      "taskType": "ACTION",
+      "label": "Delete product variant",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "variant_id",
+          "label": "Product variant ID",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Adelete_redirect_url?version=0.1",
+      "taskId": "shopify::admin::delete_redirect_url",
+      "taskType": "ACTION",
+      "label": "Delete redirect URLs",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "path",
+          "label": "Path",
+          "required": false,
+          "defaultValue": ""
+        },
+        {
+          "id": "target",
+          "label": "Target",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Adiscount_code_created?version=0.1",
+      "taskId": "shopify::admin::discount_code_created",
+      "taskType": "TRIGGER",
+      "label": "Discount code created",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Discount",
+          "type": "DiscountCodeNode!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Adispute_created?version=0.1",
+      "taskId": "shopify::admin::dispute_created",
+      "taskType": "TRIGGER",
+      "label": "Dispute created",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Dispute",
+          "type": "ShopifyPaymentsDispute!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Adraft_order_created?version=0.1",
+      "taskId": "shopify::admin::draft_order_created",
+      "taskType": "TRIGGER",
+      "label": "Draft order created",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Draft Order",
+          "type": "DraftOrder!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Adraft_order_deleted?version=0.1",
+      "taskId": "shopify::admin::draft_order_deleted",
+      "taskType": "TRIGGER",
+      "label": "Draft order deleted",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Draft Order Id",
+          "type": "ID!"
+        },
+        {
+          "name": "Draft Order Legacy Resource Id",
+          "type": "UnsignedInt64"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Afind_or_create_fulfillment_order_batch?version=0.1",
+      "taskId": "shopify::admin::find_or_create_fulfillment_order_batch",
+      "taskType": "ACTION",
+      "label": "Find or create fulfillment order batch",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "fulfillment_order_id",
+          "label": "Fulfillment order",
+          "required": false,
+          "defaultValue": ""
+        },
+        {
+          "id": "name",
+          "label": "Batch name",
+          "required": true,
+          "defaultValue": "Flow Batch {{ \"now\" | date_in_timezone: \"%Y-%m-%d\", shop.ianaTimezone }}"
+        }
+      ],
+      "returnFields": [
+        {
+          "name": "Fulfillment Order Batch",
+          "type": "FulfillmentOrderBatchSummary!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Afulfillment_created?version=0.1",
+      "taskId": "shopify::admin::fulfillment_created",
+      "taskType": "TRIGGER",
+      "label": "Fulfillment created",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Fulfillment",
+          "type": "Fulfillment!"
+        },
+        {
+          "name": "Order",
+          "type": "Order!"
+        },
+        {
+          "name": "Location",
+          "type": "Location!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Afulfillment_event_created?version=0.1",
+      "taskId": "shopify::admin::fulfillment_event_created",
+      "taskType": "TRIGGER",
+      "label": "Fulfillment event created",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Fulfillment Event",
+          "type": "FulfillmentEvent!"
+        },
+        {
+          "name": "Fulfillment",
+          "type": "Fulfillment!"
+        },
+        {
+          "name": "Order",
+          "type": "Order!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Afulfillment_order_cancelled?version=0.1",
+      "taskId": "shopify::admin::fulfillment_order_cancelled",
+      "taskType": "TRIGGER",
+      "label": "Fulfillment order cancelled",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Fulfillment Order",
+          "type": "FulfillmentOrder!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Afulfillment_order_changed?version=0.1",
+      "taskId": "shopify::admin::fulfillment_order_changed",
+      "taskType": "TRIGGER",
+      "label": "Fulfillment order updated",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "trigger_fields",
+          "label": "Fields changed",
+          "required": true,
+          "defaultValue": "[]"
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Afulfillment_order_fulfillment_cancellation_request_accepted?version=0.1",
+      "taskId": "shopify::admin::fulfillment_order_fulfillment_cancellation_request_accepted",
+      "taskType": "TRIGGER",
+      "label": "Fulfillment order fulfillment cancellation request accepted",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Fulfillment Order",
+          "type": "FulfillmentOrder!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Afulfillment_order_fulfillment_cancellation_request_rejected?version=0.1",
+      "taskId": "shopify::admin::fulfillment_order_fulfillment_cancellation_request_rejected",
+      "taskType": "TRIGGER",
+      "label": "Fulfillment order fulfillment cancellation request rejected",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Fulfillment Order",
+          "type": "FulfillmentOrder!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Afulfillment_order_fulfillment_cancellation_request_submitted?version=0.1",
+      "taskId": "shopify::admin::fulfillment_order_fulfillment_cancellation_request_submitted",
+      "taskType": "TRIGGER",
+      "label": "Fulfillment order fulfillment cancellation request submitted",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Fulfillment Order",
+          "type": "FulfillmentOrder!"
+        },
+        {
+          "name": "Fulfillment Order Merchant Request",
+          "type": "FulfillmentOrderMerchantRequest!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Afulfillment_order_fulfillment_request_accepted?version=0.1",
+      "taskId": "shopify::admin::fulfillment_order_fulfillment_request_accepted",
+      "taskType": "TRIGGER",
+      "label": "Fulfillment order fulfillment request accepted",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Message",
+          "type": "String"
+        },
+        {
+          "name": "Fulfillment Order",
+          "type": "FulfillmentOrder!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Afulfillment_order_fulfillment_request_rejected?version=0.1",
+      "taskId": "shopify::admin::fulfillment_order_fulfillment_request_rejected",
+      "taskType": "TRIGGER",
+      "label": "Fulfillment order fulfillment request rejected",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Fulfillment Order",
+          "type": "FulfillmentOrder!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Afulfillment_order_fulfillment_request_submitted?version=0.1",
+      "taskId": "shopify::admin::fulfillment_order_fulfillment_request_submitted",
+      "taskType": "TRIGGER",
+      "label": "Fulfillment order fulfillment request submitted",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Fulfillment Order",
+          "type": "FulfillmentOrder!"
+        },
+        {
+          "name": "Fulfillment Order Merchant Request",
+          "type": "FulfillmentOrderMerchantRequest!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Afulfillment_order_fulfillment_service_failed_to_complete?version=0.1",
+      "taskId": "shopify::admin::fulfillment_order_fulfillment_service_failed_to_complete",
+      "taskType": "TRIGGER",
+      "label": "Fulfillment order fulfillment service failed to complete fulfillment  ",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Fulfillment Order",
+          "type": "FulfillmentOrder!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Afulfillment_order_hold_released?version=0.1",
+      "taskId": "shopify::admin::fulfillment_order_hold_released",
+      "taskType": "TRIGGER",
+      "label": "Fulfillment order holds released",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Fulfillment Order",
+          "type": "FulfillmentOrder!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Afulfillment_order_line_items_prepared_for_local_delivery?version=0.1",
+      "taskId": "shopify::admin::fulfillment_order_line_items_prepared_for_local_delivery",
+      "taskType": "TRIGGER",
+      "label": "Fulfillment order line items prepared for local delivery",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Fulfillment Order",
+          "type": "FulfillmentOrder!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Afulfillment_order_line_items_prepared_for_pickup?version=0.1",
+      "taskId": "shopify::admin::fulfillment_order_line_items_prepared_for_pickup",
+      "taskType": "TRIGGER",
+      "label": "Fulfillment order line items prepared for pickup",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Fulfillment Order",
+          "type": "FulfillmentOrder!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Afulfillment_order_mark_as_fulfilled?version=0.1",
+      "taskId": "shopify::admin::fulfillment_order_mark_as_fulfilled",
+      "taskType": "ACTION",
+      "label": "Mark a fulfillment order as fulfilled",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "fulfillment_order_id",
+          "label": "Fulfillment Order ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "message",
+          "label": "Message",
+          "required": false,
+          "defaultValue": ""
+        },
+        {
+          "id": "notify_customer",
+          "label": "Notify Customer",
+          "required": false,
+          "defaultValue": "false"
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Afulfillment_order_merged?version=0.1",
+      "taskId": "shopify::admin::fulfillment_order_merged",
+      "taskType": "TRIGGER",
+      "label": "Fulfillment order merged",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Fulfillment Order",
+          "type": "FulfillmentOrder!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Afulfillment_order_move?version=0.1",
+      "taskId": "shopify::admin::fulfillment_order_move",
+      "taskType": "ACTION",
+      "label": "Move fulfillment order",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "fulfillment_order_id",
+          "label": "Fulfillment Order ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "location_id",
+          "label": "New Location",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Afulfillment_order_moved?version=1.0",
+      "taskId": "shopify::admin::fulfillment_order_moved",
+      "taskType": "TRIGGER",
+      "label": "Fulfillment order moved",
+      "version": "1.0",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Original Fulfillment Order",
+          "type": "FulfillmentOrder!"
+        },
+        {
+          "name": "Fulfillment Order",
+          "type": "FulfillmentOrder!"
+        },
+        {
+          "name": "Destination Location",
+          "type": "Location!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Afulfillment_order_placed_on_hold?version=0.1",
+      "taskId": "shopify::admin::fulfillment_order_placed_on_hold",
+      "taskType": "TRIGGER",
+      "label": "Fulfillment order placed on hold",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Fulfillment Order",
+          "type": "FulfillmentOrder!"
+        },
+        {
+          "name": "Reason",
+          "type": "String!"
+        },
+        {
+          "name": "Reason Notes",
+          "type": "String"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Afulfillment_order_ready_to_fulfill?version=0.1",
+      "taskId": "shopify::admin::fulfillment_order_ready_to_fulfill",
+      "taskType": "TRIGGER",
+      "label": "Fulfillment order ready to fulfill",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Fulfillment Order",
+          "type": "FulfillmentOrder!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Afulfillment_order_rescheduled?version=0.1",
+      "taskId": "shopify::admin::fulfillment_order_rescheduled",
+      "taskType": "TRIGGER",
+      "label": "Fulfillment order rescheduled",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Fulfillment Order",
+          "type": "FulfillmentOrder!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Afulfillment_order_split?version=0.1",
+      "taskId": "shopify::admin::fulfillment_order_split",
+      "taskType": "TRIGGER",
+      "label": "Fulfillment order split",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Original Fulfillment Order",
+          "type": "FulfillmentOrder!"
+        },
+        {
+          "name": "Remaining Fulfillment Order",
+          "type": "FulfillmentOrder!"
+        },
+        {
+          "name": "Replacement Fulfillment Order",
+          "type": "FulfillmentOrder"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Afulfillment_order_submit_cancellation_request?version=0.1",
+      "taskId": "shopify::admin::fulfillment_order_submit_cancellation_request",
+      "taskType": "ACTION",
+      "label": "Submit fulfillment cancellation request",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "fulfillment_order_id",
+          "label": "Fulfillment order ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "message",
+          "label": "Message",
+          "required": false,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Afulfillment_order_submit_fulfillment_request?version=0.1",
+      "taskId": "shopify::admin::fulfillment_order_submit_fulfillment_request",
+      "taskType": "ACTION",
+      "label": "Submit fulfillment request",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "fulfillment_order_id",
+          "label": "Fulfillment order ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "message",
+          "label": "Message",
+          "required": false,
+          "defaultValue": ""
+        },
+        {
+          "id": "notify_customer",
+          "label": "Notify Customer",
+          "required": false,
+          "defaultValue": "false"
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Ahide_product?version=1.0",
+      "taskId": "shopify::admin::hide_product",
+      "taskType": "ACTION",
+      "label": "Unpublish product",
+      "version": "1.0",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "product_id",
+          "label": "Product ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "publication_id",
+          "label": "Publication",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Ahide_product_variant?version=0.1",
+      "taskId": "shopify::admin::hide_product_variant",
+      "taskType": "ACTION",
+      "label": "Unpublish product variant",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "product_variant_id",
+          "label": "Product variant ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "publication_id",
+          "label": "Publication",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Ahold_fulfillment?version=0.4",
+      "taskId": "shopify::admin::hold_fulfillment",
+      "taskType": "ACTION",
+      "label": "Hold fulfillment order",
+      "version": "0.4",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "order_id",
+          "label": "Order ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "fulfillment_id",
+          "label": "Fulfillment order ID",
+          "required": false,
+          "defaultValue": ""
+        },
+        {
+          "id": "reason",
+          "label": "Reason",
+          "required": false,
+          "defaultValue": "AWAITING_PAYMENT"
+        },
+        {
+          "id": "reasonNotes",
+          "label": "Notes",
+          "required": false,
+          "defaultValue": ""
+        },
+        {
+          "id": "notifyMerchant",
+          "label": "Notify Merchant",
+          "required": false,
+          "defaultValue": "false"
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Ainventory_item_changed?version=0.1",
+      "taskId": "shopify::admin::inventory_item_changed",
+      "taskType": "TRIGGER",
+      "label": "Inventory item updated",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "trigger_fields",
+          "label": "Fields changed",
+          "required": true,
+          "defaultValue": "[]"
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Ainventory_item_created?version=0.1",
+      "taskId": "shopify::admin::inventory_item_created",
+      "taskType": "TRIGGER",
+      "label": "Inventory item created",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Inventory Item",
+          "type": "InventoryItem!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Ainventory_item_deleted?version=0.1",
+      "taskId": "shopify::admin::inventory_item_deleted",
+      "taskType": "TRIGGER",
+      "label": "Inventory item deleted",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Inventory Item Id",
+          "type": "ID!"
+        },
+        {
+          "name": "Inventory Item Legacy Resource Id",
+          "type": "UnsignedInt64"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Ainventory_quantity_changed?version=0.1",
+      "taskId": "shopify::admin::inventory_quantity_changed",
+      "taskType": "TRIGGER",
+      "label": "Product variant inventory quantity changed",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Product",
+          "type": "Product!"
+        },
+        {
+          "name": "Product Variant",
+          "type": "ProductVariant!"
+        },
+        {
+          "name": "Inventory Quantity Prior",
+          "type": "Int!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Ainventory_transfer_complete?version=1.0",
+      "taskId": "shopify::admin::inventory_transfer_complete",
+      "taskType": "TRIGGER",
+      "label": "Inventory transfer completed",
+      "version": "1.0",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Inventory Transfer",
+          "type": "InventoryTransfer!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Ainventory_transfer_ready_to_ship?version=1.0",
+      "taskId": "shopify::admin::inventory_transfer_ready_to_ship",
+      "taskType": "TRIGGER",
+      "label": "Inventory transfer ready to ship",
+      "version": "1.0",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Inventory Transfer",
+          "type": "InventoryTransfer!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Alocation_changed?version=0.1",
+      "taskId": "shopify::admin::location_changed",
+      "taskType": "TRIGGER",
+      "label": "Location updated",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "trigger_fields",
+          "label": "Fields changed",
+          "required": true,
+          "defaultValue": "[]"
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Amark_order_as_paid?version=0.1",
+      "taskId": "shopify::admin::mark_order_as_paid",
+      "taskType": "ACTION",
+      "label": "Mark order as paid",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "order_id",
+          "label": "Order ID",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Ametaobject_created?version=0.1",
+      "taskId": "shopify::admin::metaobject_created",
+      "taskType": "TRIGGER",
+      "label": "Metaobject entry created",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "type",
+          "label": "Metaobject definition",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aorder_cancelled?version=0.1",
+      "taskId": "shopify::admin::order_cancelled",
+      "taskType": "TRIGGER",
+      "label": "Order cancelled",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Order",
+          "type": "Order!"
+        },
+        {
+          "name": "Number",
+          "type": "Int!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aorder_changed?version=0.1",
+      "taskId": "shopify::admin::order_changed",
+      "taskType": "TRIGGER",
+      "label": "Order updated",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "trigger_fields",
+          "label": "Fields changed",
+          "required": true,
+          "defaultValue": "[]"
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aorder_created?version=0.1",
+      "taskId": "shopify::admin::order_created",
+      "taskType": "TRIGGER",
+      "label": "Order created",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Order",
+          "type": "Order!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aorder_deleted?version=0.1",
+      "taskId": "shopify::admin::order_deleted",
+      "taskType": "TRIGGER",
+      "label": "Order deleted",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Order Id",
+          "type": "ID!"
+        },
+        {
+          "name": "Order Legacy Resource Id",
+          "type": "UnsignedInt64"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aorder_fulfilled?version=0.1",
+      "taskId": "shopify::admin::order_fulfilled",
+      "taskType": "TRIGGER",
+      "label": "Order fulfilled",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Order",
+          "type": "Order!"
+        },
+        {
+          "name": "Fulfillment",
+          "type": "Fulfillment!"
+        },
+        {
+          "name": "All Line Items Shippable",
+          "type": "Boolean!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aorder_paid?version=0.1",
+      "taskId": "shopify::admin::order_paid",
+      "taskType": "TRIGGER",
+      "label": "Order paid",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Order",
+          "type": "Order!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aorder_risk_analyzed?version=0.1",
+      "taskId": "shopify::admin::order_risk_analyzed",
+      "taskType": "TRIGGER",
+      "label": "Order risk analyzed",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Order",
+          "type": "Order!"
+        },
+        {
+          "name": "Order Risk Level",
+          "type": "String!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aorder_transaction_created?version=0.1",
+      "taskId": "shopify::admin::order_transaction_created",
+      "taskType": "TRIGGER",
+      "label": "Order transaction created",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Order",
+          "type": "Order!"
+        },
+        {
+          "name": "Order Transaction",
+          "type": "OrderTransaction!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Apayment_schedule_due?version=0.1",
+      "taskId": "shopify::admin::payment_schedule_due",
+      "taskType": "TRIGGER",
+      "label": "Payment schedule is due",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Payment Schedule",
+          "type": "PaymentSchedule!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aproduct_added?version=0.1",
+      "taskId": "shopify::admin::product_added",
+      "taskType": "TRIGGER",
+      "label": "Product created",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Product",
+          "type": "Product!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aproduct_changed?version=0.1",
+      "taskId": "shopify::admin::product_changed",
+      "taskType": "TRIGGER",
+      "label": "Product updated",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "trigger_fields",
+          "label": "Fields changed",
+          "required": true,
+          "defaultValue": "[]"
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aproduct_deleted?version=0.1",
+      "taskId": "shopify::admin::product_deleted",
+      "taskType": "TRIGGER",
+      "label": "Product deleted",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Product Id",
+          "type": "ID!"
+        },
+        {
+          "name": "Product Legacy Resource Id",
+          "type": "UnsignedInt64"
+        },
+        {
+          "name": "Title",
+          "type": "String!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aproduct_status_updated?version=0.1",
+      "taskId": "shopify::admin::product_status_updated",
+      "taskType": "TRIGGER",
+      "label": "Product status updated",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Product",
+          "type": "Product!"
+        },
+        {
+          "name": "Old Status",
+          "type": "ProductStatus!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aproduct_variant_added?version=0.1",
+      "taskId": "shopify::admin::product_variant_added",
+      "taskType": "TRIGGER",
+      "label": "Product variant added",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Product",
+          "type": "Product!"
+        },
+        {
+          "name": "Product Variant",
+          "type": "ProductVariant!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aproduct_variant_deleted?version=0.1",
+      "taskId": "shopify::admin::product_variant_deleted",
+      "taskType": "TRIGGER",
+      "label": "Product variant deleted",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Product",
+          "type": "Product!"
+        },
+        {
+          "name": "Product Variant Id",
+          "type": "ID!"
+        },
+        {
+          "name": "Product Variant Legacy Resource Id",
+          "type": "UnsignedInt64"
+        },
+        {
+          "name": "Inventory Quantity Prior",
+          "type": "Int!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Apublish_product?version=1.0",
+      "taskId": "shopify::admin::publish_product",
+      "taskType": "ACTION",
+      "label": "Publish product",
+      "version": "1.0",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "product_id",
+          "label": "Product ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "publication_id",
+          "label": "Publication",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Apublish_product_variant?version=0.1",
+      "taskId": "shopify::admin::publish_product_variant",
+      "taskType": "ACTION",
+      "label": "Publish product variant",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "product_variant_id",
+          "label": "Product variant ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "publication_id",
+          "label": "Publication",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Apurchase_shipping_label?version=1.0",
+      "taskId": "shopify::admin::purchase_shipping_label",
+      "taskType": "ACTION",
+      "label": "Purchase shipping label",
+      "version": "1.0",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "fulfillment_order_id",
+          "label": "Fulfillment order",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "shipping_date_selection",
+          "label": "Send shipping confirmation to buyer",
+          "required": true,
+          "defaultValue": "today"
+        },
+        {
+          "id": "shipping_carrier_service",
+          "label": "Shipping service",
+          "required": false,
+          "defaultValue": "{}"
+        },
+        {
+          "id": "shipping_package",
+          "label": "Saved package",
+          "required": false,
+          "defaultValue": ""
+        },
+        {
+          "id": "total_weight_override",
+          "label": "Total weight",
+          "required": false,
+          "defaultValue": "{}"
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Arefund_changed?version=0.1",
+      "taskId": "shopify::admin::refund_changed",
+      "taskType": "TRIGGER",
+      "label": "Refund updated",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "trigger_fields",
+          "label": "Fields changed",
+          "required": true,
+          "defaultValue": "[]"
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Arefund_created?version=0.1",
+      "taskId": "shopify::admin::refund_created",
+      "taskType": "TRIGGER",
+      "label": "Refund created",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Refund",
+          "type": "Refund!"
+        },
+        {
+          "name": "Order",
+          "type": "Order!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Arelease_hold_on_fulfillment_order?version=0.1",
+      "taskId": "shopify::admin::release_hold_on_fulfillment_order",
+      "taskType": "ACTION",
+      "label": "Release fulfillment order holds",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "fulfillment_order_id",
+          "label": "Fulfillment order ID",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aremove_catalog_from_company_location?version=0.1",
+      "taskId": "shopify::admin::remove_catalog_from_company_location",
+      "taskType": "ACTION",
+      "label": "Remove catalog from company location",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "catalog_id",
+          "label": "Catalog",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "company_location_id",
+          "label": "Company Location ID",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aremove_collection_metafield?version=1.0",
+      "taskId": "shopify::admin::remove_collection_metafield",
+      "taskType": "ACTION",
+      "label": "Remove collection metafield",
+      "version": "1.0",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "collection_id",
+          "label": "Collection ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "metafield",
+          "label": "Metafield",
+          "required": false,
+          "defaultValue": "{\"namespace\": \"\", \"key\":\"\", \"type\":\"\"}"
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aremove_company_location_metafield?version=1.0",
+      "taskId": "shopify::admin::remove_company_location_metafield",
+      "taskType": "ACTION",
+      "label": "Remove company location metafield",
+      "version": "1.0",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "company_location_id",
+          "label": "Company Location ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "metafield",
+          "label": "Metafield",
+          "required": false,
+          "defaultValue": "{\"namespace\": \"\", \"key\":\"\", \"type\":\"\"}"
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aremove_company_metafield?version=1.0",
+      "taskId": "shopify::admin::remove_company_metafield",
+      "taskType": "ACTION",
+      "label": "Remove company metafield",
+      "version": "1.0",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "company_id",
+          "label": "Company ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "metafield",
+          "label": "Metafield",
+          "required": false,
+          "defaultValue": "{\"namespace\": \"\", \"key\":\"\", \"type\":\"\"}"
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aremove_customer_metafield?version=1.0",
+      "taskId": "shopify::admin::remove_customer_metafield",
+      "taskType": "ACTION",
+      "label": "Remove customer metafield",
+      "version": "1.0",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "customer_id",
+          "label": "Customer ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "metafield",
+          "label": "Metafield",
+          "required": false,
+          "defaultValue": "{\"namespace\": \"\", \"key\":\"\", \"type\":\"\"}"
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aremove_customer_tags?version=0.1",
+      "taskId": "shopify::admin::remove_customer_tags",
+      "taskType": "ACTION",
+      "label": "Remove customer tags",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "customer_id",
+          "label": "Customer ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "tags",
+          "label": "Tags",
+          "required": true,
+          "defaultValue": "[]"
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aremove_draft_order_metafield?version=1.0",
+      "taskId": "shopify::admin::remove_draft_order_metafield",
+      "taskType": "ACTION",
+      "label": "Remove draft order metafield",
+      "version": "1.0",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "draft_order_id",
+          "label": "Draft order ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "metafield",
+          "label": "Metafield",
+          "required": false,
+          "defaultValue": "{\"namespace\": \"\", \"key\":\"\", \"type\":\"\"}"
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aremove_draft_order_tags?version=0.1",
+      "taskId": "shopify::admin::remove_draft_order_tags",
+      "taskType": "ACTION",
+      "label": "Remove draft order tags",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "draft_order_id",
+          "label": "Draft order ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "tags",
+          "label": "Tags",
+          "required": true,
+          "defaultValue": "[]"
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aremove_order_metafield?version=1.0",
+      "taskId": "shopify::admin::remove_order_metafield",
+      "taskType": "ACTION",
+      "label": "Remove order metafield",
+      "version": "1.0",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "order_id",
+          "label": "Order ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "metafield",
+          "label": "Metafield",
+          "required": false,
+          "defaultValue": "{\"namespace\": \"\", \"key\":\"\", \"type\":\"\"}"
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aremove_order_tags?version=0.1",
+      "taskId": "shopify::admin::remove_order_tags",
+      "taskType": "ACTION",
+      "label": "Remove order tags",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "order_id",
+          "label": "Order ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "tags",
+          "label": "Tags",
+          "required": true,
+          "defaultValue": "[]"
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aremove_product_from_collection?version=1.0",
+      "taskId": "shopify::admin::remove_product_from_collection",
+      "taskType": "ACTION",
+      "label": "Remove product from collections",
+      "version": "1.0",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "product_id",
+          "label": "Product ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "collection_ids",
+          "label": "Collections",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aremove_product_metafield?version=1.0",
+      "taskId": "shopify::admin::remove_product_metafield",
+      "taskType": "ACTION",
+      "label": "Remove product metafield",
+      "version": "1.0",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "product_id",
+          "label": "Product ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "metafield",
+          "label": "Metafield",
+          "required": false,
+          "defaultValue": "{\"namespace\": \"\", \"key\":\"\", \"type\":\"\"}"
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aremove_product_tags?version=0.1",
+      "taskId": "shopify::admin::remove_product_tags",
+      "taskType": "ACTION",
+      "label": "Remove product tags",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "product_id",
+          "label": "Product ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "tags",
+          "label": "Tags",
+          "required": true,
+          "defaultValue": "[]"
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aremove_product_variant_metafield?version=1.0",
+      "taskId": "shopify::admin::remove_product_variant_metafield",
+      "taskType": "ACTION",
+      "label": "Remove product variant metafield",
+      "version": "1.0",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "variant_id",
+          "label": "Product variant ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "metafield",
+          "label": "Metafield",
+          "required": false,
+          "defaultValue": "{\"namespace\": \"\", \"key\":\"\", \"type\":\"\"}"
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aremove_shop_metafield?version=1.0",
+      "taskId": "shopify::admin::remove_shop_metafield",
+      "taskType": "ACTION",
+      "label": "Remove shop metafield",
+      "version": "1.0",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "metafield",
+          "label": "Metafield",
+          "required": false,
+          "defaultValue": "{\"namespace\": \"\", \"key\":\"\", \"type\":\"\"}"
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Areopen_return?version=0.1",
+      "taskId": "shopify::admin::reopen_return",
+      "taskType": "ACTION",
+      "label": "Reopen return",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "return_id",
+          "label": "Return",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Areturn_approved?version=0.1",
+      "taskId": "shopify::admin::return_approved",
+      "taskType": "TRIGGER",
+      "label": "Return approved",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Return",
+          "type": "Return!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Areturn_cancelled?version=0.1",
+      "taskId": "shopify::admin::return_cancelled",
+      "taskType": "TRIGGER",
+      "label": "Return cancelled",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Return",
+          "type": "Return!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Areturn_changed?version=0.1",
+      "taskId": "shopify::admin::return_changed",
+      "taskType": "TRIGGER",
+      "label": "Return updated",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "trigger_fields",
+          "label": "Fields changed",
+          "required": true,
+          "defaultValue": "[]"
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Areturn_closed?version=0.1",
+      "taskId": "shopify::admin::return_closed",
+      "taskType": "TRIGGER",
+      "label": "Return closed",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Return",
+          "type": "Return!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Areturn_declined?version=0.1",
+      "taskId": "shopify::admin::return_declined",
+      "taskType": "TRIGGER",
+      "label": "Return declined",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Return",
+          "type": "Return!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Areturn_processed?version=0.1",
+      "taskId": "shopify::admin::return_processed",
+      "taskType": "TRIGGER",
+      "label": "Return processed",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Return",
+          "type": "Return!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Areturn_reopened?version=0.1",
+      "taskId": "shopify::admin::return_reopened",
+      "taskType": "TRIGGER",
+      "label": "Return reopened",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Return",
+          "type": "Return!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Areturn_requested?version=0.1",
+      "taskId": "shopify::admin::return_requested",
+      "taskType": "TRIGGER",
+      "label": "Return requested",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Return",
+          "type": "Return!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aselling_plan_group_created?version=1",
+      "taskId": "shopify::admin::selling_plan_group_created",
+      "taskType": "TRIGGER",
+      "label": "Selling plan group created",
+      "version": "1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Selling Plan Group",
+          "type": "SellingPlanGroup!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aselling_plan_group_deleted?version=1",
+      "taskId": "shopify::admin::selling_plan_group_deleted",
+      "taskType": "TRIGGER",
+      "label": "Selling plan group deleted",
+      "version": "1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Selling Plan Group Id",
+          "type": "ID!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aselling_plan_group_updated?version=1",
+      "taskId": "shopify::admin::selling_plan_group_updated",
+      "taskType": "TRIGGER",
+      "label": "Selling plan group updated",
+      "version": "1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Selling Plan Group",
+          "type": "SellingPlanGroup!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Asend_b2b_access_email?version=0.1",
+      "taskId": "shopify::admin::send_b2b_access_email",
+      "taskType": "ACTION",
+      "label": "Send B2B access email to company contact",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "company_contact_id",
+          "label": "Company Contact ID",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Asend_draft_order_invoice?version=0.1",
+      "taskId": "shopify::admin::send_draft_order_invoice",
+      "taskType": "ACTION",
+      "label": "Send draft order invoice",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "draft_order_id",
+          "label": "Draft Order ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "to",
+          "label": "Recipient email address",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "from",
+          "label": "Sender email address",
+          "required": true,
+          "defaultValue": "{{shop.contactEmail}}"
+        },
+        {
+          "id": "subject",
+          "label": "Subject",
+          "required": true,
+          "defaultValue": "Invoice {{draftOrder.name}}"
+        },
+        {
+          "id": "custom_message",
+          "label": "Custom message",
+          "required": false,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Asend_order_invoice?version=0.1",
+      "taskId": "shopify::admin::send_order_invoice",
+      "taskType": "ACTION",
+      "label": "Send order invoice",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "order_id",
+          "label": "Order ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "to",
+          "label": "Recipient email address",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "from",
+          "label": "Sender email address",
+          "required": true,
+          "defaultValue": "{{shop.contactEmail}}"
+        },
+        {
+          "id": "subject",
+          "label": "Subject",
+          "required": true,
+          "defaultValue": "Invoice {{order.name}}"
+        },
+        {
+          "id": "custom_message",
+          "label": "Custom message",
+          "required": false,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Asend_payment_reminder?version=0.1",
+      "taskId": "shopify::admin::send_payment_reminder",
+      "taskType": "ACTION",
+      "label": "Send payment reminder",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "payment_schedule_id",
+          "label": "Payment Schedule ID",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Asubscription_billing_attempt_challenged?version=1",
+      "taskId": "shopify::admin::subscription_billing_attempt_challenged",
+      "taskType": "TRIGGER",
+      "label": "Subscription billing attempt challenged",
+      "version": "1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Subscription Billing Attempt",
+          "type": "SubscriptionBillingAttempt!"
+        },
+        {
+          "name": "Subscription Contract",
+          "type": "SubscriptionContract!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Asubscription_billing_attempt_failure?version=1",
+      "taskId": "shopify::admin::subscription_billing_attempt_failure",
+      "taskType": "TRIGGER",
+      "label": "Subscription billing attempt failure",
+      "version": "1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Subscription Billing Attempt",
+          "type": "SubscriptionBillingAttempt!"
+        },
+        {
+          "name": "Subscription Contract",
+          "type": "SubscriptionContract!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Asubscription_billing_attempt_success?version=1",
+      "taskId": "shopify::admin::subscription_billing_attempt_success",
+      "taskType": "TRIGGER",
+      "label": "Subscription billing attempt success",
+      "version": "1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Subscription Billing Attempt",
+          "type": "SubscriptionBillingAttempt!"
+        },
+        {
+          "name": "Order",
+          "type": "Order!"
+        },
+        {
+          "name": "Subscription Contract",
+          "type": "SubscriptionContract!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Asubscription_contract_created?version=1",
+      "taskId": "shopify::admin::subscription_contract_created",
+      "taskType": "TRIGGER",
+      "label": "Subscription contract created",
+      "version": "1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Subscription Contract",
+          "type": "SubscriptionContract!"
+        },
+        {
+          "name": "Customer",
+          "type": "Customer!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Asubscription_contract_updated?version=1",
+      "taskId": "shopify::admin::subscription_contract_updated",
+      "taskType": "TRIGGER",
+      "label": "Subscription contract updated",
+      "version": "1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Subscription Contract",
+          "type": "SubscriptionContract!"
+        },
+        {
+          "name": "Customer",
+          "type": "Customer!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Atender_transaction_created?version=0.1",
+      "taskId": "shopify::admin::tender_transaction_created",
+      "taskType": "TRIGGER",
+      "label": "Tender transaction created",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Order",
+          "type": "Order!"
+        },
+        {
+          "name": "Tender Transaction",
+          "type": "TenderTransaction!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aunarchive_order?version=0.1",
+      "taskId": "shopify::admin::unarchive_order",
+      "taskType": "ACTION",
+      "label": "Unarchive order",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "order_id",
+          "label": "Order ID",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aupdate_company_location_checkout_to_draft?version=0.1",
+      "taskId": "shopify::admin::update_company_location_checkout_to_draft",
+      "taskType": "ACTION",
+      "label": "Update checkout to draft for company location",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "company_location_id",
+          "label": "Company Location ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "checkout_to_draft",
+          "label": "Submit all orders as drafts for review",
+          "required": false,
+          "defaultValue": "false"
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aupdate_company_location_editable_shipping_address?version=0.1",
+      "taskId": "shopify::admin::update_company_location_editable_shipping_address",
+      "taskType": "ACTION",
+      "label": "Update editable shipping address for company location",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "company_location_id",
+          "label": "Company Location ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "editable_shipping_address",
+          "label": "Allow shipping to any address for company location",
+          "required": false,
+          "defaultValue": "false"
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aupdate_company_location_note?version=0.1",
+      "taskId": "shopify::admin::update_company_location_note",
+      "taskType": "ACTION",
+      "label": "Update company location note",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "company_location_id",
+          "label": "Company Location ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "note",
+          "label": "Note",
+          "required": false,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aupdate_company_location_payment_terms?version=0.1",
+      "taskId": "shopify::admin::update_company_location_payment_terms",
+      "taskType": "ACTION",
+      "label": "Update company location payment terms",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "company_location_id",
+          "label": "Company Location ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "payment_terms_template_id",
+          "label": "Payment Terms Template",
+          "required": false,
+          "defaultValue": "gid://shopify/PaymentTermsTemplate/1"
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aupdate_company_note?version=0.1",
+      "taskId": "shopify::admin::update_company_note",
+      "taskType": "ACTION",
+      "label": "Update company note",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "company_id",
+          "label": "Company ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "note",
+          "label": "Note",
+          "required": false,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aupdate_customer_note?version=0.1",
+      "taskId": "shopify::admin::update_customer_note",
+      "taskType": "ACTION",
+      "label": "Update customer note",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "customer_id",
+          "label": "Customer ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "note",
+          "label": "Note",
+          "required": false,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aupdate_draft_order_note?version=0.1",
+      "taskId": "shopify::admin::update_draft_order_note",
+      "taskType": "ACTION",
+      "label": "Update draft order note",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "draft_order_id",
+          "label": "Draft order ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "note",
+          "label": "Note",
+          "required": false,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aupdate_order_note?version=0.1",
+      "taskId": "shopify::admin::update_order_note",
+      "taskType": "ACTION",
+      "label": "Update order note",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "order_id",
+          "label": "Order ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "note",
+          "label": "Note",
+          "required": false,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Aupdate_product_status?version=0.1",
+      "taskId": "shopify::admin::update_product_status",
+      "taskType": "ACTION",
+      "label": "Update product status",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "product_id",
+          "label": "Product ID",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "status",
+          "label": "Status",
+          "required": true,
+          "defaultValue": "ACTIVE"
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Avariant_in_stock_updated?version=0.1",
+      "taskId": "shopify::admin::variant_in_stock_updated",
+      "taskType": "TRIGGER",
+      "label": "Product variant back in stock",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Product Variant",
+          "type": "ProductVariant!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aadmin%3A%3Avariant_out_of_stock_updated?version=0.1",
+      "taskId": "shopify::admin::variant_out_of_stock_updated",
+      "taskType": "TRIGGER",
+      "label": "Product variant out of stock",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Product Variant",
+          "type": "ProductVariant!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aflow%3A%3Acondition?version=0.1",
+      "taskId": "shopify::flow::condition",
+      "taskType": "CONDITION",
+      "label": "Condition",
+      "version": "0.1",
+      "connector": {
+        "id": "FLOW",
+        "name": "Flow"
+      },
+      "outputPortIds": [
+        "true",
+        "false"
+      ],
+      "configFields": [
+        {
+          "id": "condition",
+          "label": "",
+          "required": false,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aflow%3A%3Acount?version=0.1",
+      "taskId": "shopify::flow::count",
+      "taskType": "ACTION",
+      "label": "Count",
+      "version": "0.1",
+      "connector": {
+        "id": "FLOW",
+        "name": "Flow"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "listpath",
+          "label": "List path",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": [
+        {
+          "name": "Count",
+          "type": "Int!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aflow%3A%3Aexecute_shopifyql?version=0.1",
+      "taskId": "shopify::flow::execute_shopifyql",
+      "taskType": "ACTION",
+      "label": "Get analytics data",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "query",
+          "label": "ShopifyQL Query",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aflow%3A%3Afail_workflow_run?version=0.1",
+      "taskId": "shopify::flow::fail_workflow_run",
+      "taskType": "ACTION",
+      "label": "Fail workflow run",
+      "version": "0.1",
+      "connector": {
+        "id": "FLOW",
+        "name": "Flow"
+      },
+      "outputPortIds": [],
+      "configFields": [
+        {
+          "id": "message",
+          "label": "Error message",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aflow%3A%3Afetch%3A%3Aabandoned_checkouts?version=v1",
+      "taskId": "shopify::flow::fetch::abandoned_checkouts",
+      "taskType": "ACTION",
+      "label": "Get abandoned checkout data",
+      "version": "v1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "sort_by",
+          "label": "Sort data by",
+          "required": false,
+          "defaultValue": "{\"sortKey\":\"CHECKOUT_ID\",\"order\":\"ASCENDING\"}"
+        },
+        {
+          "id": "max_root_records",
+          "label": "Maximum number of abandoned checkouts",
+          "required": false,
+          "defaultValue": "10"
+        },
+        {
+          "id": "query",
+          "label": "Shopify API search query string",
+          "required": false,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": [
+        {
+          "name": "Get Abandoned Checkout Data",
+          "type": "[AbandonedCheckout!]!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aflow%3A%3Afetch%3A%3Aarticles?version=0.1",
+      "taskId": "shopify::flow::fetch::articles",
+      "taskType": "ACTION",
+      "label": "Get article data",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "sort_by",
+          "label": "Sort data by",
+          "required": false,
+          "defaultValue": "{\"sortKey\":\"AUTHOR\",\"order\":\"ASCENDING\"}"
+        },
+        {
+          "id": "max_root_records",
+          "label": "Maximum number of articles",
+          "required": false,
+          "defaultValue": "10"
+        },
+        {
+          "id": "query",
+          "label": "Shopify API search query string",
+          "required": false,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": [
+        {
+          "name": "Get Article Data",
+          "type": "[Article!]!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aflow%3A%3Afetch%3A%3Acash_tracking_sessions?version=v1",
+      "taskId": "shopify::flow::fetch::cash_tracking_sessions",
+      "taskType": "ACTION",
+      "label": "Get cash tracking session data",
+      "version": "v1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "sort_by",
+          "label": "Sort data by",
+          "required": false,
+          "defaultValue": "{\"sortKey\":\"ID\",\"order\":\"ASCENDING\"}"
+        },
+        {
+          "id": "max_root_records",
+          "label": "Maximum number of Cash tracking sessions",
+          "required": false,
+          "defaultValue": "10"
+        },
+        {
+          "id": "query",
+          "label": "Shopify API search query string",
+          "required": false,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": [
+        {
+          "name": "Get Cash Tracking Session Data",
+          "type": "[CashTrackingSession!]!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aflow%3A%3Afetch%3A%3Acatalogs?version=v1",
+      "taskId": "shopify::flow::fetch::catalogs",
+      "taskType": "ACTION",
+      "label": "Get catalog data",
+      "version": "v1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "sort_by",
+          "label": "Sort data by",
+          "required": false,
+          "defaultValue": "{\"sortKey\":\"ID\",\"order\":\"ASCENDING\"}"
+        },
+        {
+          "id": "max_root_records",
+          "label": "Maximum number of catalogs",
+          "required": false,
+          "defaultValue": "10"
+        },
+        {
+          "id": "query",
+          "label": "Shopify API search query string",
+          "required": false,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": [
+        {
+          "name": "Get Catalog Data",
+          "type": "[Catalog!]!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aflow%3A%3Afetch%3A%3Acollections?version=v1",
+      "taskId": "shopify::flow::fetch::collections",
+      "taskType": "ACTION",
+      "label": "Get collection data",
+      "version": "v1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "sort_by",
+          "label": "Sort data by",
+          "required": false,
+          "defaultValue": "{\"sortKey\":\"ID\",\"order\":\"ASCENDING\"}"
+        },
+        {
+          "id": "max_root_records",
+          "label": "Maximum number of collections",
+          "required": false,
+          "defaultValue": "10"
+        },
+        {
+          "id": "query",
+          "label": "Shopify API search query string",
+          "required": false,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": [
+        {
+          "name": "Get Collection Data",
+          "type": "[Collection!]!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aflow%3A%3Afetch%3A%3Acompanies?version=v1",
+      "taskId": "shopify::flow::fetch::companies",
+      "taskType": "ACTION",
+      "label": "Get company data",
+      "version": "v1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "sort_by",
+          "label": "Sort data by",
+          "required": false,
+          "defaultValue": "{\"sortKey\":\"CREATED_AT\",\"order\":\"ASCENDING\"}"
+        },
+        {
+          "id": "max_root_records",
+          "label": "Maximum number of companies",
+          "required": false,
+          "defaultValue": "10"
+        },
+        {
+          "id": "query",
+          "label": "Shopify API search query string",
+          "required": false,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": [
+        {
+          "name": "Get Company Data",
+          "type": "[Company!]!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aflow%3A%3Afetch%3A%3Acompany_locations?version=v1",
+      "taskId": "shopify::flow::fetch::company_locations",
+      "taskType": "ACTION",
+      "label": "Get company location data",
+      "version": "v1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "sort_by",
+          "label": "Sort data by",
+          "required": false,
+          "defaultValue": "{\"sortKey\":\"COMPANY_AND_LOCATION_NAME\",\"order\":\"ASCENDING\"}"
+        },
+        {
+          "id": "max_root_records",
+          "label": "Maximum number of companyLocations",
+          "required": false,
+          "defaultValue": "10"
+        },
+        {
+          "id": "query",
+          "label": "Shopify API search query string",
+          "required": false,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": [
+        {
+          "name": "Get Company Location Data",
+          "type": "[CompanyLocation!]!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aflow%3A%3Afetch%3A%3Acustomers?version=v1",
+      "taskId": "shopify::flow::fetch::customers",
+      "taskType": "ACTION",
+      "label": "Get customer data",
+      "version": "v1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "sort_by",
+          "label": "Sort data by",
+          "required": false,
+          "defaultValue": "{\"sortKey\":\"CREATED_AT\",\"order\":\"ASCENDING\"}"
+        },
+        {
+          "id": "max_root_records",
+          "label": "Maximum number of customers",
+          "required": false,
+          "defaultValue": "10"
+        },
+        {
+          "id": "query",
+          "label": "Shopify API search query string",
+          "required": false,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": [
+        {
+          "name": "Get Customer Data",
+          "type": "[Customer!]!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aflow%3A%3Afetch%3A%3Adiscounts?version=v1",
+      "taskId": "shopify::flow::fetch::discounts",
+      "taskType": "ACTION",
+      "label": "Get discount data",
+      "version": "v1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "sort_by",
+          "label": "Sort data by",
+          "required": false,
+          "defaultValue": "{\"sortKey\":\"CREATED_AT\",\"order\":\"ASCENDING\"}"
+        },
+        {
+          "id": "max_root_records",
+          "label": "Maximum number of discount nodes",
+          "required": false,
+          "defaultValue": "10"
+        },
+        {
+          "id": "query",
+          "label": "Shopify API search query string",
+          "required": false,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": [
+        {
+          "name": "Get Discount Data",
+          "type": "[DiscountNode!]!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aflow%3A%3Afetch%3A%3Adraft_orders?version=v1",
+      "taskId": "shopify::flow::fetch::draft_orders",
+      "taskType": "ACTION",
+      "label": "Get draft order data",
+      "version": "v1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "sort_by",
+          "label": "Sort data by",
+          "required": false,
+          "defaultValue": "{\"sortKey\":\"CUSTOMER_NAME\",\"order\":\"ASCENDING\"}"
+        },
+        {
+          "id": "max_root_records",
+          "label": "Maximum number of draft orders",
+          "required": false,
+          "defaultValue": "10"
+        },
+        {
+          "id": "query",
+          "label": "Shopify API search query string",
+          "required": false,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": [
+        {
+          "name": "Get Draft Order Data",
+          "type": "[DraftOrder!]!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aflow%3A%3Afetch%3A%3Afulfillment_orders?version=v1",
+      "taskId": "shopify::flow::fetch::fulfillment_orders",
+      "taskType": "ACTION",
+      "label": "Get fulfillment order data",
+      "version": "v1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "sort_by",
+          "label": "Sort data by",
+          "required": false,
+          "defaultValue": "{\"sortKey\":\"ID\",\"order\":\"ASCENDING\"}"
+        },
+        {
+          "id": "max_root_records",
+          "label": "Maximum number of fulfillment_orders",
+          "required": false,
+          "defaultValue": "10"
+        },
+        {
+          "id": "query",
+          "label": "Shopify API search query string",
+          "required": false,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": [
+        {
+          "name": "Get Fulfillment Order Data",
+          "type": "[FulfillmentOrder!]!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aflow%3A%3Afetch%3A%3Agift_cards?version=v1",
+      "taskId": "shopify::flow::fetch::gift_cards",
+      "taskType": "ACTION",
+      "label": "Get gift card data",
+      "version": "v1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "sort_by",
+          "label": "Sort data by",
+          "required": false,
+          "defaultValue": "{\"sortKey\":\"AMOUNT_SPENT\",\"order\":\"ASCENDING\"}"
+        },
+        {
+          "id": "max_root_records",
+          "label": "Maximum number of gift cards",
+          "required": false,
+          "defaultValue": "10"
+        },
+        {
+          "id": "query",
+          "label": "Shopify API search query string",
+          "required": false,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": [
+        {
+          "name": "Get Gift Card Data",
+          "type": "[GiftCard!]!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aflow%3A%3Afetch%3A%3Ainventory_items?version=v1",
+      "taskId": "shopify::flow::fetch::inventory_items",
+      "taskType": "ACTION",
+      "label": "Get inventory item data",
+      "version": "v1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "max_root_records",
+          "label": "Maximum number of inventory items",
+          "required": false,
+          "defaultValue": "10"
+        },
+        {
+          "id": "query",
+          "label": "Shopify API search query string",
+          "required": false,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": [
+        {
+          "name": "Get Inventory Item Data",
+          "type": "[InventoryItem!]!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aflow%3A%3Afetch%3A%3Alocations?version=v1",
+      "taskId": "shopify::flow::fetch::locations",
+      "taskType": "ACTION",
+      "label": "Get location data",
+      "version": "v1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "sort_by",
+          "label": "Sort data by",
+          "required": false,
+          "defaultValue": "{\"sortKey\":\"ID\",\"order\":\"ASCENDING\"}"
+        },
+        {
+          "id": "max_root_records",
+          "label": "Maximum number of locations",
+          "required": false,
+          "defaultValue": "10"
+        },
+        {
+          "id": "query",
+          "label": "Shopify API search query string",
+          "required": false,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": [
+        {
+          "name": "Get Location Data",
+          "type": "[Location!]!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aflow%3A%3Afetch%3A%3Amarkets?version=0.1",
+      "taskId": "shopify::flow::fetch::markets",
+      "taskType": "ACTION",
+      "label": "Get market data",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "sort_by",
+          "label": "Sort data by",
+          "required": false,
+          "defaultValue": "{\"sortKey\":\"ID\",\"order\":\"ASCENDING\"}"
+        },
+        {
+          "id": "max_root_records",
+          "label": "Maximum number of markets",
+          "required": false,
+          "defaultValue": "10"
+        },
+        {
+          "id": "query",
+          "label": "Shopify API search query string",
+          "required": false,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": [
+        {
+          "name": "Get Market Data",
+          "type": "[Market!]!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aflow%3A%3Afetch%3A%3Ametaobject?version=v1",
+      "taskId": "shopify::flow::fetch::metaobject",
+      "taskType": "ACTION",
+      "label": "Get metaobject entry",
+      "version": "v1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "type",
+          "label": "Metaobject",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "handle",
+          "label": "Handle",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": [
+        {
+          "name": "Metaobject",
+          "type": "Metaobject!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aflow%3A%3Afetch%3A%3Ametaobjects?version=v1",
+      "taskId": "shopify::flow::fetch::metaobjects",
+      "taskType": "ACTION",
+      "label": "Get metaobject entries",
+      "version": "v1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "type",
+          "label": "Metaobject",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "sort_by",
+          "label": "Sort data by",
+          "required": false,
+          "defaultValue": "{\"sortKey\":\"id\",\"order\":\"ASCENDING\"}"
+        },
+        {
+          "id": "max_root_records",
+          "label": "Maximum number of metaobjects",
+          "required": false,
+          "defaultValue": "10"
+        },
+        {
+          "id": "query",
+          "label": "Shopify API search query string",
+          "required": false,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": [
+        {
+          "name": "Get Metaobject Entries",
+          "type": "[Metaobject!]!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aflow%3A%3Afetch%3A%3Aorders?version=v1",
+      "taskId": "shopify::flow::fetch::orders",
+      "taskType": "ACTION",
+      "label": "Get order data",
+      "version": "v1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "sort_by",
+          "label": "Sort data by",
+          "required": false,
+          "defaultValue": "{\"sortKey\":\"CREATED_AT\",\"order\":\"ASCENDING\"}"
+        },
+        {
+          "id": "max_root_records",
+          "label": "Maximum number of orders",
+          "required": false,
+          "defaultValue": "10"
+        },
+        {
+          "id": "query",
+          "label": "Shopify API search query string",
+          "required": false,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": [
+        {
+          "name": "Get Order Data",
+          "type": "[Order!]!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aflow%3A%3Afetch%3A%3Apages?version=v1",
+      "taskId": "shopify::flow::fetch::pages",
+      "taskType": "ACTION",
+      "label": "Get page data",
+      "version": "v1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "sort_by",
+          "label": "Sort data by",
+          "required": false,
+          "defaultValue": "{\"sortKey\":\"ID\",\"order\":\"ASCENDING\"}"
+        },
+        {
+          "id": "max_root_records",
+          "label": "Maximum number of pages",
+          "required": false,
+          "defaultValue": "10"
+        },
+        {
+          "id": "query",
+          "label": "Shopify API search query string",
+          "required": false,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": [
+        {
+          "name": "Get Page Data",
+          "type": "[Page!]!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aflow%3A%3Afetch%3A%3Aproduct_variants?version=v1",
+      "taskId": "shopify::flow::fetch::product_variants",
+      "taskType": "ACTION",
+      "label": "Get product variant data",
+      "version": "v1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "sort_by",
+          "label": "Sort data by",
+          "required": false,
+          "defaultValue": "{\"sortKey\":\"FULL_TITLE\",\"order\":\"ASCENDING\"}"
+        },
+        {
+          "id": "max_root_records",
+          "label": "Maximum number of productVariants",
+          "required": false,
+          "defaultValue": "10"
+        },
+        {
+          "id": "query",
+          "label": "Shopify API search query string",
+          "required": false,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": [
+        {
+          "name": "Get Product Variant Data",
+          "type": "[ProductVariant!]!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aflow%3A%3Afetch%3A%3Aproducts?version=v1",
+      "taskId": "shopify::flow::fetch::products",
+      "taskType": "ACTION",
+      "label": "Get product data",
+      "version": "v1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "sort_by",
+          "label": "Sort data by",
+          "required": false,
+          "defaultValue": "{\"sortKey\":\"CREATED_AT\",\"order\":\"ASCENDING\"}"
+        },
+        {
+          "id": "max_root_records",
+          "label": "Maximum number of products",
+          "required": false,
+          "defaultValue": "10"
+        },
+        {
+          "id": "query",
+          "label": "Shopify API search query string",
+          "required": false,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": [
+        {
+          "name": "Get Product Data",
+          "type": "[Product!]!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aflow%3A%3Afetch%3A%3Aselling_plan_groups?version=v1",
+      "taskId": "shopify::flow::fetch::selling_plan_groups",
+      "taskType": "ACTION",
+      "label": "Get selling plan group data",
+      "version": "v1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "sort_by",
+          "label": "Sort data by",
+          "required": false,
+          "defaultValue": "{\"sortKey\":\"ID\",\"order\":\"ASCENDING\"}"
+        },
+        {
+          "id": "max_root_records",
+          "label": "Maximum number of sellingPlanGroups",
+          "required": false,
+          "defaultValue": "10"
+        },
+        {
+          "id": "query",
+          "label": "Shopify API search query string",
+          "required": false,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": [
+        {
+          "name": "Get Selling Plan Group Data",
+          "type": "[SellingPlanGroup!]!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aflow%3A%3Afetch%3A%3Asubscription_billing_attempts?version=v1",
+      "taskId": "shopify::flow::fetch::subscription_billing_attempts",
+      "taskType": "ACTION",
+      "label": "Get subscription billing attempt data",
+      "version": "v1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "sort_by",
+          "label": "Sort data by",
+          "required": false,
+          "defaultValue": "{\"sortKey\":\"CREATED_AT\",\"order\":\"ASCENDING\"}"
+        },
+        {
+          "id": "max_root_records",
+          "label": "Maximum number of subscriptionBillingAttempts",
+          "required": false,
+          "defaultValue": "10"
+        },
+        {
+          "id": "query",
+          "label": "Shopify API search query string",
+          "required": false,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": [
+        {
+          "name": "Get Subscription Billing Attempt Data",
+          "type": "[SubscriptionBillingAttempt!]!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aflow%3A%3Afetch%3A%3Asubscription_contracts?version=v1",
+      "taskId": "shopify::flow::fetch::subscription_contracts",
+      "taskType": "ACTION",
+      "label": "Get subscription contract data",
+      "version": "v1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "max_root_records",
+          "label": "Maximum number of subscriptionContracts",
+          "required": false,
+          "defaultValue": "10"
+        },
+        {
+          "id": "query",
+          "label": "Shopify API search query string",
+          "required": false,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": [
+        {
+          "name": "Get Subscription Contract Data",
+          "type": "[SubscriptionContract!]!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aflow%3A%3Aforeach?version=0.1",
+      "taskId": "shopify::flow::foreach",
+      "taskType": "FOREACH",
+      "label": "For each loop (iterate)",
+      "version": "0.1",
+      "connector": {
+        "id": "FLOW",
+        "name": "Flow"
+      },
+      "outputPortIds": [
+        "after",
+        "loop_body"
+      ],
+      "configFields": [
+        {
+          "id": "listpath",
+          "label": "List path",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aflow%3A%3Aget_workflow_run_data?version=0.1",
+      "taskId": "shopify::flow::get_workflow_run_data",
+      "taskType": "ACTION",
+      "label": "Get workflow run data",
+      "version": "0.1",
+      "connector": {
+        "id": "FLOW",
+        "name": "Flow"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Workflow Run",
+          "type": "WorkflowRun!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aflow%3A%3Alook_up_customer_segment_membership?version=v1",
+      "taskId": "shopify::flow::look_up_customer_segment_membership",
+      "taskType": "ACTION",
+      "label": "Look up customer in segment",
+      "version": "v1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "customer_id",
+          "label": "Customer ID",
+          "required": false,
+          "defaultValue": ""
+        },
+        {
+          "id": "segment_id",
+          "label": "Segment",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": [
+        {
+          "name": "Look Up Customer In Segment",
+          "type": "SegmentMembership!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aflow%3A%3Aprint?version=0.1",
+      "taskId": "shopify::flow::print",
+      "taskType": "ACTION",
+      "label": "Log output",
+      "version": "0.1",
+      "connector": {
+        "id": "FLOW",
+        "name": "Flow"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "message",
+          "label": "Output",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aflow%3A%3Arun_code?version=0.1",
+      "taskId": "shopify::flow::run_code",
+      "taskType": "ACTION",
+      "label": "Run code",
+      "version": "0.1",
+      "connector": {
+        "id": "FLOW",
+        "name": "Flow"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "input",
+          "label": "Input",
+          "required": false,
+          "defaultValue": "query{\n  shop{\n    name\n  }\n}"
+        },
+        {
+          "id": "script",
+          "label": "Script",
+          "required": true,
+          "defaultValue": "export default function main(input) {\n  // Make sure that the data you return matches the\n  // shape & types defined in the output schema.\n  return {\n    message: `Hello world from ${input.shop.name}`,\n  }\n}"
+        },
+        {
+          "id": "output_schema",
+          "label": "Output Schema",
+          "required": false,
+          "defaultValue": "\"The output of Run Code\"\ntype Output {\n  \"The message returned by the script\"\n  message: String!\n}"
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aflow%3A%3Ascheduled_time?version=0.1",
+      "taskId": "shopify::flow::scheduled_time",
+      "taskType": "TRIGGER",
+      "label": "Scheduled time",
+      "version": "0.1",
+      "connector": {
+        "id": "FLOW",
+        "name": "Flow"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "recurrence",
+          "label": "Recurrence",
+          "required": false,
+          "defaultValue": "[]"
+        }
+      ],
+      "returnFields": [
+        {
+          "name": "Scheduled At",
+          "type": "DateTime!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aflow%3A%3Asend_email?version=2.0",
+      "taskId": "shopify::flow::send_email",
+      "taskType": "ACTION",
+      "label": "Send internal email",
+      "version": "2.0",
+      "connector": {
+        "id": "FLOW",
+        "name": "Flow"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "address",
+          "label": "To",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "subject",
+          "label": "Subject",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "message",
+          "label": "Message",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aflow%3A%3Asend_http?version=2.0",
+      "taskId": "shopify::flow::send_http",
+      "taskType": "ACTION",
+      "label": "Send HTTP request",
+      "version": "2.0",
+      "connector": {
+        "id": "FLOW",
+        "name": "Flow"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "method",
+          "label": "HTTP method",
+          "required": false,
+          "defaultValue": "GET"
+        },
+        {
+          "id": "url",
+          "label": "URL",
+          "required": true,
+          "defaultValue": ""
+        },
+        {
+          "id": "headers",
+          "label": "Headers",
+          "required": false,
+          "defaultValue": "[]"
+        },
+        {
+          "id": "body",
+          "label": "Body",
+          "required": false,
+          "defaultValue": ""
+        },
+        {
+          "id": "on_client_error",
+          "label": "On client error (4XX response)",
+          "required": false,
+          "defaultValue": "retry"
+        },
+        {
+          "id": "on_server_error",
+          "label": "On server error (5XX or 429 response)",
+          "required": false,
+          "defaultValue": "retry"
+        }
+      ],
+      "returnFields": [
+        {
+          "name": "Send HTTP request",
+          "type": "HttpResponse!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aflow%3A%3Asum?version=0.1",
+      "taskId": "shopify::flow::sum",
+      "taskType": "ACTION",
+      "label": "Sum",
+      "version": "0.1",
+      "connector": {
+        "id": "FLOW",
+        "name": "Flow"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "numberpath",
+          "label": "Number path",
+          "required": true,
+          "defaultValue": ""
+        }
+      ],
+      "returnFields": [
+        {
+          "name": "Sum",
+          "type": "Float!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aflow%3A%3Await?version=0.1",
+      "taskId": "shopify::flow::wait",
+      "taskType": "WAIT",
+      "label": "Wait",
+      "version": "0.1",
+      "connector": {
+        "id": "FLOW",
+        "name": "Flow"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "wait_duration",
+          "label": "How long to wait",
+          "required": false,
+          "defaultValue": "{\"amount\": \"0\", \"unit\":\"seconds\"}"
+        }
+      ],
+      "returnFields": []
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Aflow%3A%3Aworkflow_run%3A%3Aworkflow_error_threshold_reached?version=0.1",
+      "taskId": "shopify::flow::workflow_run::workflow_error_threshold_reached",
+      "taskType": "TRIGGER",
+      "label": "Workflow error occurred",
+      "version": "0.1",
+      "connector": {
+        "id": "FLOW",
+        "name": "Flow"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [],
+      "returnFields": [
+        {
+          "name": "Workflow ID",
+          "type": "String!"
+        },
+        {
+          "name": "Workflow Run ID",
+          "type": "String!"
+        },
+        {
+          "name": "Workflow Name",
+          "type": "String!"
+        },
+        {
+          "name": "Shop Domain",
+          "type": "String!"
+        },
+        {
+          "name": "Workflow Run URL",
+          "type": "String!"
+        },
+        {
+          "name": "Workflow URL",
+          "type": "String!"
+        },
+        {
+          "name": "Workflow Version",
+          "type": "String!"
+        }
+      ]
+    },
+    {
+      "id": "gid://shopify/AutomationTask/shopify%3A%3Airis%3A%3Asend_shopify_alert_for_errors?version=0.1",
+      "taskId": "shopify::iris::send_shopify_alert_for_errors",
+      "taskType": "ACTION",
+      "label": "Send Shopify alert for errors",
+      "version": "0.1",
+      "connector": {
+        "id": "SHOPIFY",
+        "name": "Shopify"
+      },
+      "outputPortIds": [
+        "output"
+      ],
+      "configFields": [
+        {
+          "id": "workflow_id",
+          "label": "Workflow ID",
+          "required": true,
+          "defaultValue": "workflowId"
+        },
+        {
+          "id": "workflow_name",
+          "label": "Workflow Name",
+          "required": true,
+          "defaultValue": "workflowName"
+        },
+        {
+          "id": "workflow_version",
+          "label": "Workflow version",
+          "required": true,
+          "defaultValue": "workflowVersion"
+        }
+      ],
+      "returnFields": []
+    }
+  ]
+}

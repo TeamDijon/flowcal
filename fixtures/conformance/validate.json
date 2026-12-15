@@ -1,0 +1,87 @@
+{
+  "about": "The save-time validation pass: what automationWorkflowCreate/Update answer before any run (oracle day 2026-11-22). Result: { structuralError: { code, message } | null, validationErrors: [{ code, stepId, configFieldId, message }] }. A structural error refuses the save, one per call; a saved draft carries its validation errors. Codes, step ids and field ids are the store's; messages are Flowcal's own except the structural one [V].",
+  "kind": "validate",
+  "cases": [
+    {
+      "id": "unknown-variable",
+      "about": "An unknown variable is a validation error on its step and field, CONFIG_FIELD_NAME_RESOLUTION_ERROR (oracle day: the holdout's first draft). The trigger's scheduledAt and an assign's name are known.",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"config_field_values\":[{\"config_field_id\":\"recurrence\",\"value\":\"[\\\"DTSTART;TZID=Etc/UTC:20261122T000000\\\\nRRULE:FREQ=MINUTELY;INTERVAL=10;WKST=MO\\\"]\"}],\"task_id\":\"shopify::flow::scheduled_time\",\"task_version\":\"0.1\",\"task_type\":\"TRIGGER\",\"name\":null},{\"step_id\":\"2\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{% assign d = scheduledAt | date: \\\"%Y\\\" %}{{ d }} {{ nothing }} {{ scheduledAt }}\"}],\"task_id\":\"shopify::flow::print\",\"task_version\":\"0.1\",\"task_type\":\"ACTION\",\"name\":null}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "structuralError",
+            "value": null
+          },
+          {
+            "at": "validationErrors/#",
+            "value": 1
+          },
+          {
+            "at": "validationErrors/0/code",
+            "value": "CONFIG_FIELD_NAME_RESOLUTION_ERROR"
+          },
+          {
+            "at": "validationErrors/0/stepId",
+            "value": "2"
+          },
+          {
+            "at": "validationErrors/0/configFieldId",
+            "value": "message"
+          }
+        ]
+      }
+    },
+    {
+      "id": "later-step-unknown",
+      "about": "A Get data list is known only after its step: a Log output before it cannot read getCustomerData [I]; after it, printing the whole list is CONFIG_FIELD_NON_PRIMITIVE_ERROR [V wave 6, save-probes.json liq-json, liq-json-shop].",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"config_field_values\":[{\"config_field_id\":\"recurrence\",\"value\":\"[\\\"DTSTART;TZID=Etc/UTC:20261122T000000\\\\nRRULE:FREQ=MINUTELY;INTERVAL=10;WKST=MO\\\"]\"}],\"task_id\":\"shopify::flow::scheduled_time\",\"task_version\":\"0.1\",\"task_type\":\"TRIGGER\",\"name\":null},{\"step_id\":\"2\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ getCustomerData }}\"}],\"task_id\":\"shopify::flow::print\",\"task_version\":\"0.1\",\"task_type\":\"ACTION\",\"name\":null},{\"step_id\":\"3\",\"config_field_values\":[{\"config_field_id\":\"query\",\"value\":\"tag:x\"}],\"task_id\":\"shopify::flow::fetch::customers\",\"task_version\":\"v1\",\"task_type\":\"ACTION\",\"name\":null},{\"step_id\":\"4\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ getCustomerData }}\"}],\"task_id\":\"shopify::flow::print\",\"task_version\":\"0.1\",\"task_type\":\"ACTION\",\"name\":null}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"},{\"from_step_id\":\"2\",\"from_port_id\":\"output\",\"to_step_id\":\"3\",\"to_port_id\":\"input\"},{\"from_step_id\":\"3\",\"from_port_id\":\"output\",\"to_step_id\":\"4\",\"to_port_id\":\"input\"}]}}"
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "validationErrors/#",
+            "value": 2
+          },
+          {
+            "at": "validationErrors/0/stepId",
+            "value": "2"
+          },
+          {
+            "at": "validationErrors/0/code",
+            "value": "CONFIG_FIELD_NAME_RESOLUTION_ERROR"
+          },
+          {
+            "at": "validationErrors/1/code",
+            "value": "CONFIG_FIELD_NON_PRIMITIVE_ERROR"
+          }
+        ]
+      }
+    },
+    {
+      "id": "unknown-field-structural",
+      "about": "A config field the task does not have refuses the save, one error per call, and no validation errors are given (the night's configuration: \"Could not find config field with id: interval\").",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"config_field_values\":[{\"config_field_id\":\"recurrence\",\"value\":\"[\\\"DTSTART;TZID=Etc/UTC:20261122T000000\\\\nRRULE:FREQ=MINUTELY;INTERVAL=10;WKST=MO\\\"]\"}],\"task_id\":\"shopify::flow::scheduled_time\",\"task_version\":\"0.1\",\"task_type\":\"TRIGGER\",\"name\":null},{\"step_id\":\"2\",\"config_field_values\":[{\"config_field_id\":\"text\",\"value\":\"{{ nothing }}\"}],\"task_id\":\"shopify::flow::print\",\"task_version\":\"0.1\",\"task_type\":\"ACTION\",\"name\":null}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}"
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "structuralError/code",
+            "value": "WORKFLOW_STRUCTURE_INVALID"
+          },
+          {
+            "at": "structuralError/message",
+            "value": "Could not find config field with id: text"
+          },
+          {
+            "at": "validationErrors",
+            "value": []
+          }
+        ]
+      }
+    }
+  ]
+}

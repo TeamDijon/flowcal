@@ -1,0 +1,249 @@
+{
+  "about": "Find or create fulfillment order batch (0.1): no public Admin mutation makes batches, so Flowcal models them beside the store (crates/flowcal/src/tasks/batches.rs); a scenario seeds `fulfillmentOrderBatches` and its result lists them. Rules from Flow's page [doc]: the newest open batch whose name matches ignoring case and outer spaces, else a new one; a closed batch is not reused; a fulfillment order in another open batch fails \"The item is already in an open batch.\"; a retry adds no duplicate; the result is fulfillmentOrderBatch { id, name, status, createdAt, updatedAt }. The fulfillment order id comes from the customer's first name here only to vary it per run. Runs on both stores: the model is Flowcal's.",
+  "kind": "scenario",
+  "tags": [
+    "batches"
+  ],
+  "cases": [
+    {
+      "id": "batch-create-then-join",
+      "about": "The first run creates \"Flow Batch\" (outer spaces trimmed [I]) with FO 101; the second finds it and adds FO 102 [doc].",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z",
+            "customers": [
+              {
+                "id": "gid://shopify/Customer/1",
+                "email": "c1@flowcal.test",
+                "firstName": "101"
+              },
+              {
+                "id": "gid://shopify/Customer/2",
+                "email": "c2@flowcal.test",
+                "firstName": "102"
+              }
+            ]
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/customer-created-batch.json"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "trigger": "shopify::admin::customer_created",
+              "id": "gid://shopify/Customer/1"
+            },
+            {
+              "at": "2026-11-22T12:02:00Z",
+              "trigger": "shopify::admin::customer_created",
+              "id": "gid://shopify/Customer/2"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/1/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "runs/0/trace/2/output",
+            "value": {
+              "message": "gid://shopify/FulfillmentOrderBatch/1 Flow Batch OPEN"
+            }
+          },
+          {
+            "at": "runs/1/trace/2/output",
+            "value": {
+              "message": "gid://shopify/FulfillmentOrderBatch/1 Flow Batch OPEN"
+            }
+          },
+          {
+            "at": "fulfillmentOrderBatches/#",
+            "value": 1
+          },
+          {
+            "at": "fulfillmentOrderBatches/0/fulfillmentOrderIds",
+            "value": [
+              "gid://shopify/FulfillmentOrder/101",
+              "gid://shopify/FulfillmentOrder/102"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "batch-closed-not-reused-case-insensitive",
+      "about": "A closed \"flow batch\" is not reused, the newest open \"FLOW BATCH\" is (case ignored) [doc].",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z",
+            "customers": [
+              {
+                "id": "gid://shopify/Customer/1",
+                "email": "c1@flowcal.test",
+                "firstName": "101"
+              }
+            ]
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/customer-created-batch.json"
+            }
+          ],
+          "fulfillmentOrderBatches": [
+            {
+              "id": "gid://shopify/FulfillmentOrderBatch/7",
+              "name": "flow batch",
+              "status": "CLOSED",
+              "fulfillmentOrderIds": [
+                "gid://shopify/FulfillmentOrder/9"
+              ]
+            },
+            {
+              "id": "gid://shopify/FulfillmentOrderBatch/8",
+              "name": "FLOW BATCH",
+              "status": "OPEN"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "trigger": "shopify::admin::customer_created",
+              "id": "gid://shopify/Customer/1"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/trace/1/output/id",
+            "value": "gid://shopify/FulfillmentOrderBatch/8"
+          },
+          {
+            "at": "fulfillmentOrderBatches/1/fulfillmentOrderIds",
+            "value": [
+              "gid://shopify/FulfillmentOrder/101"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "batch-already-in-another-open-batch",
+      "about": "FO 101 is already in the open batch \"Other\": the run fails with \"The item is already in an open batch.\" [doc] and no batch is made [I].",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z",
+            "customers": [
+              {
+                "id": "gid://shopify/Customer/1",
+                "email": "c1@flowcal.test",
+                "firstName": "101"
+              }
+            ]
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/customer-created-batch.json"
+            }
+          ],
+          "fulfillmentOrderBatches": [
+            {
+              "id": "gid://shopify/FulfillmentOrderBatch/3",
+              "name": "Other",
+              "status": "OPEN",
+              "fulfillmentOrderIds": [
+                "gid://shopify/FulfillmentOrder/101"
+              ]
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "trigger": "shopify::admin::customer_created",
+              "id": "gid://shopify/Customer/1"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "FAILED"
+          },
+          {
+            "at": "runs/0/trace/1/error",
+            "value": "The item is already in an open batch."
+          },
+          {
+            "at": "fulfillmentOrderBatches/#",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "batch-retry-no-duplicate",
+      "about": "FO 101 is already in the matching open batch: a retry adds no duplicate [doc].",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T12:00:00Z",
+            "customers": [
+              {
+                "id": "gid://shopify/Customer/1",
+                "email": "c1@flowcal.test",
+                "firstName": "101"
+              }
+            ]
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/customer-created-batch.json"
+            }
+          ],
+          "fulfillmentOrderBatches": [
+            {
+              "id": "gid://shopify/FulfillmentOrderBatch/3",
+              "name": "Flow Batch",
+              "status": "OPEN",
+              "fulfillmentOrderIds": [
+                "gid://shopify/FulfillmentOrder/101"
+              ]
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T12:01:00Z",
+              "trigger": "shopify::admin::customer_created",
+              "id": "gid://shopify/Customer/1"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/0/status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "fulfillmentOrderBatches/0/fulfillmentOrderIds",
+            "value": [
+              "gid://shopify/FulfillmentOrder/101"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

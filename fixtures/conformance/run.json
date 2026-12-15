@@ -1,0 +1,248 @@
+{
+  "about": "One workflow run: { workflow (text), store, event, mode (production|test), semantics? } -> { status (COMPLETED|FAILED), trace, endState, writes, warnings }. trace: one entry per step execution, shaped like the Admin API's AutomationStepRun: { stepId, taskId, status, iterationTrail, input, output, logs, conditionalOutput, error? }. Store traces are judged on status, input, output and logs, executions paired by step id and iterationTrail. The oracle cases' expected traces are the store's own stepRuns (fixtures/oracle/, a development store, API unstable, 2026-11-22).",
+  "kind": "run",
+  "cases": [
+    {
+      "id": "fbe-B-test-run",
+      "about": "A test run stubs writes (SUCCEEDED, output null, the path goes on), reports the branch not taken as NOT_RUN with its input rendered, and writes nothing.",
+      "tags": [
+        "fbe"
+      ],
+      "request": {
+        "workflow": {
+          "$file": "fixtures/fbe-B.flow"
+        },
+        "store": {
+          "now": "2026-11-08T16:11:43Z"
+        },
+        "event": {
+          "order": {
+            "id": "gid://shopify/Order/1",
+            "name": "#1",
+            "tags": [
+              "fbe-test"
+            ],
+            "createdAt": "2026-11-08T16:11:43Z",
+            "updatedAt": "2026-11-08T16:11:43Z"
+          },
+          "at": "2026-11-08T16:11:43Z"
+        },
+        "mode": "test"
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/?stepId=2/output",
+            "value": false
+          },
+          {
+            "at": "trace/?stepId=4/output",
+            "value": null
+          },
+          {
+            "at": "trace/?stepId=4/input",
+            "value": {
+              "order_id": "gid://shopify/Order/1",
+              "tags": [
+                "fbe-b-no-a"
+              ]
+            }
+          },
+          {
+            "at": "trace/?stepId=3/input",
+            "value": {
+              "order_id": "gid://shopify/Order/1",
+              "tags": [
+                "fbe-b-saw-a"
+              ]
+            }
+          },
+          {
+            "at": "writes",
+            "value": []
+          }
+        ],
+        "trace": {
+          "fields": [
+            "status"
+          ],
+          "expected": [
+            {
+              "stepId": "1",
+              "status": "SUCCEEDED"
+            },
+            {
+              "stepId": "2",
+              "status": "SUCCEEDED"
+            },
+            {
+              "stepId": "4",
+              "status": "SUCCEEDED"
+            },
+            {
+              "stepId": "3",
+              "status": "NOT_RUN"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "fbe-B-production-run",
+      "about": "A production run writes; the branch not taken is absent from the trace (oracle 5). The trigger's output adds orderId beside the env [V wave 2: every trigger's output adds <name>Id, prod/*.stepruns.json] (updated from wave 1's env-only expectation).",
+      "tags": [
+        "fbe"
+      ],
+      "request": {
+        "workflow": {
+          "$file": "fixtures/fbe-B.flow"
+        },
+        "store": {
+          "now": "2026-11-08T16:11:43Z",
+          "orders": [
+            {
+              "id": "gid://shopify/Order/1",
+              "name": "#1",
+              "tags": [
+                "fbe-a",
+                "fbe-test"
+              ],
+              "createdAt": "2026-11-08T16:11:43Z",
+              "updatedAt": "2026-11-08T16:11:43Z"
+            }
+          ]
+        },
+        "event": {
+          "order": {
+            "id": "gid://shopify/Order/1",
+            "name": "#1",
+            "tags": [
+              "fbe-a",
+              "fbe-test"
+            ],
+            "createdAt": "2026-11-08T16:11:43Z",
+            "updatedAt": "2026-11-08T16:11:43Z"
+          },
+          "at": "2026-11-08T16:11:43Z"
+        },
+        "mode": "production"
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "endState/orders/0/tags",
+            "value": [
+              "fbe-a",
+              "fbe-b-saw-a",
+              "fbe-test"
+            ]
+          },
+          {
+            "at": "writes/#",
+            "value": 1
+          }
+        ],
+        "trace": {
+          "fields": [
+            "status",
+            "output"
+          ],
+          "expected": [
+            {
+              "stepId": "1",
+              "status": "SUCCEEDED",
+              "output": {
+                "order": {
+                  "id": "gid://shopify/Order/1",
+                  "name": "#1",
+                  "tags": [
+                    "fbe-a",
+                    "fbe-test"
+                  ],
+                  "createdAt": "2026-11-08T16:11:43Z",
+                  "updatedAt": "2026-11-08T16:11:43Z"
+                },
+                "orderId": "gid://shopify/Order/1"
+              }
+            },
+            {
+              "stepId": "2",
+              "status": "SUCCEEDED",
+              "output": true
+            },
+            {
+              "stepId": "3",
+              "status": "SUCCEEDED",
+              "output": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "task-not-covered",
+      "about": "A task Flowcal does not cover fails its step with the reason (a fidelity row), never a pass.",
+      "tags": [
+        "fbe"
+      ],
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::admin::order_created\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::admin::send_internal_email\",\"task_type\":\"ACTION\",\"config_field_values\":[]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+        "store": {},
+        "event": {
+          "order": {
+            "id": "o",
+            "tags": []
+          },
+          "at": "2026-01-01T00:00:00Z"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "FAILED"
+          },
+          {
+            "at": "trace/?stepId=2/status",
+            "value": "FAILED"
+          },
+          {
+            "at": "trace/?stepId=2/error",
+            "includes": "send_internal_email"
+          }
+        ]
+      }
+    },
+    {
+      "id": "night-id-renamed",
+      "about": "An id the night build guessed fails with the store's name for the task.",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::flow::scheduled_time\",\"task_type\":\"TRIGGER\",\"config_field_values\":[]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::get_customer_data\",\"task_type\":\"ACTION\",\"config_field_values\":[]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+        "store": {},
+        "event": {
+          "scheduledAt": "2026-01-01T00:00:00Z"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "FAILED"
+          },
+          {
+            "at": "trace/?stepId=2/error",
+            "includes": "fetch::customers"
+          }
+        ]
+      }
+    }
+  ]
+}

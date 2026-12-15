@@ -1,0 +1,4 @@
+{"__metadata":{"version":0.1},"root":{"steps":[
+{"step_id":"1","task_id":"shopify::flow::scheduled_time","task_type":"TRIGGER","task_version":"0.1","name":null,"config_field_values":[{"config_field_id":"recurrence","value":"[\"DTSTART;TZID=Europe/Paris:20261210T060000\\nRRULE:FREQ=DAILY;INTERVAL=1;WKST=MO\"]"}]},
+{"step_id":"2","task_id":"a development store-extensions::erp-import","task_type":"ACTION","task_version":"0.1","name":null,"config_field_values":[{"config_field_id":"mode","value":"shopify"}]}],
+"links":[{"from_step_id":"1","from_port_id":"output","to_step_id":"2","to_port_id":"input"}]}}

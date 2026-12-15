@@ -1,0 +1,16 @@
+{
+  "name": "flowcal-dev",
+  "version": "0.1.0",
+  "description": "The Node side of Flowcal's repository: the conformance runner and the lsf scripts. Flowcal itself is the Rust binary (crates/flowcal).",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "conformance": "cargo build --release --locked && node scripts/conformance.mjs",
+    "lsf-kit": "cargo build --release --locked && node scripts/lsf-kit.mjs",
+    "test": "node scripts/catalog.mjs --check && cargo test --release --locked && cargo build --release --locked && node scripts/conformance.mjs",
+    "catalog": "node scripts/catalog.mjs"
+  }
+}

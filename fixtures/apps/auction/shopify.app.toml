@@ -1,0 +1,4 @@
+# A sample app with one Flow action and one Flow trigger, in the form of Shopify's documentation examples.
+client_id = "00000000000000000000000000000000"
+name = "Auction sample"
+application_url = "https://example.com"

@@ -1,0 +1,18 @@
+{
+  "about": "An order's customer on orderCreate (FixtureStore::order_create, link_order_customer): `customer: { toAssociate: { id } }` as the Admin's OrderCreateCustomerInput takes it (lsf too), or the fixture's older `customer: { id }`; the stored customer gets numberOfOrders + 1 and amountSpent + the order's total, counted at creation as lsf 0.3.0 does; when Shopify counts an order (created or paid) is not read [I]. Found by dainty-forest-2x1z's rehearsal (question b): before, order.customer.amountSpent loaded null and the condition was silently false. Rows: notes/fidelity/orders.md.",
+  "kind": "scenario",
+  "tags": ["order-customer"],
+  "cases": [
+    {
+      "id": "vip-lifetime-spend-second-order",
+      "about": "Order created → amountSpent >= 1000 → Add customer tags VIP: order 1 (400 EUR) tags nothing, order 2 (700 EUR, lifetime 1,100) tags VIP. Same on lsf 0.3.0 (flowcal compare: 21 of 21 rows, 2026-11-23).",
+      "request": { "scenario": { "$scenario": "fixtures/workflows/vip-lifetime.scenario.json" } },
+      "expect": {
+        "equals": [
+          { "at": "runs/#", "value": 2 },
+          { "at": "failures", "value": [] }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,226 @@
+{
+  "about": "Stress test 11-23, group search (lane l5-inventory § 0, l3 H5, l4 M4): the fixture store's Get data search against Flow's records per query [V stress 11-23, fixtures/stress/l5-inventory/runs/p02..p11, p08a; fixtures/stress/l5-inventory/search-manifest.json], the grammar [doc shopify.dev/docs/api/usage/search-syntax], and what stays not covered. crates/flowcal/src/search.rs.",
+  "kind": "scenario",
+  "tags": [
+    "search",
+    "stress"
+  ],
+  "cases": [
+    {
+      "kind": "run",
+      "id": "stress-search-customer-id-empty",
+      "tags": [
+        "fixture-only"
+      ],
+      "about": "`created_at:>'…' AND customer_id:` (the repeat-order templates when `legacyResourceId` renders empty, lane l3 H5): Flow's answer to an empty value is not seen [I], so the step is not covered instead of searching every order (it held another customer's order). Fixture only: an inline store.",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::flow::scheduled_time\",\"task_type\":\"TRIGGER\",\"config_field_values\":[{\"config_field_id\":\"recurrence\",\"value\":\"[]\"}]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::fetch::orders\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"query\",\"value\":\"created_at:>'2026-11-21' AND customer_id:\"},{\"config_field_id\":\"max_root_records\",\"value\":10}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-23T00:00:00Z",
+          "orders": [
+            {
+              "id": "gid://shopify/Order/1",
+              "name": "#1",
+              "customer": {
+                "id": "gid://shopify/Customer/7"
+              },
+              "createdAt": "2026-11-22T00:00:00Z"
+            },
+            {
+              "id": "gid://shopify/Order/2",
+              "name": "#2",
+              "createdAt": "2026-11-22T00:00:00Z"
+            }
+          ],
+          "productVariants": [
+            {
+              "id": "gid://shopify/ProductVariant/1",
+              "sku": "A",
+              "product": {
+                "id": "gid://shopify/Product/1"
+              }
+            }
+          ]
+        },
+        "event": {
+          "scheduledAt": "2026-11-23T00:00:00Z"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "FAILED"
+          },
+          {
+            "at": "trace/1/error",
+            "includes": "search field customer_id with an empty value"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "run",
+      "id": "stress-search-customer-id-numeric",
+      "tags": [
+        "fixture-only"
+      ],
+      "about": "`customer_id:7` compares the order's customer GID's number (works with or without `legacyResourceId` on the store) [V p04: the field filters; doc .../queries/orders]; a full GID matches nothing [V p06, as `id:`].",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::flow::scheduled_time\",\"task_type\":\"TRIGGER\",\"config_field_values\":[{\"config_field_id\":\"recurrence\",\"value\":\"[]\"}]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::fetch::orders\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"query\",\"value\":\"customer_id:7 OR customer_id:'gid://shopify/Customer/7'\"},{\"config_field_id\":\"max_root_records\",\"value\":10}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-23T00:00:00Z",
+          "orders": [
+            {
+              "id": "gid://shopify/Order/1",
+              "name": "#1",
+              "customer": {
+                "id": "gid://shopify/Customer/7"
+              },
+              "createdAt": "2026-11-22T00:00:00Z"
+            },
+            {
+              "id": "gid://shopify/Order/2",
+              "name": "#2",
+              "createdAt": "2026-11-22T00:00:00Z"
+            }
+          ],
+          "productVariants": [
+            {
+              "id": "gid://shopify/ProductVariant/1",
+              "sku": "A",
+              "product": {
+                "id": "gid://shopify/Product/1"
+              }
+            }
+          ]
+        },
+        "event": {
+          "scheduledAt": "2026-11-23T00:00:00Z"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/1/output",
+            "value": [
+              {
+                "id": "gid://shopify/Order/1"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "run",
+      "id": "stress-search-known-field-not-covered",
+      "tags": [
+        "fixture-only"
+      ],
+      "about": "A field the root knows and Flowcal does not model (orders `chargeback_status` [doc .../queries/orders]) fails the step `not covered: search field chargeback_status on orders`, never every order.",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::flow::scheduled_time\",\"task_type\":\"TRIGGER\",\"config_field_values\":[{\"config_field_id\":\"recurrence\",\"value\":\"[]\"}]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::fetch::orders\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"query\",\"value\":\"chargeback_status:open\"},{\"config_field_id\":\"max_root_records\",\"value\":10}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-23T00:00:00Z",
+          "orders": [
+            {
+              "id": "gid://shopify/Order/1",
+              "name": "#1",
+              "customer": {
+                "id": "gid://shopify/Customer/7"
+              },
+              "createdAt": "2026-11-22T00:00:00Z"
+            },
+            {
+              "id": "gid://shopify/Order/2",
+              "name": "#2",
+              "createdAt": "2026-11-22T00:00:00Z"
+            }
+          ],
+          "productVariants": [
+            {
+              "id": "gid://shopify/ProductVariant/1",
+              "sku": "A",
+              "product": {
+                "id": "gid://shopify/Product/1"
+              }
+            }
+          ]
+        },
+        "event": {
+          "scheduledAt": "2026-11-23T00:00:00Z"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "FAILED"
+          },
+          {
+            "at": "trace/1/error",
+            "includes": "search field chargeback_status on orders"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "run",
+      "id": "stress-search-variant-sort-created-at",
+      "tags": [
+        "fixture-only"
+      ],
+      "about": "Get product variant data sorted by CREATED_AT: Flow refuses the save ('cannot be sorted by Created at', CONFIG_FIELD_FETCH_SORT_KEYS_INCOMPATIBILITY) [V lane l5 p01's first save]; at run time the step fails with those words (validate's refusal is another group's).",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::flow::scheduled_time\",\"task_type\":\"TRIGGER\",\"config_field_values\":[{\"config_field_id\":\"recurrence\",\"value\":\"[]\"}]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::fetch::product_variants\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"query\",\"value\":\"sku:A\"},{\"config_field_id\":\"max_root_records\",\"value\":10},{\"config_field_id\":\"sort_by\",\"value\":\"{\\\"sortKey\\\":\\\"CREATED_AT\\\",\\\"order\\\":\\\"ASCENDING\\\"}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-23T00:00:00Z",
+          "orders": [
+            {
+              "id": "gid://shopify/Order/1",
+              "name": "#1",
+              "customer": {
+                "id": "gid://shopify/Customer/7"
+              },
+              "createdAt": "2026-11-22T00:00:00Z"
+            },
+            {
+              "id": "gid://shopify/Order/2",
+              "name": "#2",
+              "createdAt": "2026-11-22T00:00:00Z"
+            }
+          ],
+          "productVariants": [
+            {
+              "id": "gid://shopify/ProductVariant/1",
+              "sku": "A",
+              "product": {
+                "id": "gid://shopify/Product/1"
+              }
+            }
+          ]
+        },
+        "event": {
+          "scheduledAt": "2026-11-23T00:00:00Z"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "FAILED"
+          },
+          {
+            "at": "trace/1/error",
+            "includes": "cannot be sorted by Created at"
+          }
+        ]
+      }
+    }
+  ]
+}

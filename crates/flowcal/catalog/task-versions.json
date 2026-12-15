@@ -1,0 +1,139 @@
+{
+ "readFrom": "a development store, automationTask by id, 2026-11-22",
+ "tasks": [
+  {
+   "taskId": "shopify::admin::abandoned_checkout",
+   "taskType": "TRIGGER",
+   "label": "Customer abandons checkout",
+   "version": "0.1",
+   "outputPortIds": [
+    "output"
+   ],
+   "configFields": [],
+   "returnFields": [
+    {
+     "name": "Abandonment",
+     "type": "Abandonment!"
+    },
+    {
+     "name": "Customer",
+     "type": "Customer!"
+    }
+   ]
+  },
+  {
+   "taskId": "shopify::admin::add_product_to_collection",
+   "taskType": "ACTION",
+   "label": "Add product to collections",
+   "version": "0.1",
+   "outputPortIds": [
+    "output"
+   ],
+   "configFields": [
+    {
+     "id": "product_id",
+     "label": "Product ID",
+     "required": true,
+     "defaultValue": ""
+    },
+    {
+     "id": "collection_ids",
+     "label": "Collections",
+     "required": true,
+     "defaultValue": ""
+    }
+   ],
+   "returnFields": []
+  },
+  {
+   "taskId": "shopify::admin::remove_product_from_collection",
+   "taskType": "ACTION",
+   "label": "Remove product from collections",
+   "version": "0.1",
+   "outputPortIds": [
+    "output"
+   ],
+   "configFields": [
+    {
+     "id": "product_id",
+     "label": "Product ID",
+     "required": true,
+     "defaultValue": ""
+    },
+    {
+     "id": "collection_ids",
+     "label": "Collection",
+     "required": true,
+     "defaultValue": ""
+    }
+   ],
+   "returnFields": []
+  },
+  {
+   "taskId": "shopify::flow::send_email",
+   "taskType": "ACTION",
+   "label": "Send internal email",
+   "version": "0.1",
+   "outputPortIds": [
+    "output"
+   ],
+   "configFields": [
+    {
+     "id": "address",
+     "label": "To",
+     "required": true,
+     "defaultValue": ""
+    },
+    {
+     "id": "subject",
+     "label": "Subject",
+     "required": true,
+     "defaultValue": ""
+    },
+    {
+     "id": "message",
+     "label": "Message",
+     "required": true,
+     "defaultValue": ""
+    }
+   ],
+   "returnFields": []
+  },
+  {
+   "taskId": "shopify::flow::send_http",
+   "taskType": "ACTION",
+   "label": "Send HTTP request",
+   "version": "0.1",
+   "outputPortIds": [
+    "output"
+   ],
+   "configFields": [
+    {
+     "id": "method",
+     "label": "HTTP method",
+     "required": false,
+     "defaultValue": "GET"
+    },
+    {
+     "id": "url",
+     "label": "URL",
+     "required": true,
+     "defaultValue": ""
+    },
+    {
+     "id": "headers",
+     "label": "Headers",
+     "required": false,
+     "defaultValue": "[]"
+    },
+    {
+     "id": "body",
+     "label": "Body",
+     "required": false,
+     "defaultValue": ""
+    }
+   ],
+   "returnFields": []
+  }
+ ]
+}

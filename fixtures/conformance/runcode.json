@@ -1,0 +1,190 @@
+{
+  "about": "Run code: { code, inputQuery, outputSchema, env } -> { input, output, logs }. The store logs each console.log call as the JSON array of its arguments. No clock, random or imports; the output is checked against the SDL; errors are kind error.",
+  "kind": "runcode",
+  "tags": [
+    "runcode"
+  ],
+  "cases": [
+    {
+      "id": "input-plus-one",
+      "request": {
+        "code": "export default function main(input) { return { x: input.a + 1 }; }",
+        "inputQuery": "query { a }",
+        "outputSchema": "type Output { x: Int }",
+        "env": {
+          "a": 1
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": {
+              "x": 2
+            }
+          },
+          {
+            "at": "input",
+            "value": {
+              "a": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "no-date-now",
+      "about": "Date.now() is 0 on the store [V stress 11-23, l7 runs/c01-date] (updated: expected a throw).",
+      "request": {
+        "code": "export default function main(input) { return { x: Date.now() }; }",
+        "inputQuery": "query { a }",
+        "outputSchema": "type Output { x: Int }",
+        "env": {
+          "a": 1
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": {
+              "x": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "no-new-date",
+      "about": "new Date() is the epoch on the store [V stress 11-23, l7 runs/c01-date] (updated: expected a throw).",
+      "request": {
+        "code": "export default function main(input) { return { x: new Date().getTime() }; }",
+        "inputQuery": "query { a }",
+        "outputSchema": "type Output { x: Int }",
+        "env": {
+          "a": 1
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": {
+              "x": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "no-math-random",
+      "request": {
+        "code": "export default function main(input) { return { x: Math.random() }; }",
+        "inputQuery": "query { a }",
+        "outputSchema": "type Output { x: Int }",
+        "env": {
+          "a": 1
+        }
+      },
+      "expect": {
+        "error": {
+          "kind": "error"
+        }
+      }
+    },
+    {
+      "id": "no-imports",
+      "request": {
+        "code": "import x from 'y';\nexport default function(){}",
+        "inputQuery": "query { a }",
+        "outputSchema": "type Output { x: Int }",
+        "env": {}
+      },
+      "expect": {
+        "error": {
+          "kind": "error"
+        }
+      }
+    },
+    {
+      "id": "schema-type-mismatch",
+      "about": "A text for Int is kept as returned; only an object or a list for a scalar fails [V stress 11-23, l7 runs/c05-output-schema step 4 ('5' in Int kept), step 7] (updated: expected an error).",
+      "request": {
+        "code": "export default function main(input) { return { x: 'nope' }; }",
+        "inputQuery": "query { a }",
+        "outputSchema": "type Output { x: Int }",
+        "env": {
+          "a": 1
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": {
+              "x": "nope"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "schema-object-for-scalar",
+      "about": "An object for Int fails with the store's summary [V stress 11-23, l7 runs/c05-output-schema step 7].",
+      "request": {
+        "code": "export default function main(input) { return { x: { a: 1 } }; }",
+        "inputQuery": "query { a }",
+        "outputSchema": "type Output { x: Int }",
+        "env": {
+          "a": 1
+        }
+      },
+      "expect": {
+        "error": {
+          "kind": "error",
+          "includes": "\"x\" has an unexpected type"
+        }
+      }
+    },
+    {
+      "id": "schema-extra-field",
+      "about": "An extra key is kept [V stress 11-23, l7 runs/c05-output-schema step 6] (updated: expected an error).",
+      "request": {
+        "code": "export default function main(input) { return { x: 1, y: 2 }; }",
+        "inputQuery": "query { a }",
+        "outputSchema": "type Output { x: Int }",
+        "env": {
+          "a": 1
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "output",
+            "value": {
+              "x": 1,
+              "y": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "timeout",
+      "about": "Flowcal's cap is 5 s.",
+      "request": {
+        "code": "export default function main(input) { while (true) {} }",
+        "inputQuery": "query { a }",
+        "outputSchema": "type Output { x: Int }",
+        "env": {
+          "a": 1
+        }
+      },
+      "expect": {
+        "error": {
+          "kind": "error"
+        }
+      }
+    }
+  ]
+}

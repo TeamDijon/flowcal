@@ -1,0 +1,285 @@
+{
+  "about": "Shopify search syntax on the fixture store, as Get data sends it: OR binds tighter than AND [doc shopify.dev/docs/api/usage/search-syntax: \"OR has a higher operator precedence than AND\"; V stress 11-23, fixtures/stress/l5-inventory/runs/p11-search.stepruns.json P4], parentheses [V p07], `-term` and `NOT term`, relative dates (`-1d`, `today`) from the store's clock [V p09 for `-12d`; I for the others]. The fields per root: crates/flowcal/src/search.rs and stress-search.json.",
+  "kind": "run",
+  "tags": [
+    "search"
+  ],
+  "cases": [
+    {
+      "id": "search-or",
+      "about": "tag:vip OR tag:b2b: all three, sorted by id.",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::flow::scheduled_time\",\"task_type\":\"TRIGGER\",\"config_field_values\":[{\"config_field_id\":\"recurrence\",\"value\":\"[]\"}]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::fetch::customers\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"query\",\"value\":\"tag:vip OR tag:b2b\"},{\"config_field_id\":\"max_root_records\",\"value\":10}]},{\"step_id\":\"3\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ getCustomerData | map: \\\"email\\\" | join: \\\",\\\" }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"},{\"from_step_id\":\"2\",\"from_port_id\":\"output\",\"to_step_id\":\"3\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z",
+          "customers": [
+            {
+              "id": "gid://shopify/Customer/1",
+              "email": "a@x.test",
+              "tags": [
+                "vip"
+              ],
+              "createdAt": "2026-11-21T10:00:00Z"
+            },
+            {
+              "id": "gid://shopify/Customer/2",
+              "email": "b@x.test",
+              "tags": [
+                "b2b"
+              ],
+              "createdAt": "2026-10-01T10:00:00Z"
+            },
+            {
+              "id": "gid://shopify/Customer/3",
+              "email": "c@x.test",
+              "tags": [
+                "vip",
+                "b2b"
+              ],
+              "createdAt": "2026-11-22T09:00:00Z"
+            }
+          ]
+        },
+        "event": {
+          "scheduledAt": "2026-11-22T12:00:00Z"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/2/output",
+            "value": {
+              "message": "a@x.test,b@x.test,c@x.test"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "search-and-not",
+      "about": "tag:vip -tag:b2b: only the first.",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::flow::scheduled_time\",\"task_type\":\"TRIGGER\",\"config_field_values\":[{\"config_field_id\":\"recurrence\",\"value\":\"[]\"}]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::fetch::customers\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"query\",\"value\":\"tag:vip -tag:b2b\"},{\"config_field_id\":\"max_root_records\",\"value\":10}]},{\"step_id\":\"3\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ getCustomerData | map: \\\"email\\\" | join: \\\",\\\" }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"},{\"from_step_id\":\"2\",\"from_port_id\":\"output\",\"to_step_id\":\"3\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z",
+          "customers": [
+            {
+              "id": "gid://shopify/Customer/1",
+              "email": "a@x.test",
+              "tags": [
+                "vip"
+              ],
+              "createdAt": "2026-11-21T10:00:00Z"
+            },
+            {
+              "id": "gid://shopify/Customer/2",
+              "email": "b@x.test",
+              "tags": [
+                "b2b"
+              ],
+              "createdAt": "2026-10-01T10:00:00Z"
+            },
+            {
+              "id": "gid://shopify/Customer/3",
+              "email": "c@x.test",
+              "tags": [
+                "vip",
+                "b2b"
+              ],
+              "createdAt": "2026-11-22T09:00:00Z"
+            }
+          ]
+        },
+        "event": {
+          "scheduledAt": "2026-11-22T12:00:00Z"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/2/output",
+            "value": {
+              "message": "a@x.test"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "search-not-word",
+      "about": "NOT tag:vip: the second.",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::flow::scheduled_time\",\"task_type\":\"TRIGGER\",\"config_field_values\":[{\"config_field_id\":\"recurrence\",\"value\":\"[]\"}]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::fetch::customers\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"query\",\"value\":\"NOT tag:vip\"},{\"config_field_id\":\"max_root_records\",\"value\":10}]},{\"step_id\":\"3\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ getCustomerData | map: \\\"email\\\" | join: \\\",\\\" }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"},{\"from_step_id\":\"2\",\"from_port_id\":\"output\",\"to_step_id\":\"3\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z",
+          "customers": [
+            {
+              "id": "gid://shopify/Customer/1",
+              "email": "a@x.test",
+              "tags": [
+                "vip"
+              ],
+              "createdAt": "2026-11-21T10:00:00Z"
+            },
+            {
+              "id": "gid://shopify/Customer/2",
+              "email": "b@x.test",
+              "tags": [
+                "b2b"
+              ],
+              "createdAt": "2026-10-01T10:00:00Z"
+            },
+            {
+              "id": "gid://shopify/Customer/3",
+              "email": "c@x.test",
+              "tags": [
+                "vip",
+                "b2b"
+              ],
+              "createdAt": "2026-11-22T09:00:00Z"
+            }
+          ]
+        },
+        "event": {
+          "scheduledAt": "2026-11-22T12:00:00Z"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/2/output",
+            "value": {
+              "message": "b@x.test"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "search-relative-date",
+      "about": "created_at:>-2d from 2026-11-22T12:00Z: the first and the third. Fixture only: lsf 0.3.0 ignores a relative date term (it returned every customer, then none); which reading the store has is wave 2's probe.",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::flow::scheduled_time\",\"task_type\":\"TRIGGER\",\"config_field_values\":[{\"config_field_id\":\"recurrence\",\"value\":\"[]\"}]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::fetch::customers\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"query\",\"value\":\"created_at:>-2d\"},{\"config_field_id\":\"max_root_records\",\"value\":10}]},{\"step_id\":\"3\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ getCustomerData | map: \\\"email\\\" | join: \\\",\\\" }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"},{\"from_step_id\":\"2\",\"from_port_id\":\"output\",\"to_step_id\":\"3\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z",
+          "customers": [
+            {
+              "id": "gid://shopify/Customer/1",
+              "email": "a@x.test",
+              "tags": [
+                "vip"
+              ],
+              "createdAt": "2026-11-21T10:00:00Z"
+            },
+            {
+              "id": "gid://shopify/Customer/2",
+              "email": "b@x.test",
+              "tags": [
+                "b2b"
+              ],
+              "createdAt": "2026-10-01T10:00:00Z"
+            },
+            {
+              "id": "gid://shopify/Customer/3",
+              "email": "c@x.test",
+              "tags": [
+                "vip",
+                "b2b"
+              ],
+              "createdAt": "2026-11-22T09:00:00Z"
+            }
+          ]
+        },
+        "event": {
+          "scheduledAt": "2026-11-22T12:00:00Z"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/2/output",
+            "value": {
+              "message": "a@x.test,c@x.test"
+            }
+          }
+        ]
+      },
+      "tags": [
+        "fixture-only"
+      ]
+    },
+    {
+      "id": "search-and-or",
+      "about": "tag:b2b created_at:>today OR email:a@x.test: OR binds tighter, so b2b and (today or a): c only (corrected 11-23: it read (b2b and today) or a while the precedence was [I]; the store and the doc say OR first). Fixture only: lsf 0.3.0 ignores a relative date term (it returned every customer, then none).",
+      "request": {
+        "workflow": "{\"__metadata\":{\"version\":0.1},\"root\":{\"steps\":[{\"step_id\":\"1\",\"task_id\":\"shopify::flow::scheduled_time\",\"task_type\":\"TRIGGER\",\"config_field_values\":[{\"config_field_id\":\"recurrence\",\"value\":\"[]\"}]},{\"step_id\":\"2\",\"task_id\":\"shopify::flow::fetch::customers\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"query\",\"value\":\"tag:b2b created_at:>today OR email:a@x.test\"},{\"config_field_id\":\"max_root_records\",\"value\":10}]},{\"step_id\":\"3\",\"task_id\":\"shopify::flow::print\",\"task_type\":\"ACTION\",\"config_field_values\":[{\"config_field_id\":\"message\",\"value\":\"{{ getCustomerData | map: \\\"email\\\" | join: \\\",\\\" }}\"}]}],\"links\":[{\"from_step_id\":\"1\",\"from_port_id\":\"output\",\"to_step_id\":\"2\",\"to_port_id\":\"input\"},{\"from_step_id\":\"2\",\"from_port_id\":\"output\",\"to_step_id\":\"3\",\"to_port_id\":\"input\"}]}}",
+        "store": {
+          "now": "2026-11-22T12:00:00Z",
+          "customers": [
+            {
+              "id": "gid://shopify/Customer/1",
+              "email": "a@x.test",
+              "tags": [
+                "vip"
+              ],
+              "createdAt": "2026-11-21T10:00:00Z"
+            },
+            {
+              "id": "gid://shopify/Customer/2",
+              "email": "b@x.test",
+              "tags": [
+                "b2b"
+              ],
+              "createdAt": "2026-10-01T10:00:00Z"
+            },
+            {
+              "id": "gid://shopify/Customer/3",
+              "email": "c@x.test",
+              "tags": [
+                "vip",
+                "b2b"
+              ],
+              "createdAt": "2026-11-22T09:00:00Z"
+            }
+          ]
+        },
+        "event": {
+          "scheduledAt": "2026-11-22T12:00:00Z"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/2/output",
+            "value": {
+              "message": "c@x.test"
+            }
+          }
+        ]
+      },
+      "tags": [
+        "fixture-only"
+      ]
+    }
+  ]
+}

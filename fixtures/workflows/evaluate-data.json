@@ -1,0 +1,6 @@
+{"__metadata":{"version":0.1},"root":{"steps":[
+{"step_id":"1","task_id":"shopify::admin::order_created","task_type":"TRIGGER","config_field_values":[]},
+{"step_id":"2","task_id":"shopify::flow::evaluate_data","task_type":"ACTION","config_field_values":[{"config_field_id":"answer_type","value":"YES_OR_NO"},{"config_field_id":"data","value":"{{ order.note }}"},{"config_field_id":"question","value":"Does this note ask for a refund?"}]},
+{"step_id":"3","task_id":"shopify::flow::evaluate_data","task_type":"ACTION","config_field_values":[{"config_field_id":"answer_type","value":"SCORE"},{"config_field_id":"data","value":"{{ order.note }}"},{"config_field_id":"question","value":"How urgent is this note?"}]},
+{"step_id":"4","task_id":"shopify::flow::print","task_type":"ACTION","config_field_values":[{"config_field_id":"message","value":"refund {{ evaluateData.answer }}, urgency {{ evaluateData1.score }}"}]}],
+"links":[{"from_step_id":"1","from_port_id":"output","to_step_id":"2","to_port_id":"input"},{"from_step_id":"2","from_port_id":"output","to_step_id":"3","to_port_id":"input"},{"from_step_id":"3","from_port_id":"output","to_step_id":"4","to_port_id":"input"}]}}

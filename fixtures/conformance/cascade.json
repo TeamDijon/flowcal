@@ -1,0 +1,185 @@
+{
+  "about": "Triggers fired by writes, a run's included (wave 2 in production, 2026-11-22 [V fixtures/oracle/wave2/prod/]): the store fires customer_tags_added for Flow's own tag write and for a customerCreate with tags (each with the added tags only), and product_status_updated for a productUpdate that changes the status (with oldStatus). Each run loads its resource when it runs: the second product run sees the first run's tag and ARCHIVED. A cascade stops after 10 levels with a warning [I: Flow's guard is not documented].",
+  "kind": "scenario",
+  "tags": [
+    "cascade"
+  ],
+  "cases": [
+    {
+      "id": "cascade-product-status-twice",
+      "tags": [
+        "fixture-only"
+      ],
+      "about": "DRAFT -> ACTIVE by productUpdate: run 1 (oldStatus DRAFT) tags flowcal-prod-DRAFT and sets ARCHIVED; that write fires run 2 (oldStatus ACTIVE), whose condition is false and which sees ARCHIVED and the tag [V prod-product.1 then prod-product.0]. Fixture only: lsf's write record has no status before, so the cascade cannot give oldStatus there [I].",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T21:07:00Z",
+            "products": [
+              {
+                "id": "gid://shopify/Product/301",
+                "title": "Seed",
+                "status": "DRAFT",
+                "tags": [
+                  "flowcal-seed"
+                ]
+              }
+            ]
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/product-status-updated-archive.json"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T21:07:30Z",
+              "mutation": "productUpdate",
+              "variables": {
+                "product": {
+                  "id": "gid://shopify/Product/301",
+                  "status": "ACTIVE"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/#",
+            "value": 2
+          },
+          {
+            "at": "runs/0/trace/0/output/oldStatus",
+            "value": "DRAFT"
+          },
+          {
+            "at": "runs/0/trace/1/conditionalOutput/0/result",
+            "value": true
+          },
+          {
+            "at": "runs/1/trace/0/output/oldStatus",
+            "value": "ACTIVE"
+          },
+          {
+            "at": "runs/1/trace/0/output/product/status",
+            "value": "ARCHIVED"
+          },
+          {
+            "at": "runs/1/trace/2/output",
+            "value": {
+              "message": "ARCHIVED flowcal-seed,flowcal-prod-DRAFT"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cascade-customer-tags-added",
+      "about": "customerCreate with tag flowcal-seed fires customer_created, whose run adds flowcal-prod; both the create's tags and the run's write fire customer_tags_added, each with the added tags only, the customer loaded when the run runs (both tags) [V prod-customer-tags-added.0 and .1; the store's order of the two runs not kept, Flowcal fires in write order].",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T21:07:00Z"
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/customer-created-tag-prod.json"
+            },
+            {
+              "$file": "fixtures/workflows/customer-tags-added-log.json"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T21:07:30Z",
+              "mutation": "customerCreate",
+              "variables": {
+                "input": {
+                  "id": "gid://shopify/Customer/401",
+                  "email": "seed@flowcal.test",
+                  "tags": [
+                    "flowcal-seed"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/#",
+            "value": 3
+          },
+          {
+            "at": "runs/0/workflow",
+            "value": null
+          },
+          {
+            "at": "runs/1/trace/1/output",
+            "value": {
+              "message": "flowcal-seed / flowcal-seed,flowcal-prod"
+            }
+          },
+          {
+            "at": "runs/2/trace/1/output",
+            "value": {
+              "message": "flowcal-prod / flowcal-seed,flowcal-prod"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cascade-depth-guard",
+      "about": "A workflow whose tag write fires itself again: Flowcal stops after 10 levels and says so in warnings [I: Flow's loop guard is not documented].",
+      "request": {
+        "scenario": {
+          "store": {
+            "now": "2026-11-22T21:07:00Z",
+            "customers": [
+              {
+                "id": "gid://shopify/Customer/401",
+                "email": "loop@flowcal.test",
+                "tags": []
+              }
+            ]
+          },
+          "workflows": [
+            {
+              "$file": "fixtures/workflows/customer-tags-added-loop.json"
+            }
+          ],
+          "timeline": [
+            {
+              "at": "2026-11-22T21:07:30Z",
+              "mutation": "tagsAdd",
+              "variables": {
+                "id": "gid://shopify/Customer/401",
+                "tags": [
+                  "start"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "runs/#",
+            "value": 10
+          },
+          {
+            "at": "warnings/0",
+            "includes": "cascade stopped after 10 levels of triggers fired by writes: an endless loop"
+          }
+        ]
+      }
+    }
+  ]
+}

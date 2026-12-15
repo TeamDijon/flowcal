@@ -1,0 +1,4 @@
+type Bid {
+  status: String!
+  rank: Int
+}

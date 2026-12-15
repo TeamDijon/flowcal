@@ -1,0 +1,15 @@
+{
+  "about": "An app's Flow action and trigger: a new customer places a bid (the app's action), then the app reports it back (its trigger) and a second workflow tags the customer.",
+  "workflows": ["bid.json", "bid-placed.json"],
+  "app": ".",
+  "store": {
+    "now": "2026-12-01T09:00:00Z",
+    "shop": { "id": "gid://shopify/Shop/1", "name": "Flowcal", "myshopifyDomain": "flowcal.myshopify.com" },
+    "customers": [{ "id": "gid://shopify/Customer/1234567", "email": "ada@example.com", "tags": [] }]
+  },
+  "timeline": [
+    { "at": "2026-12-01T09:00:00Z", "trigger": "shopify::admin::customer_created", "id": "gid://shopify/Customer/1234567" },
+    { "at": "2026-12-01T09:00:05Z", "flowTriggerReceive": { "handle": "auction-bid-placed", "payload": { "customer_id": 1234567, "Bid status": "accepted", "Amount": 15.5 } } },
+    { "at": "2026-12-01T09:01:00Z", "expect": { "gid://shopify/Customer/1234567": { "tags": ["bid-accepted"] } } }
+  ]
+}

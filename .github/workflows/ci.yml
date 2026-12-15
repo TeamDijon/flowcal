@@ -1,0 +1,32 @@
+# Flowcal's CI: the Rust unit tests and the conformance kit on the binary, the same as `npm test`.
+# No secrets, no deploy. rquickjs builds QuickJS from its C sources, so the runner's C compiler is used.
+# Actions are pinned by commit SHA (the tag is beside each).
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustc --version
+      - name: The catalogue is what its source gives
+        run: node scripts/catalog.mjs --check
+      - name: Build
+        run: cargo build --release --locked
+      - name: Unit tests
+        run: cargo test --release --locked
+      - name: Conformance kit on the binary
+        run: node scripts/conformance.mjs

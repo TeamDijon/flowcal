@@ -1,0 +1,40 @@
+# Flow trigger: https://shopify.dev/docs/apps/build/flow/triggers/create (reference: .../triggers/reference)
+# Field keys: letters and spaces only.
+# Fired by the backend with flowTriggerReceive(handle: "erp-import-finished", payload: {...}) after each import.
+api_version = "2026-10"
+
+[[extensions]]
+name = "ERP import finished"
+type = "flow_trigger"
+handle = "erp-import-finished"
+description = "An ERP import ran: its file, its mode, how many products were written or failed and how many rows were refused."
+
+[settings]
+
+[[settings.fields]]
+type = "single_line_text_field"
+key = "file"
+
+[[settings.fields]]
+type = "single_line_text_field"
+key = "mode"
+
+[[settings.fields]]
+type = "single_line_text_field"
+key = "state"
+
+[[settings.fields]]
+type = "number_integer"
+key = "products written"
+
+[[settings.fields]]
+type = "number_integer"
+key = "products failed"
+
+[[settings.fields]]
+type = "number_integer"
+key = "rows refused"
+
+[[settings.fields]]
+type = "single_line_text_field"
+key = "message"

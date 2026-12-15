@@ -1,0 +1,546 @@
+{
+  "about": "Wave 5 fulfillment order triggers (crates/flowcal/src/tasks/triggers/fulfillment_orders.rs): each on an event carrying the fulfillment order, Log output reading it. Rows: notes/fidelity/wave5-fulfillment-orders.md.",
+  "tags": [
+    "wave5-fulfillment-orders"
+  ],
+  "cases": [
+    {
+      "id": "wave5-fulfillment-order-ready-to-fulfill-event",
+      "kind": "run",
+      "about": "fulfillment_order_ready_to_fulfill: env fulfillmentOrder (the catalogue's return fields) [V tasks.json 2026-11-22]; the event carries the fulfillment order (the fixture store holds none); the trigger input is its params, the return fields in snake case with a resource as <name>_id [V wave 2 rule, engine::trigger_trace]. A fulfillment order ready to fulfill is OPEN. [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers/fulfillment-order-ready-to-fulfill; FulfillmentOrder status].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-fulfillment-order-ready-to-fulfill.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "fulfillmentOrder": {
+            "id": "gid://shopify/FulfillmentOrder/701",
+            "status": "OPEN"
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "fulfillment_order_id": "gid://shopify/FulfillmentOrder/701"
+            }
+          },
+          {
+            "at": "trace/0/output/fulfillmentOrderId",
+            "value": "gid://shopify/FulfillmentOrder/701"
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "gid://shopify/FulfillmentOrder/701 OPEN"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-fulfillment-order-placed-on-hold-event",
+      "kind": "run",
+      "about": "fulfillment_order_placed_on_hold: env fulfillmentOrder, reason, reasonNotes (the catalogue's return fields) [V tasks.json 2026-11-22]; the event carries the fulfillment order (the fixture store holds none); the trigger input is its params, the return fields in snake case with a resource as <name>_id [V wave 2 rule, engine::trigger_trace]. A held fulfillment order is ON_HOLD; reason is a FulfillmentHoldReason. [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers/fulfillment-order-placed-on-hold; FulfillmentOrder status].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-fulfillment-order-placed-on-hold.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "fulfillmentOrder": {
+            "id": "gid://shopify/FulfillmentOrder/702",
+            "status": "ON_HOLD"
+          },
+          "reason": "INVENTORY_OUT_OF_STOCK",
+          "reasonNotes": "Restock due"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "fulfillment_order_id": "gid://shopify/FulfillmentOrder/702",
+              "reason": "INVENTORY_OUT_OF_STOCK",
+              "reason_notes": "Restock due"
+            }
+          },
+          {
+            "at": "trace/0/output/fulfillmentOrderId",
+            "value": "gid://shopify/FulfillmentOrder/702"
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "ON_HOLD INVENTORY_OUT_OF_STOCK Restock due"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-fulfillment-order-hold-released-event",
+      "kind": "run",
+      "about": "fulfillment_order_hold_released: env fulfillmentOrder (the catalogue's return fields) [V tasks.json 2026-11-22]; the event carries the fulfillment order (the fixture store holds none); the trigger input is its params, the return fields in snake case with a resource as <name>_id [V wave 2 rule, engine::trigger_trace]. Released, the fulfillment order is OPEN again (fulfillmentOrderReleaseHold). [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers/fulfillment-order-hold-released; FulfillmentOrder status].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-fulfillment-order-hold-released.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "fulfillmentOrder": {
+            "id": "gid://shopify/FulfillmentOrder/703",
+            "status": "OPEN"
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "fulfillment_order_id": "gid://shopify/FulfillmentOrder/703"
+            }
+          },
+          {
+            "at": "trace/0/output/fulfillmentOrderId",
+            "value": "gid://shopify/FulfillmentOrder/703"
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "OPEN"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-fulfillment-order-fulfillment-request-submitted-event",
+      "kind": "run",
+      "about": "fulfillment_order_fulfillment_request_submitted: env fulfillmentOrder, fulfillmentOrderMerchantRequest (the catalogue's return fields) [V tasks.json 2026-11-22]; the event carries the fulfillment order (the fixture store holds none); the trigger input is its params, the return fields in snake case with a resource as <name>_id [V wave 2 rule, engine::trigger_trace]. A submitted request: requestStatus SUBMITTED, the merchant request of kind FULFILLMENT_REQUEST. [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers/fulfillment-order-fulfillment-request-submitted; FulfillmentOrder requestStatus, FulfillmentOrderMerchantRequest kind].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-fulfillment-order-fulfillment-request-submitted.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "fulfillmentOrder": {
+            "id": "gid://shopify/FulfillmentOrder/704",
+            "requestStatus": "SUBMITTED"
+          },
+          "fulfillmentOrderMerchantRequest": {
+            "id": "gid://shopify/FulfillmentOrderMerchantRequest/1",
+            "kind": "FULFILLMENT_REQUEST",
+            "message": "Ship today"
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "fulfillment_order_id": "gid://shopify/FulfillmentOrder/704",
+              "fulfillment_order_merchant_request_id": "gid://shopify/FulfillmentOrderMerchantRequest/1"
+            }
+          },
+          {
+            "at": "trace/0/output/fulfillmentOrderId",
+            "value": "gid://shopify/FulfillmentOrder/704"
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "SUBMITTED FULFILLMENT_REQUEST Ship today"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-fulfillment-order-fulfillment-request-accepted-event",
+      "kind": "run",
+      "about": "fulfillment_order_fulfillment_request_accepted: env fulfillmentOrder, message (the catalogue's return fields) [V tasks.json 2026-11-22]; the event carries the fulfillment order (the fixture store holds none); the trigger input is its params, the return fields in snake case with a resource as <name>_id [V wave 2 rule, engine::trigger_trace]. Accepted: requestStatus ACCEPTED, status IN_PROGRESS; message is the service's. [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers/fulfillment-order-fulfillment-request-accepted; FulfillmentOrder requestStatus].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-fulfillment-order-fulfillment-request-accepted.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "fulfillmentOrder": {
+            "id": "gid://shopify/FulfillmentOrder/705",
+            "requestStatus": "ACCEPTED",
+            "status": "IN_PROGRESS"
+          },
+          "message": "On its way"
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "fulfillment_order_id": "gid://shopify/FulfillmentOrder/705",
+              "message": "On its way"
+            }
+          },
+          {
+            "at": "trace/0/output/fulfillmentOrderId",
+            "value": "gid://shopify/FulfillmentOrder/705"
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "ACCEPTED IN_PROGRESS On its way"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-fulfillment-order-fulfillment-request-rejected-event",
+      "kind": "run",
+      "about": "fulfillment_order_fulfillment_request_rejected: env fulfillmentOrder (the catalogue's return fields) [V tasks.json 2026-11-22]; the event carries the fulfillment order (the fixture store holds none); the trigger input is its params, the return fields in snake case with a resource as <name>_id [V wave 2 rule, engine::trigger_trace]. Rejected: requestStatus REJECTED. [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers/fulfillment-order-fulfillment-request-rejected; FulfillmentOrder requestStatus].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-fulfillment-order-fulfillment-request-rejected.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "fulfillmentOrder": {
+            "id": "gid://shopify/FulfillmentOrder/706",
+            "requestStatus": "REJECTED"
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "fulfillment_order_id": "gid://shopify/FulfillmentOrder/706"
+            }
+          },
+          {
+            "at": "trace/0/output/fulfillmentOrderId",
+            "value": "gid://shopify/FulfillmentOrder/706"
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "REJECTED"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-fulfillment-order-fulfillment-cancellation-request-submitted-event",
+      "kind": "run",
+      "about": "fulfillment_order_fulfillment_cancellation_request_submitted: env fulfillmentOrder, fulfillmentOrderMerchantRequest (the catalogue's return fields) [V tasks.json 2026-11-22]; the event carries the fulfillment order (the fixture store holds none); the trigger input is its params, the return fields in snake case with a resource as <name>_id [V wave 2 rule, engine::trigger_trace]. requestStatus CANCELLATION_REQUESTED, the merchant request of kind CANCELLATION_REQUEST. [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers/fulfillment-order-fulfillment-cancellation-request-submitted; FulfillmentOrder requestStatus, FulfillmentOrderMerchantRequest kind].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-fulfillment-order-fulfillment-cancellation-request-submitted.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "fulfillmentOrder": {
+            "id": "gid://shopify/FulfillmentOrder/707",
+            "requestStatus": "CANCELLATION_REQUESTED"
+          },
+          "fulfillmentOrderMerchantRequest": {
+            "id": "gid://shopify/FulfillmentOrderMerchantRequest/2",
+            "kind": "CANCELLATION_REQUEST"
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "fulfillment_order_id": "gid://shopify/FulfillmentOrder/707",
+              "fulfillment_order_merchant_request_id": "gid://shopify/FulfillmentOrderMerchantRequest/2"
+            }
+          },
+          {
+            "at": "trace/0/output/fulfillmentOrderId",
+            "value": "gid://shopify/FulfillmentOrder/707"
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "CANCELLATION_REQUESTED CANCELLATION_REQUEST"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-fulfillment-order-fulfillment-cancellation-request-accepted-event",
+      "kind": "run",
+      "about": "fulfillment_order_fulfillment_cancellation_request_accepted: env fulfillmentOrder (the catalogue's return fields) [V tasks.json 2026-11-22]; the event carries the fulfillment order (the fixture store holds none); the trigger input is its params, the return fields in snake case with a resource as <name>_id [V wave 2 rule, engine::trigger_trace]. requestStatus CANCELLATION_ACCEPTED. [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers/fulfillment-order-fulfillment-cancellation-request-accepted; FulfillmentOrder requestStatus].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-fulfillment-order-fulfillment-cancellation-request-accepted.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "fulfillmentOrder": {
+            "id": "gid://shopify/FulfillmentOrder/708",
+            "requestStatus": "CANCELLATION_ACCEPTED"
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "fulfillment_order_id": "gid://shopify/FulfillmentOrder/708"
+            }
+          },
+          {
+            "at": "trace/0/output/fulfillmentOrderId",
+            "value": "gid://shopify/FulfillmentOrder/708"
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "CANCELLATION_ACCEPTED"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-fulfillment-order-fulfillment-cancellation-request-rejected-event",
+      "kind": "run",
+      "about": "fulfillment_order_fulfillment_cancellation_request_rejected: env fulfillmentOrder (the catalogue's return fields) [V tasks.json 2026-11-22]; the event carries the fulfillment order (the fixture store holds none); the trigger input is its params, the return fields in snake case with a resource as <name>_id [V wave 2 rule, engine::trigger_trace]. requestStatus CANCELLATION_REJECTED. [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers/fulfillment-order-fulfillment-cancellation-request-rejected; FulfillmentOrder requestStatus].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-fulfillment-order-fulfillment-cancellation-request-rejected.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "fulfillmentOrder": {
+            "id": "gid://shopify/FulfillmentOrder/709",
+            "requestStatus": "CANCELLATION_REJECTED"
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "fulfillment_order_id": "gid://shopify/FulfillmentOrder/709"
+            }
+          },
+          {
+            "at": "trace/0/output/fulfillmentOrderId",
+            "value": "gid://shopify/FulfillmentOrder/709"
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "CANCELLATION_REJECTED"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-fulfillment-order-fulfillment-service-failed-to-complete-event",
+      "kind": "run",
+      "about": "fulfillment_order_fulfillment_service_failed_to_complete: env fulfillmentOrder (the catalogue's return fields) [V tasks.json 2026-11-22]; the event carries the fulfillment order (the fixture store holds none); the trigger input is its params, the return fields in snake case with a resource as <name>_id [V wave 2 rule, engine::trigger_trace]. A fulfillment order the service could not complete is INCOMPLETE. [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers/fulfillment-order-fulfillment-service-failed-to-complete; FulfillmentOrder status].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-fulfillment-order-fulfillment-service-failed-to-complete.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "fulfillmentOrder": {
+            "id": "gid://shopify/FulfillmentOrder/710",
+            "status": "INCOMPLETE"
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "fulfillment_order_id": "gid://shopify/FulfillmentOrder/710"
+            }
+          },
+          {
+            "at": "trace/0/output/fulfillmentOrderId",
+            "value": "gid://shopify/FulfillmentOrder/710"
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "INCOMPLETE"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-fulfillment-order-line-items-prepared-for-local-delivery-event",
+      "kind": "run",
+      "about": "fulfillment_order_line_items_prepared_for_local_delivery: env fulfillmentOrder (the catalogue's return fields) [V tasks.json 2026-11-22]; the event carries the fulfillment order (the fixture store holds none); the trigger input is its params, the return fields in snake case with a resource as <name>_id [V wave 2 rule, engine::trigger_trace]. Local delivery: deliveryMethod.methodType LOCAL. [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers/fulfillment-order-line-items-prepared-for-local-delivery; FulfillmentOrder deliveryMethod (DeliveryMethodType)].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-fulfillment-order-line-items-prepared-for-local-delivery.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "fulfillmentOrder": {
+            "id": "gid://shopify/FulfillmentOrder/711",
+            "deliveryMethod": {
+              "methodType": "LOCAL"
+            }
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "fulfillment_order_id": "gid://shopify/FulfillmentOrder/711"
+            }
+          },
+          {
+            "at": "trace/0/output/fulfillmentOrderId",
+            "value": "gid://shopify/FulfillmentOrder/711"
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "LOCAL"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wave5-fulfillment-order-line-items-prepared-for-pickup-event",
+      "kind": "run",
+      "about": "fulfillment_order_line_items_prepared_for_pickup: env fulfillmentOrder (the catalogue's return fields) [V tasks.json 2026-11-22]; the event carries the fulfillment order (the fixture store holds none); the trigger input is its params, the return fields in snake case with a resource as <name>_id [V wave 2 rule, engine::trigger_trace]. Pickup: deliveryMethod.methodType PICK_UP. [doc: help.shopify.com/en/manual/shopify-flow/reference/triggers/fulfillment-order-line-items-prepared-for-pickup; FulfillmentOrder deliveryMethod (DeliveryMethodType)].",
+      "request": {
+        "workflow": {
+          "$file": "fixtures/workflows/wave5-fulfillment-order-line-items-prepared-for-pickup.json"
+        },
+        "store": {
+          "now": "2026-11-22T12:00:00Z"
+        },
+        "event": {
+          "fulfillmentOrder": {
+            "id": "gid://shopify/FulfillmentOrder/712",
+            "deliveryMethod": {
+              "methodType": "PICK_UP"
+            }
+          }
+        }
+      },
+      "expect": {
+        "equals": [
+          {
+            "at": "status",
+            "value": "COMPLETED"
+          },
+          {
+            "at": "trace/0/input",
+            "value": {
+              "fulfillment_order_id": "gid://shopify/FulfillmentOrder/712"
+            }
+          },
+          {
+            "at": "trace/0/output/fulfillmentOrderId",
+            "value": "gid://shopify/FulfillmentOrder/712"
+          },
+          {
+            "at": "trace/1/output",
+            "value": {
+              "message": "PICK_UP"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "automationFlowFileParse": {
+    "name": "fbe-B",
+    "configuration": {
+      "__metadata": {
+        "version": 0.1
+      },
+      "root": {
+        "steps": [
+          {
+            "step_id": "1",
+            "config_field_values": [],
+            "task_id": "shopify::admin::order_created",
+            "task_version": "0.1",
+            "task_type": "TRIGGER",
+            "name": null
+          },
+          {
+            "step_id": "2",
+            "config_field_values": [
+              {
+                "config_field_id": "condition",
+                "value": "(order.tags any? |tags_item| (tags_item == 'fbe-a'))"
+              }
+            ],
+            "task_id": "shopify::flow::condition",
+            "task_version": "0.1",
+            "task_type": "CONDITION",
+            "name": null
+          },
+          {
+            "step_id": "3",
+            "config_field_values": [
+              {
+                "config_field_id": "order_id",
+                "value": "{\"value\":\"{{ order.id }}\",\"default_value\":\"order.id\"}"
+              },
+              {
+                "config_field_id": "tags",
+                "value": "[\"fbe-b-saw-a\"]"
+              }
+            ],
+            "task_id": "shopify::admin::add_order_tags",
+            "task_version": "0.1",
+            "task_type": "ACTION",
+            "name": null
+          },
+          {
+            "step_id": "4",
+            "config_field_values": [
+              {
+                "config_field_id": "order_id",
+                "value": "{\"value\":\"{{ order.id }}\",\"default_value\":\"order.id\"}"
+              },
+              {
+                "config_field_id": "tags",
+                "value": "[\"fbe-b-no-a\"]"
+              }
+            ],
+            "task_id": "shopify::admin::add_order_tags",
+            "task_version": "0.1",
+            "task_type": "ACTION",
+            "name": null
+          }
+        ],
+        "links": [
+          {
+            "from_step_id": "1",
+            "from_port_id": "output",
+            "to_step_id": "2",
+            "to_port_id": "input"
+          },
+          {
+            "from_step_id": "2",
+            "from_port_id": "true",
+            "to_step_id": "3",
+            "to_port_id": "input"
+          },
+          {
+            "from_step_id": "2",
+            "from_port_id": "false",
+            "to_step_id": "4",
+            "to_port_id": "input"
+          }
+        ],
+        "patched_fields": []
+      }
+    }
+  }
+}
